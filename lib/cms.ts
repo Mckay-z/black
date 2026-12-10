@@ -1,6 +1,7 @@
 import "server-only";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
+import { FALLBACK_EVENTS } from "@/lib/fallback-events";
 import type {
   Post,
   Event,
@@ -81,6 +82,9 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
  * mixes dated and undated events, which a database sort cannot express.
  *
  * `upcomingOnly: false` returns past events too, newest last.
+ *
+ * Falls back to the shipped events (lib/fallback-events.ts) while the
+ * dashboard has no upcoming event, and also if the database is unreachable.
  */
 export async function getEvents({
   type,
@@ -95,12 +99,9 @@ export async function getEvents({
 } = {}): Promise<Event[]> {
   return safe(async () => {
     const payload = await client();
-    const where: Where = { status: { equals: "published" } };
-    if (type) where.type = { equals: type };
-    if (featuredOnly) where.featured = { equals: true };
     const { docs } = await payload.find({
       collection: "events",
-      where,
+      where: { status: { equals: "published" } },
       limit: 200,
       depth: 1,
       pagination: false,
@@ -113,12 +114,21 @@ export async function getEvents({
 
     const time = (value?: string | null) => (value ? new Date(value).getTime() : null);
 
-    return docs
-      .filter((event) => {
-        if (!upcomingOnly) return true;
-        const last = time(event.endDate) ?? time(event.startDate);
-        return last === null || last >= today.getTime();
-      })
+    const isUpcoming = (event: Event) => {
+      const last = time(event.endDate) ?? time(event.startDate);
+      return last === null || last >= today.getTime();
+    };
+
+    // The dashboard's events win as soon as it has one still to come. Until
+    // then the events the site shipped with are shown, so the public pages are
+    // never blank. The choice is made before `type` / `featuredOnly` narrow
+    // the list, so an unfeatured dashboard does not swap in the fallback.
+    const source = docs.some(isUpcoming) ? docs : FALLBACK_EVENTS;
+
+    return source
+      .filter((event) => (upcomingOnly ? isUpcoming(event) : true))
+      .filter((event) => (type ? event.type === type : true))
+      .filter((event) => (featuredOnly ? event.featured : true))
       .sort((a, b) => {
         if (!!a.pinFirst !== !!b.pinFirst) return a.pinFirst ? -1 : 1;
         const as = time(a.startDate);
@@ -129,7 +139,7 @@ export async function getEvents({
         return (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title);
       })
       .slice(0, limit);
-  }, []);
+  }, FALLBACK_EVENTS.filter((event) => (type ? event.type === type : true) && (featuredOnly ? event.featured : true)).slice(0, limit));
 }
 
 // ── People ──────────────────────────────────────────────────────────────
