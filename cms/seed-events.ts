@@ -175,6 +175,9 @@ async function main() {
         format: "in-person",
         image: media.id,
         status: "published",
+        // Drafts are on for this collection: without this the entry shows as
+        // a draft in the dashboard and "Save draft" would not touch the live copy.
+        _status: "published",
       },
     });
     created += 1;
