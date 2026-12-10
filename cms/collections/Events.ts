@@ -6,9 +6,10 @@ import { statusField, slugField, orderField } from "../fields";
 /**
  * Conferences, retreats, global trips, local events and ambassador meetups.
  *
- * Replaces roughly thirty hardcoded 2025/2026 dates and every trip price that
- * was previously baked into page source — the two things guaranteed to go
- * stale and embarrass the client.
+ * This is the one source for every event on the public site: the homepage
+ * "Upcoming Events" cards, the Upcoming Events page and the All Trips page all
+ * read it (see `getEvents` in lib/cms.ts). Past events stay here but drop off
+ * those pages on their own.
  */
 export const Events: CollectionConfig = {
   slug: "events",
@@ -17,7 +18,7 @@ export const Events: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "type", "startDate", "location", "status"],
     description:
-      "Every dated event on the site. Dates and prices here drive the Trips pages.",
+      "Every event on the website. Edit one here and the homepage, Upcoming Events and All Trips pages update. Events whose dates have passed drop off the public pages by themselves.",
   },
   access: {
     read: publishedOrSignedIn,
@@ -34,8 +35,13 @@ export const Events: CollectionConfig = {
       name: "type",
       type: "select",
       required: true,
+      admin: {
+        description:
+          'Sets the label on the event card: Conference, Community, Retreat, Global Trip or Local.',
+      },
       options: [
         { label: "Annual Conference", value: "conference" },
+        { label: "Community Event (e.g. The Connection Table)", value: "community" },
         { label: "Wellness Retreat", value: "wellness-retreat" },
         { label: "Leadership Retreat", value: "leadership-retreat" },
         { label: "Global Experience (Ghana, Jamaica…)", value: "global" },
@@ -49,8 +55,12 @@ export const Events: CollectionConfig = {
         {
           name: "startDate",
           type: "date",
-          required: true,
-          admin: { width: "50%", date: { pickerAppearance: "dayOnly" } },
+          admin: {
+            width: "50%",
+            date: { pickerAppearance: "dayOnly" },
+            description:
+              'Leave blank while the date is not confirmed. The event then shows "Details Coming Soon" (or the Date text below) and stays on the site until you add a date.',
+          },
         },
         {
           name: "endDate",
@@ -84,6 +94,50 @@ export const Events: CollectionConfig = {
       ],
     },
     {
+      name: "dateLabel",
+      type: "text",
+      admin: {
+        placeholder: "Year-round, monthly",
+        description:
+          'Optional. Shown instead of the formatted dates, e.g. "2027 — Date TBA" or "Year-round, monthly". Leave blank to show the dates above. With no start date and no text here the card says "Details Coming Soon".',
+      },
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "format",
+          type: "select",
+          required: true,
+          defaultValue: "in-person",
+          options: [
+            { label: "In Person", value: "in-person" },
+            { label: "Virtual", value: "virtual" },
+            { label: "Hybrid", value: "hybrid" },
+          ],
+          admin: { width: "50%" },
+        },
+        {
+          name: "timeNote",
+          type: "text",
+          admin: {
+            width: "50%",
+            placeholder: "Full program",
+            description: 'Shown as the time line on the Upcoming Events page, e.g. "Evenings" or "To be announced".',
+          },
+        },
+      ],
+    },
+    {
+      name: "pageLink",
+      type: "text",
+      admin: {
+        placeholder: "/trips/conference",
+        description:
+          "The event's own page on this site (starting with /), or a full web address. The whole card links here. Leave blank and the card is not clickable.",
+      },
+    },
+    {
       name: "summary",
       type: "textarea",
       required: true,
@@ -112,7 +166,18 @@ export const Events: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: "sidebar",
-        description: "Show on the homepage Upcoming Events section.",
+        description:
+          "Show on the homepage Upcoming Events section (the first three upcoming featured events appear).",
+      },
+    },
+    {
+      name: "pinFirst",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description:
+          'Lead the Upcoming Events page under "First on the Calendar", even if it is not the earliest. Tick on one event only; with none ticked the earliest event leads.',
       },
     },
     orderField,

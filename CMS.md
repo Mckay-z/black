@@ -25,7 +25,7 @@ Then open **http://localhost:3000/admin** and create the first account. That scr
 | Dashboard section | Controls |
 |---|---|
 | **Blog Posts** | Articles, with a rich-text editor, draft/publish, and a featured slot |
-| **Events** | Conferences, retreats, Ghana/Jamaica trips, local events, meetups — dates, prices, locations |
+| **Events** | Every event on the site (homepage cards, Upcoming Events page, All Trips page): title, dates, location, photo, card label, link, featured, pin-first. Past events drop off by themselves; leave the date blank for "Details Coming Soon". Load the live ones with `npm run seed:events` |
 | **People** | Founders, leadership, speakers, ambassadors — photo, bio, social links |
 | **Impact Statistics** | The big numbers on the homepage and Impact pages |
 | **Testimonials** | Member quotes, with placement per page |
@@ -184,7 +184,7 @@ Everything below is placeholder copy written during the build. It is **live on t
 | Five blog headlines with no article written | Blog Posts (seeded as **drafts**) | Headlines and summaries exist; no body text was ever written |
 | Phone number, postal address, all social media URLs | Site Settings | Currently hidden rather than shown, so nothing is broken — but nothing is there |
 | Leadership team beyond the two founders | People | The build padded this to six with `[Team Member Name] — CLIENT TO PROVIDE` cards, now removed |
-| Event dates and prices | Events | Seeded from the 2025 dates in the original build; confirm each one |
+| Event dates | Events | The 2027 years were inferred from day/month in the client's document; confirm each one |
 | Trip pricing ($2,850 Jamaica, $299 conference, membership tiers) | Events / page source | Never confirmed with the client |
 | Research publications, podcast episodes, career listings | Page source | Flagged as placeholders in the code; not yet moved into the CMS |
 

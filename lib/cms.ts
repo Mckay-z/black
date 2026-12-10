@@ -69,29 +69,66 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 
 // ── Events ──────────────────────────────────────────────────────────────
 
-export async function getEvents(
-  type?: Event["type"],
-  { upcomingOnly = true, limit = 50 } = {},
-): Promise<Event[]> {
+/**
+ * Published events that have not finished yet, in display order.
+ *
+ * Order: an event ticked "pin first" leads; then dated events by start date;
+ * then events with no date yet (Details Coming Soon, year-round programmes) by
+ * their order number. An event with no date never expires. A dated one stays
+ * until the end of its last day (its end date, or its start date if single-day).
+ *
+ * Filtering and sorting happen here rather than in the query because the rule
+ * mixes dated and undated events, which a database sort cannot express.
+ *
+ * `upcomingOnly: false` returns past events too, newest last.
+ */
+export async function getEvents({
+  type,
+  featuredOnly = false,
+  upcomingOnly = true,
+  limit = 50,
+}: {
+  type?: Event["type"];
+  featuredOnly?: boolean;
+  upcomingOnly?: boolean;
+  limit?: number;
+} = {}): Promise<Event[]> {
   return safe(async () => {
     const payload = await client();
     const where: Where = { status: { equals: "published" } };
     if (type) where.type = { equals: type };
-    // Compare against the start of today so an event running right now still
-    // counts as upcoming.
-    if (upcomingOnly) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      where.startDate = { greater_than_equal: today.toISOString() };
-    }
+    if (featuredOnly) where.featured = { equals: true };
     const { docs } = await payload.find({
       collection: "events",
       where,
-      sort: "startDate",
-      limit,
+      limit: 200,
       depth: 1,
+      pagination: false,
     });
-    return docs;
+
+    // Start of today in UTC, to match how dates are read (lib/events.ts), so an
+    // event running right now still counts as upcoming.
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    const time = (value?: string | null) => (value ? new Date(value).getTime() : null);
+
+    return docs
+      .filter((event) => {
+        if (!upcomingOnly) return true;
+        const last = time(event.endDate) ?? time(event.startDate);
+        return last === null || last >= today.getTime();
+      })
+      .sort((a, b) => {
+        if (!!a.pinFirst !== !!b.pinFirst) return a.pinFirst ? -1 : 1;
+        const as = time(a.startDate);
+        const bs = time(b.startDate);
+        if (as !== null && bs !== null && as !== bs) return as - bs;
+        if (as === null && bs !== null) return 1;
+        if (as !== null && bs === null) return -1;
+        return (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title);
+      })
+      .slice(0, limit);
   }, []);
 }
 

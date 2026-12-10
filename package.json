@@ -13,6 +13,7 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/seed.ts",
+    "seed:events": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/seed-events.ts",
     "migrate:trips": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/rename-experiences-to-trips.ts"
   },
   "dependencies": {

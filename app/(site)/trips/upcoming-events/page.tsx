@@ -6,93 +6,20 @@ import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS, photoPosition } from "@/lib/images";
 import { externalProps } from "@/lib/donate";
+import { getEvents } from "@/lib/cms";
+import {
+  eventCategory,
+  eventFormat,
+  eventHref,
+  eventImage,
+  formatEventDate,
+  type EventFormat,
+} from "@/lib/events";
 
-type EventItem = {
-  title: string;
-  category: string;
-  date: string;
-  time: string;
-  location: string;
-  format: "In Person" | "Virtual" | "Hybrid";
-  image: string;
-  /**
-   * The event's own page, where it has one. Some entries on the client's
-   * calendar — a convention dinner, say — have nothing to link to yet, so
-   * those cards render as plain containers rather than links to nowhere.
-   */
-  href?: string;
-  description: string;
-};
+/** Past events fall off the list on their own; re-check at least hourly. */
+export const revalidate = 3600;
 
-/**
- * The calendar, from the "Events updates" list in the client's revision
- * document. See the date note in `lib/trips.ts`: the document gives day and
- * month, the years here are the next occurrence of each.
- */
-const EVENTS: EventItem[] = [
-  {
-    title: "The Connection Table™",
-    category: "Community",
-    date: "2027 — Date TBA",
-    time: "To be announced",
-    location: "Location to be announced",
-    format: "In Person",
-    image: PHOTOS.connectionTableFriends,
-    href: "/connection-table/indianapolis",
-    description:
-      "An elevated dinner experience for Black SLPs and SLP students attending the ASHA Convention. Registration opens once the date and location are confirmed.",
-  },
-  {
-    title: "Ghana: Sankofa Return",
-    category: "Global Trip",
-    date: "March 10–22, 2027",
-    time: "Full program",
-    location: "Accra & Elmina, Ghana",
-    format: "In Person",
-    image: PHOTOS.ghanaAirport,
-    href: "/trips/ghana#sankofa-return",
-    description:
-      "Clinical education, community engagement, and cultural exchange alongside our partners in West Africa.",
-  },
-  {
-    title: "6th Annual Conference & Retreat",
-    category: "Conference",
-    date: "June 17–20, 2027",
-    time: "Full program",
-    location: "New Orleans, Louisiana",
-    format: "In Person",
-    image: PHOTOS.conferenceAudience,
-    href: "/trips/conference",
-    description:
-      "A welcome reception, a full conference day, and a wellness day — with Black rehabilitation professionals and students in New Orleans.",
-  },
-  {
-    title: "Ghana Retreat 2.0",
-    category: "Retreat",
-    date: "Details Coming Soon",
-    time: "Stay tuned",
-    location: "Ghana",
-    format: "In Person",
-    image: PHOTOS.ghanaBeach,
-    href: "/trips/ghana#ghana-retreat-2",
-    description:
-      "A second Ghana gathering. Details coming soon — stay tuned.",
-  },
-  {
-    title: "Ambassador Meetups",
-    category: "Local",
-    date: "Year-round, monthly",
-    time: "Evenings",
-    location: "Cities across the U.S.",
-    format: "In Person",
-    image: PHOTOS.conferenceTableTalk,
-    href: "/trips/ambassador-meetups",
-    description:
-      "An evening of food, conversation, and connection with the rehabilitation community nearest you.",
-  },
-];
-
-const FORMAT_STYLES: Record<EventItem["format"], string> = {
+const FORMAT_STYLES: Record<EventFormat, string> = {
   "In Person": "bg-primary/10 text-primary",
   Virtual: "bg-secondary/10 text-secondary dark:bg-primary/10 dark:text-primary",
   Hybrid: "bg-accent/15 text-primary",
@@ -146,8 +73,23 @@ export const metadata = {
     "Conferences, retreats, global experiences and local meetups: everything on the Black in Rehab calendar in one place.",
 };
 
-export default function UpcomingEventsPage() {
-  const [featured, ...rest] = EVENTS;
+/**
+ * The calendar, read from the Events collection (dashboard → Content → Events).
+ * Published, not yet finished, the pinned or earliest event first.
+ */
+export default async function UpcomingEventsPage() {
+  const [featured, ...rest] = (await getEvents()).map((event) => ({
+    id: event.id,
+    title: event.title,
+    category: eventCategory(event),
+    date: formatEventDate(event),
+    time: event.timeNote?.trim() || "To be announced",
+    location: event.location,
+    format: eventFormat(event),
+    image: eventImage(event),
+    href: eventHref(event),
+    description: event.summary,
+  }));
 
   return (
     <div className="bg-background min-h-screen">
@@ -164,7 +106,19 @@ export default function UpcomingEventsPage() {
         image={PHOTOS.conferenceSession}
       />
 
+      {!featured && (
+        <section className="section bg-background">
+          <div className="container mx-auto px-4 md:px-6 text-center">
+            <SectionHeading eyebrow="Next Up" title="No Events on the Calendar Yet" className="mb-6" />
+            <p className="text-muted">
+              New dates are added regularly. <Link href="/contact" className="text-primary font-semibold">Contact our events team</Link> to be told first.
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* Featured */}
+      {featured && (
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading eyebrow="Next Up" title="First on the Calendar" className="mb-12" />
@@ -211,8 +165,10 @@ export default function UpcomingEventsPage() {
           </FeaturedWrapper>
         </div>
       </section>
+      )}
 
       {/* The rest */}
+      {rest.length > 0 && (
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
@@ -222,7 +178,7 @@ export default function UpcomingEventsPage() {
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {rest.map((event) => (
-              <CardWrapper key={event.title} href={event.href}>
+              <CardWrapper key={event.id} href={event.href}>
                 <FillerImage
                   src={event.image}
                   alt={event.title}
@@ -270,6 +226,7 @@ export default function UpcomingEventsPage() {
           </div>
         </div>
       </section>
+      )}
 
       <PhotoSplitBand image={PHOTOS.retreatGroupOutdoors} imageSide="left">
         <p className="eyebrow eyebrow-on-dark mb-5">Stay in the Loop</p>

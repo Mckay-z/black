@@ -1,41 +1,23 @@
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
-import { PHOTOS, photoPosition } from "@/lib/images";
+import { photoPosition } from "@/lib/images";
+import { getEvents } from "@/lib/cms";
+import { eventHref, eventImage, formatEventDate } from "@/lib/events";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerLink } from "@/components/motion/Stagger";
 
 /**
- * The next three dates, from the client's revision document. Kept in step with
- * `lib/trips.ts` — see the date note there.
+ * The homepage cards: up to three upcoming events ticked "Featured" in the
+ * dashboard (Content → Events), soonest first. If none is featured it shows
+ * the next three upcoming events instead, so the section is never left out
+ * because a box was not ticked.
  */
-const EVENTS = [
-  {
-    id: "ghana-sankofa-return",
-    title: "Ghana: Sankofa Return",
-    date: "Mar 10-22, 2027",
-    location: "Accra, Ghana",
-    image: PHOTOS.ghanaAirport,
-    link: "/trips/ghana#sankofa-return",
-  },
-  {
-    id: "sixth-annual-retreat",
-    title: "6th Annual Conference & Retreat",
-    date: "Jun 17-20, 2027",
-    location: "New Orleans, LA",
-    image: PHOTOS.conferenceAudience,
-    link: "/trips/conference",
-  },
-  {
-    id: "ghana-retreat-2",
-    title: "Ghana Retreat 2.0",
-    date: "Details Coming Soon",
-    location: "Ghana",
-    image: PHOTOS.ghanaBeach,
-    link: "/trips/ghana#ghana-retreat-2",
-  },
-];
+export default async function UpcomingEvents() {
+  const featured = await getEvents({ featuredOnly: true, limit: 3 });
+  const events = featured.length ? featured : await getEvents({ limit: 3 });
 
-export default function UpcomingEvents() {
+  if (!events.length) return null;
+
   return (
     <section className="section bg-background">
       <div className="container mx-auto px-4 md:px-6">
@@ -52,7 +34,7 @@ export default function UpcomingEvents() {
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {EVENTS.map((event) => (
+          {events.map((event) => (
             /*
               `section-dark` rather than `card-sunken`.
 
@@ -71,15 +53,15 @@ export default function UpcomingEvents() {
             */
             <StaggerLink
               key={event.id}
-              href={event.link}
+              href={eventHref(event) ?? "/trips/upcoming-events"}
               className="card card-hover section-dark group relative isolate flex h-75 flex-col justify-end overflow-hidden p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={event.image}
+                src={eventImage(event)}
                 alt=""
                 loading="lazy"
-                className={`photo photo-hover-lift absolute inset-0 -z-10 h-full w-full object-cover ${photoPosition(event.image)} transition-transform duration-700 group-hover:scale-[1.07]`}
+                className={`photo photo-hover-lift absolute inset-0 -z-10 h-full w-full object-cover ${photoPosition(eventImage(event))} transition-transform duration-700 group-hover:scale-[1.07]`}
               />
               {/*
                 A black scrim, not a `--background` one. Anchored at the bottom
@@ -97,7 +79,7 @@ export default function UpcomingEvents() {
 
               <span className="chip mb-4 self-start">
                 <Calendar className="h-3 w-3 text-primary" aria-hidden="true" />
-                {event.date}
+                {formatEventDate(event, { short: true })}
               </span>
 
               <h3 className="mb-2 font-serif text-xl font-bold text-foreground transition-colors group-hover:text-primary">

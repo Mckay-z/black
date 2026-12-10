@@ -9,10 +9,14 @@ import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import TripsHeroSlideshow from "@/components/trips/TripsHeroSlideshow";
-import { TRIPS } from "@/lib/trips";
+import { getEvents } from "@/lib/cms";
+import { eventToTrip } from "@/lib/events";
 import { PHOTOS, photoPosition } from "@/lib/images";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { externalProps } from "@/lib/donate";
+
+/** Past events fall off the list on their own; re-check at least hourly. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "All Trips | Black In Rehab Foundation",
@@ -36,7 +40,7 @@ export const metadata: Metadata = {
  * rather than a script face, which is the nearest thing the site's two fonts
  * can do without loading a third.
  *
- * Card content comes from `lib/trips.ts` — add a trip there, not here.
+ * Card content comes from the Events collection (dashboard → Content → Events) — add a trip there, not here.
  */
 /*
   What the banner rotates through: the dated events, in the order they happen.
@@ -46,8 +50,6 @@ export const metadata: Metadata = {
   answering a question nobody asked — those still appear in the grid below,
   which is where a visitor goes to see everything.
 */
-const UPCOMING = TRIPS.filter((trip) => trip.status === "Open");
-
 /**
  * The section's pages as photo cards. Titles, descriptions and icons come
  * from `lib/navigation.ts` so they match the menu; the photos are chosen so
@@ -60,11 +62,15 @@ const SECTION_PHOTOS: Record<string, string> = {
   "/trips/ambassador-meetups": PHOTOS.retreatDinner,
 };
 
-export default function TripsPage() {
+export default async function TripsPage() {
+  // Read from the Events collection; see `eventToTrip` in lib/events.ts.
+  const TRIPS = (await getEvents()).map(eventToTrip);
+  const UPCOMING = TRIPS.filter((trip) => trip.status === "Open");
+
   return (
     <div className="min-h-screen bg-background">
       {/* ---- Upcoming events ------------------------------------------- */}
-      <TripsHeroSlideshow trips={UPCOMING} />
+      {UPCOMING.length > 0 && <TripsHeroSlideshow trips={UPCOMING} />}
 
       {/* ---- The grid --------------------------------------------------- */}
       <section className="section bg-background">

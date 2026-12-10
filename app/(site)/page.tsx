@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/** The homepage events cards drop past events on their own; re-check hourly. */
+export const revalidate = 3600;
+
 export default function Home() {
   return (
     <>

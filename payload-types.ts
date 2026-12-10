@@ -309,7 +309,7 @@ export interface Person {
   createdAt: string;
 }
 /**
- * Every dated event on the site. Dates and prices here drive the Trips pages.
+ * Every event on the website. Edit one here and the homepage, Upcoming Events and All Trips pages update. Events whose dates have passed drop off the public pages by themselves.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
@@ -322,8 +322,14 @@ export interface Event {
    */
   slug: string;
   status: 'draft' | 'published';
-  type: 'conference' | 'wellness-retreat' | 'leadership-retreat' | 'global' | 'local' | 'meetup';
-  startDate: string;
+  /**
+   * Sets the label on the event card: Conference, Community, Retreat, Global Trip or Local.
+   */
+  type: 'conference' | 'community' | 'wellness-retreat' | 'leadership-retreat' | 'global' | 'local' | 'meetup';
+  /**
+   * Leave blank while the date is not confirmed. The event then shows "Details Coming Soon" (or the Date text below) and stays on the site until you add a date.
+   */
+  startDate?: string | null;
   /**
    * Leave blank for a single-day event.
    */
@@ -333,6 +339,19 @@ export interface Event {
    * Displayed as typed. Use "Free" where there is no cost.
    */
   price?: string | null;
+  /**
+   * Optional. Shown instead of the formatted dates, e.g. "2027 — Date TBA" or "Year-round, monthly". Leave blank to show the dates above. With no start date and no text here the card says "Details Coming Soon".
+   */
+  dateLabel?: string | null;
+  format: 'in-person' | 'virtual' | 'hybrid';
+  /**
+   * Shown as the time line on the Upcoming Events page, e.g. "Evenings" or "To be announced".
+   */
+  timeNote?: string | null;
+  /**
+   * The event's own page on this site (starting with /), or a full web address. The whole card links here. Leave blank and the card is not clickable.
+   */
+  pageLink?: string | null;
   /**
    * One or two lines shown on event cards.
    */
@@ -359,9 +378,13 @@ export interface Event {
   registrationUrl?: string | null;
   registrationOpen?: boolean | null;
   /**
-   * Show on the homepage Upcoming Events section.
+   * Show on the homepage Upcoming Events section (the first three upcoming featured events appear).
    */
   featured?: boolean | null;
+  /**
+   * Lead the Upcoming Events page under "First on the Calendar", even if it is not the earliest. Tick on one event only; with none ticked the earliest event leads.
+   */
+  pinFirst?: boolean | null;
   /**
    * Lower numbers appear first on the website.
    */
@@ -804,12 +827,17 @@ export interface EventsSelect<T extends boolean = true> {
   endDate?: T;
   location?: T;
   price?: T;
+  dateLabel?: T;
+  format?: T;
+  timeNote?: T;
+  pageLink?: T;
   summary?: T;
   description?: T;
   image?: T;
   registrationUrl?: T;
   registrationOpen?: T;
   featured?: T;
+  pinFirst?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;

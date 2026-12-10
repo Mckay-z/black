@@ -2,6 +2,7 @@ import * as migration_20261013_233435_initial from './20261013_233435_initial';
 import * as migration_20261117_010559_add_reset_password_requested_at from './20261117_010559_add_reset_password_requested_at';
 import * as migration_20261117_012733_add_media_objectkey from './20261117_012733_add_media_objectkey';
 import * as migration_20261117_014612_add_site_images from './20261117_014612_add_site_images';
+import * as migration_20261210_215411_add_event_display_fields from './20261210_215411_add_event_display_fields';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261117_014612_add_site_images.up,
     down: migration_20261117_014612_add_site_images.down,
-    name: '20261117_014612_add_site_images'
+    name: '20261117_014612_add_site_images',
+  },
+  {
+    up: migration_20261210_215411_add_event_display_fields.up,
+    down: migration_20261210_215411_add_event_display_fields.down,
+    name: '20261210_215411_add_event_display_fields'
   },
 ];
