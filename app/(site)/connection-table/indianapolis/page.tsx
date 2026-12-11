@@ -17,7 +17,7 @@ import FillerImage from "@/components/ui/FillerImage";
 import SocialLinks from "@/components/navigation/SocialLinks";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { getSiteSettings } from "@/lib/cms";
+import { getEvent, getSiteSettings } from "@/lib/cms";
 import { PHOTOS } from "@/lib/images";
 
 /**
@@ -206,19 +206,27 @@ const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.blackinrehab.com"
 ).replace(/\/$/, "");
 
-export const metadata: Metadata = {
-  title: "The Connection Table™ | Black In Rehab Foundation",
-  description: `${SERIES_TAGLINE}.`,
-  // Most of this page's traffic arrives from an Instagram link, where the
-  // share card is the first impression rather than the page itself.
-  openGraph: {
-    title: "The Connection Table™",
+const EVENT_SLUG = "the-connection-table";
+
+export const revalidate = 3600;
+
+/** The page's name comes from the event in the dashboard (Content → Events). */
+export async function generateMetadata(): Promise<Metadata> {
+  const event = await getEvent(EVENT_SLUG);
+  return {
+    title: `${event.title} | Black In Rehab Foundation`,
     description: `${SERIES_TAGLINE}.`,
-    url: `${SITE_URL}/connection-table/indianapolis`,
-    type: "website",
-    images: [{ url: `${SITE_URL}${PHOTOS.connectionTableFriends}` }],
-  },
-};
+    // Most of this page's traffic arrives from an Instagram link, where the
+    // share card is the first impression rather than the page itself.
+    openGraph: {
+      title: event.title,
+      description: `${SERIES_TAGLINE}.`,
+      url: `${SITE_URL}/connection-table/indianapolis`,
+      type: "website",
+      images: [{ url: `${SITE_URL}${PHOTOS.connectionTableFriends}` }],
+    },
+  };
+}
 
 /**
  * The registration button.
@@ -302,7 +310,10 @@ const EMBRACE_SIDE_PHOTOS = [
 
 export default async function ConnectionTableIndianapolisPage() {
   const settings = await getSiteSettings();
-  
+  const event = await getEvent(EVENT_SLUG);
+  // The ™ is set small and raised, so it is split off the stored title.
+  const eventName = event.title.replace(/™\s*$/, "").trim();
+
   const dinnersDir = path.join(process.cwd(), "public", "photos", "dinners");
   let dinnerMedia: string[] = [];
   try {
@@ -388,7 +399,7 @@ export default async function ConnectionTableIndianapolisPage() {
             </p>
 
             <h1 className="display-1 mt-7 text-white">
-              The Connection Table
+              {eventName}
               <span className="align-super text-[0.4em] tracking-normal">™</span>
             </h1>
 

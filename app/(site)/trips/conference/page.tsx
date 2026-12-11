@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 
 import TripDetail, { type TripDetailData } from "@/components/trips/TripDetail";
 import { PHOTOS } from "@/lib/images";
+import { getEvent } from "@/lib/cms";
+import { eventBookingUrl, eventImage, formatEventDate } from "@/lib/events";
+import type { Event } from "@/payload-types";
 
-export const metadata: Metadata = {
-  title: "6th Annual Conference & Retreat | Black In Rehab Foundation",
-  description:
-    "The 6th Annual Black in Rehab Conference & Retreat in New Orleans over Juneteenth weekend, June 17–20, 2027. Booking coming soon.",
-};
+const SLUG = "6th-annual-conference-and-retreat-2027";
+
+/** Past events fall off, and edits made outside the dashboard appear, within the hour. */
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const event = await getEvent(SLUG);
+  const dates = formatEventDate(event);
+  const booking = eventBookingUrl(event);
+  return {
+    title: `${event.title} | Black In Rehab Foundation`,
+    description: `The ${event.title} in ${event.location} over Juneteenth weekend, ${dates}.${booking ? "" : " Booking coming soon."}`,
+  };
+}
 
 /**
  * The 6th Annual Conference & Retreat, on the shared trip-detail layout.
@@ -32,27 +44,40 @@ export const metadata: Metadata = {
  *
  * There is still no `pricing` block: nobody has given us the figures.
  *
+ * TITLE, DATES, LOCATION, PHOTO and BOOKING LINK come from the event in the
+ * dashboard (Content → Events), so renaming or re-dating it there changes this
+ * page too. The wording around them — the intro, the three days, the four
+ * highlights — is written here. With a registration URL set and registration
+ * left open, the "Booking Coming Soon" wording becomes a Register button.
+ *
  * DATES: "June 17–20, 2027" is from the client's calendar (year ours — see
  * `lib/trips.ts`). The overview is three days inside a four-day window; worth
  * confirming whether the window or the overview is the one to adjust.
  */
 const SPONSOR_INQUIRY = { label: "SPONSORSHIP INQUIRY", href: "/contact" };
 
-const CONFERENCE: TripDetailData = {
+function buildConference(event: Event): TripDetailData {
+  const title = event.title;
+  const dates = formatEventDate(event);
+  const place = event.location;
+  const bookingUrl = eventBookingUrl(event);
+  const REGISTER = bookingUrl ? { label: "REGISTER NOW", href: bookingUrl } : null;
+
+  return {
   hero: {
-    title: "6th Annual Conference & Retreat",
-    dates: "June 17–20, 2027",
+    title,
+    dates,
     tagline: "Juneteenth Weekend in New Orleans",
-    detail: "Booking coming soon",
-    image: PHOTOS.conferenceAudience,
-    cta: SPONSOR_INQUIRY,
+    detail: bookingUrl ? "Registration open" : "Booking coming soon",
+    image: eventImage(event),
+    cta: REGISTER ?? SPONSOR_INQUIRY,
   },
 
   intro: {
     heading: "Our Flagship",
     accent: "Gathering",
     paragraphs: [
-      "The 6th Annual Black in Rehab Conference & Retreat brings Black rehabilitation professionals and students together in New Orleans over Juneteenth weekend.",
+      `The ${title} brings Black rehabilitation professionals and students together in ${place} over Juneteenth weekend.`,
       "Days of connection, learning, culture, and rest — time with people who understand the work you do and the experiences you bring to it.",
     ],
     closing: "Join us in New Orleans for an unforgettable experience.",
@@ -68,7 +93,7 @@ const CONFERENCE: TripDetailData = {
     description:
       "Three days that move from meeting each other, to learning together, to resting and celebrating together.",
     cardTitle: "Daily Overview",
-    cardSubtitle: "New Orleans, Louisiana",
+    cardSubtitle: place,
     days: [
       {
         day: "Day 1",
@@ -145,32 +170,45 @@ const CONFERENCE: TripDetailData = {
         title: "Sponsorship Opportunities",
         tone: "primary",
         body: [
-          "Interested in sponsoring the 6th Annual Conference & Retreat? We would love to talk with your organization about being part of it.",
+          `Interested in sponsoring the ${title}? We would love to talk with your organization about being part of it.`,
           "Send us a sponsorship inquiry — choose “Partnership / Sponsorship” as the subject — and our team will follow up with the details.",
         ],
       },
-      {
-        title: "Booking Coming Soon",
-        tone: "dark",
-        body: [
-          "Booking for the 6th Annual Conference & Retreat is not open yet.",
-          "Booking details will be shared here as soon as they are available. In the meantime, keep an eye on our upcoming events.",
-        ],
-      },
+      bookingUrl
+        ? {
+            title: "Register Now",
+            tone: "dark" as const,
+            body: [
+              `Registration for the ${title} is open.`,
+              "Use the Register Now button to book your place.",
+            ],
+          }
+        : {
+            title: "Booking Coming Soon",
+            tone: "dark" as const,
+            body: [
+              `Booking for the ${title} is not open yet.`,
+              "Booking details will be shared here as soon as they are available. In the meantime, keep an eye on our upcoming events.",
+            ],
+          },
     ],
   },
 
   closing: {
-    title: "Booking Coming Soon",
-    description:
-      "Booking for the 6th Annual Conference & Retreat will open soon. Interested in sponsoring? Send us an inquiry today.",
-    cta: SPONSOR_INQUIRY,
-    secondaryCta: { label: "See Upcoming Events", href: "/trips/upcoming-events" },
+    title: bookingUrl ? "Registration Open" : "Booking Coming Soon",
+    description: bookingUrl
+      ? `Registration for the ${title} is open. Interested in sponsoring? Send us an inquiry today.`
+      : `Booking for the ${title} will open soon. Interested in sponsoring? Send us an inquiry today.`,
+    cta: REGISTER ?? SPONSOR_INQUIRY,
+    secondaryCta: bookingUrl
+      ? SPONSOR_INQUIRY
+      : { label: "See Upcoming Events", href: "/trips/upcoming-events" },
     image: PHOTOS.retreatGroupBlazers,
-    eyebrow: "June 17–20, 2027 · New Orleans",
+    eyebrow: `${dates} · ${place}`,
   },
-};
+  };
+}
 
-export default function ConferencePage() {
-  return <TripDetail trip={CONFERENCE} />;
+export default async function ConferencePage() {
+  return <TripDetail trip={buildConference(await getEvent(SLUG))} />;
 }

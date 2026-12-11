@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, CalendarClock } from "lucide-react";
+import { getEvent } from "@/lib/cms";
+import { eventBookingUrl, formatEventDate } from "@/lib/events";
 
-export const metadata: Metadata = {
-  title: "Booking Coming Soon | 6th Annual Conference & Retreat | Black in Rehab Foundation",
-  description:
-    "Booking for the 6th Annual Black in Rehab Conference & Retreat in New Orleans is coming soon.",
-  robots: { index: false },
-};
+const SLUG = "6th-annual-conference-and-retreat-2027";
+
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const event = await getEvent(SLUG);
+  return {
+    title: `Booking Coming Soon | ${event.title} | Black in Rehab Foundation`,
+    description: `Booking for the ${event.title} in ${event.location} is coming soon.`,
+    robots: { index: false },
+  };
+}
 
 /**
  * Booking is not open for the 6th Annual Conference & Retreat.
@@ -22,20 +31,26 @@ export const metadata: Metadata = {
  * When booking opens, point the conference page's actions at the supplied
  * booking link; this route can then redirect there or be removed.
  */
-export default function ConferenceRegisterPage() {
+export default async function ConferenceRegisterPage() {
+  const event = await getEvent(SLUG);
+  // Once the dashboard has a booking link and registration is open, this page
+  // is no longer needed: send anyone with the old link straight to booking.
+  const bookingUrl = eventBookingUrl(event);
+  if (bookingUrl) redirect(bookingUrl);
+
   return (
     <div className="bg-background min-h-screen">
       <section className="section bg-surface border-b border-border">
         <div className="container mx-auto px-4 md:px-6 max-w-2xl">
           <div className="flex items-center gap-2 text-sm font-medium text-primary mb-6">
             <Link href="/trips/conference" className="hover:text-primary-hover">
-              6th Annual Conference &amp; Retreat
+              {event.title}
             </Link>
             <span>/</span>
             <span className="text-foreground">Booking</span>
           </div>
           <h1 className="display-2 text-foreground mb-4">Booking Coming Soon</h1>
-          <p className="text-muted">June 17–20, 2027 · New Orleans, LA</p>
+          <p className="text-muted">{formatEventDate(event)} · {event.location}</p>
         </div>
       </section>
 
@@ -45,7 +60,7 @@ export default function ConferenceRegisterPage() {
             <CalendarClock className="w-10 h-10 text-primary mx-auto mb-5" aria-hidden="true" />
             <p className="text-foreground font-bold mb-2">Booking is not open yet</p>
             <p className="text-muted text-sm leading-relaxed max-w-md mx-auto">
-              Booking for the 6th Annual Conference &amp; Retreat will be shared on
+              Booking for the {event.title} will be shared on
               the event page as soon as it is available.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">

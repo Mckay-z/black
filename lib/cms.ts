@@ -142,6 +142,30 @@ export async function getEvents({
   }, FALLBACK_EVENTS.filter((event) => (type ? event.type === type : true) && (featuredOnly ? event.featured : true)).slice(0, limit));
 }
 
+/**
+ * One event by its slug, for an event's own page. Unlike `getEvents` it does
+ * not drop an event that has finished: the page for a past event should still
+ * load. Falls back to the shipped copy of the event (lib/fallback-events.ts)
+ * if the dashboard has none under that slug or cannot be read, so the page
+ * keeps its original headline either way.
+ */
+export async function getEvent(slug: string): Promise<Event> {
+  const fallback = FALLBACK_EVENTS.find((event) => event.slug === slug);
+  const found = await safe(async () => {
+    const payload = await client();
+    const { docs } = await payload.find({
+      collection: "events",
+      where: { slug: { equals: slug }, status: { equals: "published" } },
+      limit: 1,
+      depth: 1,
+    });
+    return docs[0] ?? null;
+  }, null);
+  const event = found ?? fallback;
+  if (!event) throw new Error(`No event or fallback for slug "${slug}"`);
+  return event;
+}
+
 // ── People ──────────────────────────────────────────────────────────────
 
 export async function getPeople(

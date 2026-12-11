@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, Field } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { signedIn, publishedOrSignedIn } from "../access";
 import { statusField, slugField, orderField } from "../fields";
@@ -29,7 +29,14 @@ export const Events: CollectionConfig = {
   versions: { drafts: true },
   fields: [
     { name: "title", type: "text", required: true },
-    slugField(),
+    {
+      ...slugField(),
+      admin: {
+        position: "sidebar",
+        description:
+          "The web address for this item. The conference, Ghana, Ambassador Meetups and Connection Table pages find their event by this, so do not change it on those.",
+      },
+    } as Field,
     statusField,
     {
       name: "type",

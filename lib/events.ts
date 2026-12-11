@@ -119,3 +119,21 @@ export function eventToTrip(event: Event): Trip {
     blurb: event.summary,
   };
 }
+
+/** Nights between the start and end date, or null for a single day or no dates. */
+export function eventNights(event: Event): number | null {
+  if (!event.startDate || !event.endDate) return null;
+  const days = Math.round(
+    (new Date(event.endDate).getTime() - new Date(event.startDate).getTime()) / 86_400_000,
+  );
+  return days > 0 ? days : null;
+}
+
+/**
+ * The booking link, when registration is open and the editor supplied one.
+ * Until then event pages keep their "booking coming soon" wording.
+ */
+export function eventBookingUrl(event: Event): string | null {
+  const url = event.registrationUrl?.trim();
+  return event.registrationOpen && url ? url : null;
+}

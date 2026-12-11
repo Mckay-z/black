@@ -4,11 +4,21 @@ import TripDetail, { type TripDetailData } from "@/components/trips/TripDetail";
 import { FALLBACK_AMBASSADORS } from "@/lib/fallback-content";
 import { PHOTOS } from "@/lib/images";
 
-export const metadata: Metadata = {
-  title: "Ambassador Meetups | Black In Rehab Foundation",
-  description:
-    "Our ambassadors bring Black in Rehab into their local communities through meetups, wellness experiences, school outreach, donation drives, and community service.",
-};
+import { getEvent } from "@/lib/cms";
+import type { Event } from "@/payload-types";
+
+const SLUG = "ambassador-meetups";
+
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const event = await getEvent(SLUG);
+  return {
+    title: `${event.title} | Black In Rehab Foundation`,
+    description:
+      "Our ambassadors bring Black in Rehab into their local communities through meetups, wellness experiences, school outreach, donation drives, and community service.",
+  };
+}
 
 /**
  * Ambassador Meetups, on the shared trip-detail layout.
@@ -36,9 +46,11 @@ const CITIES = Array.from(
   }, new Map<string, string[]>()),
 );
 
-const MEETUPS: TripDetailData = {
+/** The page's name comes from the event in the dashboard (Content → Events); the rest is written here. */
+function buildMeetups(event: Event): TripDetailData {
+  return {
   hero: {
-    title: "Ambassador Meetups",
+    title: event.title,
     dates: "Year-round",
     tagline: "Connect, Prioritize Wellness & Give Back",
     detail: "Cities across the U.S. and Ghana",
@@ -85,8 +97,9 @@ const MEETUPS: TripDetailData = {
     PHOTOS.retreatGroupBlazers,
     PHOTOS.conferenceHug,
   ],
-};
+  };
+}
 
-export default function AmbassadorMeetupsPage() {
-  return <TripDetail trip={MEETUPS} />;
+export default async function AmbassadorMeetupsPage() {
+  return <TripDetail trip={buildMeetups(await getEvent(SLUG))} />;
 }

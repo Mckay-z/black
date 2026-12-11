@@ -8,11 +8,26 @@ import {
   GHANA_BOOKING_URL as BOOKING_URL,
 } from "@/lib/trips";
 
-export const metadata: Metadata = {
-  title: "Ghana: Sankofa Return | Black In Rehab Foundation",
-  description:
-    "SANKOFA Clinical & Cultural Exchange: Healing Beyond Borders — twelve nights in Accra and Elmina, March 10–22, 2027, alongside Nature Sprout Academy.",
-};
+import { getEvent } from "@/lib/cms";
+import { eventNights, formatEventDate } from "@/lib/events";
+import type { Event } from "@/payload-types";
+
+const SANKOFA_SLUG = "ghana-sankofa-return-2027";
+const RETREAT_SLUG = "ghana-retreat-2";
+
+export const revalidate = 3600;
+
+/** "Ghana: Sankofa Return" is the card name; the page's big heading drops the country. */
+const headline = (title: string) => title.replace(/^Ghana:\s*/i, "");
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sankofa = await getEvent(SANKOFA_SLUG);
+  const nights = eventNights(sankofa);
+  return {
+    title: `${sankofa.title} | Black In Rehab Foundation`,
+    description: `SANKOFA Clinical & Cultural Exchange: Healing Beyond Borders — ${nights ? `${nights} nights in ` : ""}${sankofa.location}, ${formatEventDate(sankofa)}, alongside Nature Sprout Academy.`,
+  };
+}
 
 /**
  * Ghana, on the shared trip-detail layout.
@@ -32,6 +47,12 @@ export const metadata: Metadata = {
  * `ITINERARY_URL`, and replaces an eight-day version that did not match it.
  * Keep the two in step: if the itinerary changes, change it here too.
  *
+ * HEADLINES FROM THE DASHBOARD. The two gatherings' names, dates and places —
+ * and the hero's title, dates and night count — come from the Sankofa Return
+ * and Ghana Retreat 2.0 events (Content → Events). The day-by-day, the prose
+ * and the booking links below are written here and do not follow a date change:
+ * if Sankofa Return moves, update the itinerary too.
+ *
  * THREE DESTINATIONS, KEPT APART. Applying (Cognito) and booking (TravelJoy)
  * are different steps on different platforms, and the client asked for them
  * to stay distinct, so they are laid out as numbered steps in `steps` rather
@@ -43,12 +64,15 @@ const ITINERARY_URL = "https://blackinrehab.my.canva.site";
 
 const APPLY = { label: "APPLY NOW", href: APPLY_URL };
 
-const GHANA: TripDetailData = {
+function buildGhana(sankofa: Event, retreat: Event): TripDetailData {
+  const nights = eventNights(sankofa);
+
+  return {
   hero: {
-    title: "Sankofa Return",
-    dates: "March 10–22, 2027",
+    title: headline(sankofa.title),
+    dates: formatEventDate(sankofa),
     tagline: "Clinical & Cultural Exchange: Healing Beyond Borders",
-    detail: "12 nights · Accra & Elmina, Ghana",
+    detail: `${nights ? `${nights} nights · ` : ""}${sankofa.location}`,
     image: PHOTOS.ghanaFreedomArch,
     cta: APPLY,
   },
@@ -74,18 +98,18 @@ const GHANA: TripDetailData = {
     items: [
       {
         id: "sankofa-return",
-        title: "Ghana: Sankofa Return",
-        dates: "March 10–22, 2027",
-        location: "Accra & Elmina, Ghana",
+        title: sankofa.title,
+        dates: formatEventDate(sankofa),
+        location: sankofa.location,
         summary:
           "Clinical exchange, service and culture alongside Nature Sprout Academy. The day-by-day below is this trip.",
         image: PHOTOS.ghanaBathOfReturn,
       },
       {
         id: "ghana-retreat-2",
-        title: "Ghana Retreat 2.0",
-        dates: "Details Coming Soon",
-        location: "Ghana",
+        title: retreat.title,
+        dates: formatEventDate(retreat),
+        location: retreat.location,
         summary: "Details coming soon. Stay tuned.",
         image: PHOTOS.ghanaBeach,
       },
@@ -107,7 +131,7 @@ const GHANA: TripDetailData = {
     description:
       "Two days on the coast at Elmina, a weekend in Accra, a full mission week at Nature Sprout Academy, and a final weekend to celebrate, reflect and return.",
     cardTitle: "Accra & Elmina",
-    cardSubtitle: "MARCH 10–22, 2027",
+    cardSubtitle: formatEventDate(sankofa).toUpperCase(),
     days: [
       {
         day: "Wed, Mar 10",
@@ -372,8 +396,13 @@ const GHANA: TripDetailData = {
     image: PHOTOS.ghanaJerseysGroup,
     eyebrow: "SANKOFA Ghana 2027",
   },
-};
+  };
+}
 
-export default function GhanaPage() {
-  return <TripDetail trip={GHANA} />;
+export default async function GhanaPage() {
+  const [sankofa, retreat] = await Promise.all([
+    getEvent(SANKOFA_SLUG),
+    getEvent(RETREAT_SLUG),
+  ]);
+  return <TripDetail trip={buildGhana(sankofa, retreat)} />;
 }
