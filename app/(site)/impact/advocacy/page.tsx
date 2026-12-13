@@ -9,6 +9,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Advocacy & Equity | Black in Rehab Foundation",
@@ -16,35 +17,56 @@ export const metadata: Metadata = {
     "We champion policies and practices that advance health equity and better outcomes for Black communities and marginalized populations.",
 };
 
-const INITIATIVES = [
-  {
-    title: "Health Equity Policy",
-    description: "Advocating for policies that expand access to rehabilitation services in underserved communities.",
-    icon: Scaling,
-    image: PHOTOS.impactAdvocacySpeaker,
-  },
-  {
-    title: "Workforce Diversity",
-    description: "Championing representation of Black professionals in PT, OT, and SLP programs and leadership roles.",
-    icon: Users,
-    image: PHOTOS.studentsLectureHall,
-  },
-  {
-    title: "Community Awareness",
-    description: "Raising public awareness about rehabilitation access, health disparities, and preventive care.",
-    icon: Megaphone,
-    image: PHOTOS.pressGhoneTv,
-  },
-];
+export default async function AdvocacyPage() {
+  const c = await getPageContent("/impact/advocacy", "Advocacy & Equity");
 
-const FOCUS_AREAS = [
-  "Increasing diversity in healthcare education pipelines",
-  "Addressing social determinants of health in Black communities",
-  "Supporting culturally competent clinical practice standards",
-  "Amplifying Black voices in professional associations",
-];
+  const INITIATIVES = [
+    {
+      title: c.text("initiatives.1.title", "Health Equity Policy"),
+      description: c.text(
+        "initiatives.1.text",
+        "Advocating for policies that expand access to rehabilitation services in underserved communities.",
+      ),
+      icon: Scaling,
+      image: c.image("initiatives.1.photo", PHOTOS.impactAdvocacySpeaker),
+    },
+    {
+      title: c.text("initiatives.2.title", "Workforce Diversity"),
+      description: c.text(
+        "initiatives.2.text",
+        "Championing representation of Black professionals in PT, OT, and SLP programs and leadership roles.",
+      ),
+      icon: Users,
+      image: c.image("initiatives.2.photo", PHOTOS.studentsLectureHall),
+    },
+    {
+      title: c.text("initiatives.3.title", "Community Awareness"),
+      description: c.text(
+        "initiatives.3.text",
+        "Raising public awareness about rehabilitation access, health disparities, and preventive care.",
+      ),
+      icon: Megaphone,
+      image: c.image("initiatives.3.photo", PHOTOS.pressGhoneTv),
+    },
+  ].filter((item) => item.title);
 
-export default function AdvocacyPage() {
+  const FOCUS_AREAS = [
+    c.text("mission.focus.1", "Increasing diversity in healthcare education pipelines"),
+    c.text("mission.focus.2", "Addressing social determinants of health in Black communities"),
+    c.text("mission.focus.3", "Supporting culturally competent clinical practice standards"),
+    c.text("mission.focus.4", "Amplifying Black voices in professional associations"),
+  ].filter(Boolean);
+
+  const missionText = c.text(
+    "mission.text",
+    "Systemic change requires bold advocacy. We use our collective voice to push for a rehabilitation profession — and a healthcare system — that works for everyone.",
+  );
+  const joinText = c.text(
+    "join.text",
+    "Find the way to take part that fits you — as a student, a professional, a partner, or a sponsor.",
+  );
+  const joinButton = c.text("join.button", "GET INVOLVED");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -67,7 +89,7 @@ export default function AdvocacyPage() {
             <div className="img-filler aspect-4/5 overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/30">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PHOTOS.pressStarrFm}
+                src={c.image("mission.photo", PHOTOS.pressStarrFm)}
                 alt="The Black in Rehab team in studio at Starr 103.5 FM"
                 loading="lazy"
                 className="photo h-full w-full object-cover"
@@ -76,10 +98,8 @@ export default function AdvocacyPage() {
           </Reveal>
 
           <Reveal>
-            <p className="eyebrow mb-5">Our Mission</p>
-            <p className="display-3 leading-relaxed text-foreground">
-              Systemic change requires bold advocacy. We use our collective voice to push for a rehabilitation profession — and a healthcare system — that works for everyone.
-            </p>
+            <p className="eyebrow mb-5">{c.text("mission.eyebrow", "Our Mission")}</p>
+            {missionText && <p className="display-3 leading-relaxed text-foreground">{missionText}</p>}
             <ul className="mt-10 space-y-3">
               {FOCUS_AREAS.map((area) => (
                 <li key={area} className="card flex items-start gap-3 rounded-xl p-4">
@@ -96,7 +116,11 @@ export default function AdvocacyPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
-            <SectionHeading eyebrow="What We Push For" title="Advocacy Initiatives" className="mb-12" />
+            <SectionHeading
+              eyebrow={c.text("initiatives.eyebrow", "What We Push For")}
+              title={c.text("initiatives.heading", "Advocacy Initiatives")}
+              className="mb-12"
+            />
           </Reveal>
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {INITIATIVES.map((item) => (
@@ -110,15 +134,15 @@ export default function AdvocacyPage() {
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.impactHandsUp} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Get Involved</p>
-        <h2 className="display-2 text-white">Join Our Advocacy Efforts</h2>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Find the way to take part that fits you — as a student, a professional, a partner, or a sponsor.
-        </p>
-        <Link href="/get-involved" className="btn btn-primary btn-lg group mt-9">
-          GET INVOLVED <ArrowRight className="btn-arrow h-5 w-5" />
-        </Link>
+      <PhotoSplitBand image={c.image("join.photo", PHOTOS.impactHandsUp)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("join.eyebrow", "Get Involved")}</p>
+        <h2 className="display-2 text-white">{c.text("join.heading", "Join Our Advocacy Efforts")}</h2>
+        {joinText && <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">{joinText}</p>}
+        {joinButton && (
+          <Link href={c.text("join.buttonLink", "/get-involved")} className="btn btn-primary btn-lg group mt-9">
+            {joinButton} <ArrowRight className="btn-arrow h-5 w-5" />
+          </Link>
+        )}
       </PhotoSplitBand>
     </div>
   );

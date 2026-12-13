@@ -14,6 +14,7 @@ import CTABand from "@/components/ui/CTABand";
 import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS } from "@/lib/images";
 import { unlistedMetadata } from "@/lib/seo";
+import { getPageContent } from "@/lib/page-content";
 
 // Unlisted: see UNLISTED in lib/navigation.ts for why this page is not
 // in the menus. `noindex` keeps it out of search results too, so nobody
@@ -21,43 +22,45 @@ import { unlistedMetadata } from "@/lib/seo";
 export const metadata = unlistedMetadata({
   title: "For Healthcare Systems | Black In Rehab Foundation",
 });
-const SERVICES = [
-  {
-    icon: <Users className="w-6 h-6 text-primary" />,
-    title: "Recruitment Pipeline",
-    desc: "Direct access to licensed clinicians and graduating cohorts through our job board and conference career lounge.",
-  },
-  {
-    icon: <Activity className="w-6 h-6 text-primary" />,
-    title: "Retention Programs",
-    desc: "Mentorship, affinity support, and exit-interview analysis for the clinicians you have already hired.",
-  },
-  {
-    icon: <Wrench className="w-6 h-6 text-primary" />,
-    title: "Clinical Training",
-    desc: "Cultural responsiveness and health equity training built for rehabilitation departments, not generic HR modules.",
-  },
-  {
-    icon: <LineChart className="w-6 h-6 text-primary" />,
-    title: "Workforce Assessment",
-    desc: "A confidential review of your rehabilitation department's demographics, climate, and retention data.",
-  },
-];
+export default async function HealthcareSystemsPage() {
+  const c = await getPageContent("/support/healthcare-systems", "Healthcare Systems");
 
-const PROBLEM = [
-  { stat: "1 in 20", label: "US physical therapists who identify as Black" },
-  { stat: "2.4x", label: "Higher reported isolation among sole Black clinicians" },
-  { stat: "18 mo", label: "Median tenure when no mentorship is in place" },
-];
+  const SERVICES = [
+    {
+      icon: <Users className="w-6 h-6 text-primary" />,
+      title: c.text("services.1.title", "Recruitment Pipeline"),
+      desc: c.text("services.1.text", "Direct access to licensed clinicians and graduating cohorts through our job board and conference career lounge."),
+    },
+    {
+      icon: <Activity className="w-6 h-6 text-primary" />,
+      title: c.text("services.2.title", "Retention Programs"),
+      desc: c.text("services.2.text", "Mentorship, affinity support, and exit-interview analysis for the clinicians you have already hired."),
+    },
+    {
+      icon: <Wrench className="w-6 h-6 text-primary" />,
+      title: c.text("services.3.title", "Clinical Training"),
+      desc: c.text("services.3.text", "Cultural responsiveness and health equity training built for rehabilitation departments, not generic HR modules."),
+    },
+    {
+      icon: <LineChart className="w-6 h-6 text-primary" />,
+      title: c.text("services.4.title", "Workforce Assessment"),
+      desc: c.text("services.4.text", "A confidential review of your rehabilitation department's demographics, climate, and retention data."),
+    },
+  ].filter((service) => service.title);
 
-const ENGAGEMENT = [
-  { step: "01", title: "Assessment", desc: "Six weeks reviewing your department's data, climate survey results, and exit interviews." },
-  { step: "02", title: "Findings", desc: "A written report with what we found and what we would prioritize, delivered to your leadership." },
-  { step: "03", title: "Implementation", desc: "Training, mentorship structures, and recruitment support rolled out over two to four quarters." },
-  { step: "04", title: "Measurement", desc: "Follow-up assessment at twelve months against your baseline numbers." },
-];
+  const PROBLEM = [
+    { stat: c.text("problem.1.stat", "1 in 20"), label: c.text("problem.1.label", "US physical therapists who identify as Black") },
+    { stat: c.text("problem.2.stat", "2.4x"), label: c.text("problem.2.label", "Higher reported isolation among sole Black clinicians") },
+    { stat: c.text("problem.3.stat", "18 mo"), label: c.text("problem.3.label", "Median tenure when no mentorship is in place") },
+  ].filter((item) => item.stat);
 
-export default function HealthcareSystemsPage() {
+  const ENGAGEMENT = [
+    { step: "01", title: c.text("engagement.1.title", "Assessment"), desc: c.text("engagement.1.text", "Six weeks reviewing your department's data, climate survey results, and exit interviews.") },
+    { step: "02", title: c.text("engagement.2.title", "Findings"), desc: c.text("engagement.2.text", "A written report with what we found and what we would prioritize, delivered to your leadership.") },
+    { step: "03", title: c.text("engagement.3.title", "Implementation"), desc: c.text("engagement.3.text", "Training, mentorship structures, and recruitment support rolled out over two to four quarters.") },
+    { step: "04", title: c.text("engagement.4.title", "Measurement"), desc: c.text("engagement.4.text", "Follow-up assessment at twelve months against your baseline numbers.") },
+  ].filter((phase) => phase.title);
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -79,8 +82,8 @@ export default function HealthcareSystemsPage() {
       <section className="section bg-surface border-b border-border">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="The Problem"
-            title="Why Departments Call Us"
+            eyebrow={c.text("problem.eyebrow", "The Problem")}
+            title={c.text("problem.heading", "Why Departments Call Us")}
             align="center"
             className="mb-16"
           />
@@ -98,7 +101,7 @@ export default function HealthcareSystemsPage() {
             ))}
           </div>
           <p className="text-muted text-xs text-center mt-8">
-            Figures shown are placeholders for the client to confirm against current sources.
+            {c.text("problem.note", "Figures shown are placeholders for the client to confirm against current sources.")}
           </p>
         </div>
       </section>
@@ -107,8 +110,8 @@ export default function HealthcareSystemsPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="What We Provide"
-            title="Four Services for Rehabilitation Departments"
+            eyebrow={c.text("services.eyebrow", "What We Provide")}
+            title={c.text("services.heading", "Four Services for Rehabilitation Departments")}
             align="center"
             className="mb-16"
           />
@@ -135,9 +138,9 @@ export default function HealthcareSystemsPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="How an Engagement Runs"
-            title="Four Phases, Roughly Eighteen Months"
-            description="We will not sell you a one-day training and call it a strategy. Engagements are structured to produce a measurable change against a baseline."
+            eyebrow={c.text("engagement.eyebrow", "How an Engagement Runs")}
+            title={c.text("engagement.heading", "Four Phases, Roughly Eighteen Months")}
+            description={c.text("engagement.description", "We will not sell you a one-day training and call it a strategy. Engagements are structured to produce a measurable change against a baseline.")}
             className="mb-16"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -162,23 +165,23 @@ export default function HealthcareSystemsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <FillerImage
-              src={PHOTOS.impactTherapy}
+              src={c.image("commitments.photo", PHOTOS.impactTherapy)}
               alt="Rehabilitation clinicians at work"
               wrapperClassName="aspect-4/3 rounded-3xl group"
               zoomOnHover
             />
             <div>
               <SectionHeading
-                eyebrow="How We Work"
-                title="What You Can Expect From Us"
+                eyebrow={c.text("commitments.eyebrow", "How We Work")}
+                title={c.text("commitments.heading", "What You Can Expect From Us")}
               />
               <div className="space-y-3 mt-8">
                 {[
-                  "Assessment findings go to leadership unedited, including the uncomfortable parts",
-                  "We talk to your clinicians directly, and their responses stay confidential",
-                  "Recommendations come with cost estimates and a realistic sequence",
-                  "We will tell you if we are not the right fit for the problem you have",
-                ].map((item) => (
+                  c.text("commitments.1.item", "Assessment findings go to leadership unedited, including the uncomfortable parts"),
+                  c.text("commitments.2.item", "We talk to your clinicians directly, and their responses stay confidential"),
+                  c.text("commitments.3.item", "Recommendations come with cost estimates and a realistic sequence"),
+                  c.text("commitments.4.item", "We will tell you if we are not the right fit for the problem you have"),
+                ].filter(Boolean).map((item) => (
                   <div
                     key={item}
                     className="flex items-start gap-3 card rounded-xl p-4"
@@ -190,16 +193,16 @@ export default function HealthcareSystemsPage() {
               </div>
               <div className="flex flex-col sm:flex-row gap-4 mt-10">
                 <Link
-                  href="/contact"
+                  href={c.text("commitments.buttonLink", "/contact")}
                   className="btn btn-primary btn-lg group"
                 >
-                  REQUEST AN ASSESSMENT <ArrowRight className="w-5 h-5" />
+                  {c.text("commitments.button", "REQUEST AN ASSESSMENT")} <ArrowRight className="w-5 h-5" />
                 </Link>
                 <Link
-                  href="/resources/research"
+                  href={c.text("commitments.secondaryButtonLink", "/resources/research")}
                   className="inline-flex items-center justify-center gap-2 border border-border hover:border-primary text-foreground font-semibold py-4 px-8 rounded-full transition-colors"
                 >
-                  Read Our Research
+                  {c.text("commitments.secondaryButton", "Read Our Research")}
                 </Link>
               </div>
             </div>
@@ -212,10 +215,10 @@ export default function HealthcareSystemsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { icon: <Stethoscope className="w-8 h-8 text-primary mb-5" />, title: "Recruit With Us", desc: "Job board and career lounge access.", href: "/support/recruit" },
-              { icon: <Users className="w-8 h-8 text-primary mb-5" />, title: "Corporate Partnership", desc: "Multi-year program underwriting.", href: "/support/corporate" },
-              { icon: <LineChart className="w-8 h-8 text-primary mb-5" />, title: "Sponsor Impact", desc: "Where partnership dollars go.", href: "/impact/sponsor-impact" },
-            ].map((item) => (
+              { icon: <Stethoscope className="w-8 h-8 text-primary mb-5" />, title: c.text("links.1.title", "Recruit With Us"), desc: c.text("links.1.text", "Job board and career lounge access."), href: c.text("links.1.link", "/support/recruit") },
+              { icon: <Users className="w-8 h-8 text-primary mb-5" />, title: c.text("links.2.title", "Corporate Partnership"), desc: c.text("links.2.text", "Multi-year program underwriting."), href: c.text("links.2.link", "/support/corporate") },
+              { icon: <LineChart className="w-8 h-8 text-primary mb-5" />, title: c.text("links.3.title", "Sponsor Impact"), desc: c.text("links.3.text", "Where partnership dollars go."), href: c.text("links.3.link", "/impact/sponsor-impact") },
+            ].filter((item) => item.title).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -227,7 +230,7 @@ export default function HealthcareSystemsPage() {
                 </h3>
                 <p className="text-muted text-sm leading-relaxed flex-1 mb-5">{item.desc}</p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  Learn more <ArrowRight className="w-4 h-4" />
+                  {c.text("links.learnMore", "Learn more")} <ArrowRight className="w-4 h-4" />
                 </span>
               </Link>
             ))}
@@ -236,10 +239,10 @@ export default function HealthcareSystemsPage() {
       </section>
 
       <CTABand
-        title="Start With the Data You Already Have"
-        description="Most departments know something is wrong but cannot name it. The assessment is where that gets specific."
-        cta={{ label: "REQUEST AN ASSESSMENT", href: "/contact" }}
-        secondaryCta={{ label: "All Ways to Get Involved", href: "/get-involved" }}
+        title={c.text("cta.heading", "Start With the Data You Already Have")}
+        description={c.text("cta.description", "Most departments know something is wrong but cannot name it. The assessment is where that gets specific.")}
+        cta={{ label: c.text("cta.button", "REQUEST AN ASSESSMENT"), href: c.text("cta.buttonLink", "/contact") }}
+        secondaryCta={{ label: c.text("cta.secondaryButton", "All Ways to Get Involved"), href: c.text("cta.secondaryButtonLink", "/get-involved") }}
       />
     </div>
   );

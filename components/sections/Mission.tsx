@@ -1,5 +1,6 @@
 
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
@@ -14,19 +15,27 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger";
  * it has to be a sibling of the image wrapper rather than a child: that
  * wrapper needs `overflow-hidden` for the hover zoom, which would otherwise
  * clip the tile in half.
+ *
+ * Editable in Page Text & Photos → Homepage (the mission.* rows).
  */
-const PILLARS = [
+export default async function Mission() {
+  const c = await getPageContent("/", "Homepage");
+  const PILLARS: { title: string; description: string; image: string; focus?: string }[] = [
   {
-    title: "Empowering Rehab Professionals",
-    description:
+    title: c.text("mission.1.title", "Empowering Rehab Professionals"),
+    description: c.text(
+      "mission.1.description",
       "Equipping Black rehabilitation professionals to lead with excellence and build lasting careers.",
-    image: PHOTOS.conferenceGroupBranded,
+    ),
+    image: c.image("mission.1.photo", PHOTOS.conferenceGroupBranded),
   },
   {
-    title: "Inspiring Students",
-    description:
+    title: c.text("mission.2.title", "Inspiring Students"),
+    description: c.text(
+      "mission.2.description",
       "Mentorship, scholarships, and representation for the next generation entering the field.",
-    image: PHOTOS.studentsLectureHall,
+    ),
+    image: c.image("mission.2.photo", PHOTOS.studentsLectureHall),
     /*
       The only portrait photograph in this row, and the library has no
       landscape one of students — both student frames are upright. Swapping in
@@ -41,34 +50,43 @@ const PILLARS = [
     focus: "object-[center_74%]",
   },
   {
-    title: "Global Impact",
-    description:
+    title: c.text("mission.3.title", "Global Impact"),
+    description: c.text(
+      "mission.3.description",
       "Clinical and cultural exchange connecting professionals across the African Diaspora.",
+    ),
     // Not the airport welcome: that photograph is the Sankofa Return trip's
     // own, and it is already on this page in Upcoming Events.
-    image: PHOTOS.ghanaKente,
+    image: c.image("mission.3.photo", PHOTOS.ghanaKente),
   },
   {
-    title: "Serving Communities",
-    description:
+    title: c.text("mission.4.title", "Serving Communities"),
+    description: c.text(
+      "mission.4.description",
       "Free rehabilitation services, education, and resources for the communities we serve.",
-    image: PHOTOS.impactVolunteerChildren,
+    ),
+    image: c.image("mission.4.photo", PHOTOS.impactVolunteerChildren),
   },
-];
+  ].filter((pillar) => pillar.title);
 
-export default function Mission() {
+  const eyebrow = c.text("mission.eyebrow", "Our Mission in Action");
+  const lede = c.text(
+    "mission.lede",
+    "Uniting rehabilitation professionals, students, and partners across the globe to transform lives through education, mentorship, and service.",
+  );
+
   return (
     <section className="section bg-glow bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <Reveal className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="eyebrow mb-5">Our Mission in Action</p>
+          {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
           <h2 className="display-2 text-foreground">
-            We Create Opportunities. We Inspire Leaders. We Change Lives.
+            {c.text(
+              "mission.heading",
+              "We Create Opportunities. We Inspire Leaders. We Change Lives.",
+            )}
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted">
-            Uniting rehabilitation professionals, students, and partners across the
-            globe to transform lives through education, mentorship, and service.
-          </p>
+          {lede && <p className="mt-5 text-lg leading-relaxed text-muted">{lede}</p>}
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">

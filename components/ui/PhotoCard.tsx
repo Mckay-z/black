@@ -73,7 +73,7 @@ export default function PhotoCard({
         {children && (
           <div className="mt-3 flex-1 text-sm leading-relaxed text-muted">{children}</div>
         )}
-        {href && (
+        {href && cta && (
           <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
             {cta}
             <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />

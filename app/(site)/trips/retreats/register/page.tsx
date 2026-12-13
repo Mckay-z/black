@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteForm from "@/components/forms/SiteForm";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Retreat Registration | Black in Rehab Foundation",
@@ -9,7 +10,18 @@ export const metadata: Metadata = {
     "Register for a Black in Rehab wellness retreat — rest, restoration and community for rehabilitation professionals.",
 };
 
-export default function RetreatsRegisterPage() {
+/*
+  EDITABLE: the heading, subline and the form's button and thank-you message
+  are rows in dashboard → Page Text & Photos → Retreat Registration. The form
+  fields themselves are not: their labels match what the submission records.
+*/
+export default async function RetreatsRegisterPage() {
+  const c = await getPageContent("/trips/retreats/register", "Retreat Registration");
+  const subline = c.text("header.subline", "Wellness Retreat · Aug 15–18, 2025 · Jamaica");
+  // Hiding the back button's label drops the button from the thank-you message.
+  const backLabel = c.text("success.backButton", "Back to Retreat Details");
+  const backHref = c.text("success.backLink", "/trips/retreats");
+
   return (
     <div className="bg-background min-h-screen">
       <section className="section bg-surface border-b border-border">
@@ -20,9 +32,9 @@ export default function RetreatsRegisterPage() {
             <span className="text-foreground">Register</span>
           </div>
           <h1 className="display-2 text-foreground mb-4">
-            Retreat Registration
+            {c.text("header.heading", "Retreat Registration")}
           </h1>
-          <p className="text-muted">Wellness Retreat · Aug 15–18, 2025 · Jamaica</p>
+          {subline && <p className="text-muted">{subline}</p>}
         </div>
       </section>
 
@@ -30,13 +42,15 @@ export default function RetreatsRegisterPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-2xl">
           <SiteForm
             formType="retreat"
-            submitLabel="SUBMIT REGISTRATION"
+            submitLabel={c.text("form.submitButton", "SUBMIT REGISTRATION") || "SUBMIT REGISTRATION"}
             success={{
-              title: "Registration Received!",
-              message:
+              title: c.text("success.title", "Registration Received!"),
+              message: c.text(
+                "success.message",
                 "Thank you for your interest in our Wellness Retreat. Our team will contact you with payment details and preparation information.",
-              backHref: "/trips/retreats",
-              backLabel: "Back to Retreat Details",
+              ),
+              backHref: backLabel && backHref ? backHref : undefined,
+              backLabel,
             }}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

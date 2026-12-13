@@ -25,11 +25,11 @@ Then open **http://localhost:3000/admin** and create the first account. That scr
 | Dashboard section | Controls |
 |---|---|
 | **Blog Posts** | Articles, with a rich-text editor, draft/publish, and a featured slot |
-| **Events** | Every event on the site (homepage cards, Upcoming Events page, All Trips page): title, dates, location, photo, card label, link, featured, pin-first. Past events drop off by themselves; leave the date blank for "Details Coming Soon". Load the live ones with `npm run seed:events` |
-| **People** | Founders, leadership, speakers, ambassadors — photo, bio, social links |
-| **Impact Statistics** | The big numbers on the homepage and Impact pages |
-| **Testimonials** | Member quotes, with placement per page |
-| **Page Banners** | The headline and background photo at the top of each page |
+| **Events** | Every event on the site (homepage cards, Upcoming Events page, All Trips page): title, dates, location, photo, card label, link, featured, pin-first. The **Description** appears on the event's own page (conference, Ghana, Ambassador Meetups, Connection Table) and replaces that page's built-in intro text; leave it empty to keep the original. Past events drop off by themselves; leave the date blank for "Details Coming Soon". Load the live ones with `npm run seed:events` |
+| **People** | Founders, leadership and speakers: photo, bio, LinkedIn/Instagram/email, speaking topics. (The Ambassadors page uses the ambassadors' card graphics, edited in Page Text & Photos → About / Ambassadors.) |
+| **Testimonials** | Member quotes, with placement per page (homepage, Sponsor Impact, Student Support, Scholarships) |
+| **Page Banners** | The headline, paragraph, background photo and buttons at the top of each page |
+| **Page Text & Photos** | Every heading, paragraph, list item, button (label and link) and photo below the banner, page by page |
 | **Media** | Uploaded images, auto-resized |
 | **Form Submissions** | Everything sent through the site's forms |
 | **Site Settings** | Contact details, social links, donation link, notification address |
@@ -47,6 +47,25 @@ Then open **http://localhost:3000/admin** and create the first account. That scr
 The banner is the coloured strip at the top of a page — headline, short paragraph, background photo, buttons.
 
 One record exists per page, already named ("Ghana Experience", "FAQs", …). Open one and fill in only what you want to change. An empty field keeps whatever the page already has, so you can swap just the photo without retyping the copy.
+
+Every page that has a banner has a record; they are created automatically at each deploy (see Page Text & Photos below).
+
+## Page Text & Photos
+
+Everything **below** the banner: headings, paragraphs, list items, card text, button labels and button links, and photos.
+
+- **One record per page**, named after it ("Conference", "Ghana", "Homepage", …), and **one row per piece of text or photo, in page order**. Rows are labelled by section, e.g. *Highlights — Item 2 — Title*.
+- **Rows start out holding the wording the page shows today.** Change the text and save; the page updates on the next visit.
+- **Clear a box to bring the original back.** Nothing left blank breaks a page.
+- **Links and bold** inside a paragraph: `[the words](/contact)` makes a link, `**the words**` makes them bold.
+- **Values in braces** such as `{title}` or `{place}` are filled in from elsewhere (usually the event in Events). Keep them, or type the words out.
+- **Photos**: each photo row shows the original; choose a *Replacement photo* to change it, remove it to go back.
+- **Hide this on the page** removes a list item or paragraph. Some lists (itinerary days, FAQs, menu items, ambassadors) also end with **empty spare rows**: fill one in to add an item.
+- **Shared bands** used on several pages (the gift band, the partners strip, the impact gallery) have their own "Shared: …" records.
+
+What is *not* here: forms (their fields and messages), the menu, data that already has its own section (Events, People, Blog Posts, Testimonials, Site Settings), and the photos and videos on The Connection Table that come from its photo folder. On that page a photo chosen in a "… photo" row replaces the folder photo or video in that spot.
+
+**How the rows get there (developers):** pages read their copy with `c.text("key", "default")`, `c.rich(...)` and `c.image(...)` from `lib/page-content.ts`. `scripts/sync-page-content.ts` runs before every build (`prebuild`), scans the source for those calls and creates or updates the records; rows the editor changed keep the editor's text, untouched rows follow the code. `npm run content:check` validates the source without a database; `npm run sync:content` syncs against the current database by hand.
 
 ---
 
@@ -179,7 +198,6 @@ Everything below is placeholder copy written during the build. It is **live on t
 
 | What | Where to fix it | Why it matters |
 |---|---|---|
-| Impact statistics — including **"Countless"** for Lives Transformed | Impact Statistics | Unverified figures; funders ask about these |
 | Three testimonials from "Jasmine R.", "Derrick M.", "Bria L." | Testimonials | **Invented people.** No consent recorded — the `Consent Given` box is unticked on all three |
 | Five blog headlines with no article written | Blog Posts (seeded as **drafts**) | Headlines and summaries exist; no body text was ever written |
 | Phone number, postal address, all social media URLs | Site Settings | Currently hidden rather than shown, so nothing is broken — but nothing is there |

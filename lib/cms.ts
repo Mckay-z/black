@@ -7,7 +7,6 @@ import type {
   Event,
   Person,
   Testimonial,
-  Stat,
   Hero,
   ImpactStory,
 } from "@/payload-types";
@@ -186,7 +185,25 @@ export async function getPeople(
   }, []);
 }
 
-// ── Testimonials & statistics ───────────────────────────────────────────
+/**
+ * One published person in a group, matched loosely by name ("Nancy Yamoah"
+ * matches "Nancy Yamoah, OT"), for pages that are about a named person.
+ */
+export async function getPersonByName(
+  group: "founder" | "leadership" | "speaker" | "ambassador",
+  name: string,
+): Promise<Person | null> {
+  const key = name.toLowerCase().replace(/[^a-z]/g, "");
+  const people = await getPeople(group);
+  return (
+    people.find((person) => {
+      const candidate = person.name.toLowerCase().replace(/[^a-z]/g, "");
+      return candidate.startsWith(key) || key.startsWith(candidate);
+    }) ?? null
+  );
+}
+
+// ── Testimonials ───────────────────────────────────────────
 
 export async function getTestimonials(placement = "homepage"): Promise<Testimonial[]> {
   return safe(async () => {
@@ -200,23 +217,6 @@ export async function getTestimonials(placement = "homepage"): Promise<Testimoni
       sort: "order",
       limit: 20,
       depth: 1,
-    });
-    return docs;
-  }, []);
-}
-
-export async function getStats(placement = "homepage"): Promise<Stat[]> {
-  return safe(async () => {
-    const payload = await client();
-    const { docs } = await payload.find({
-      collection: "stats",
-      where: {
-        status: { equals: "published" },
-        placement: { contains: placement },
-      },
-      sort: "order",
-      limit: 12,
-      depth: 0,
     });
     return docs;
   }, []);

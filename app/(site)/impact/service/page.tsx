@@ -19,6 +19,7 @@ import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Service & Volunteering | Black In Rehab Foundation",
@@ -40,93 +41,130 @@ export const metadata: Metadata = {
  * for before being asked to commit to one.
  */
 
-const PROGRAMS = [
-  {
-    icon: Stethoscope,
-    title: "Local Community Clinics",
-    image: PHOTOS.impactPediatric,
-    description:
-      "Free rehabilitation screenings, wellness education, and follow-up care in underserved neighbourhoods.",
-  },
-  {
-    icon: Globe2,
-    title: "Global Service Trips",
-    image: PHOTOS.ghanaAirport,
-    description:
-      "Service journeys in Ghana, Jamaica, and beyond — providing care while building lasting partnerships.",
-  },
-  {
-    icon: HandHeart,
-    title: "Health Education Workshops",
-    image: PHOTOS.pressWagmcStage,
-    description:
-      "Community workshops on injury prevention, chronic disease management, and rehabilitation access.",
-  },
-];
+export default async function ServiceAndVolunteeringPage() {
+  const c = await getPageContent("/impact/service", "Service & Volunteering");
 
-const ROLES = [
-  {
-    icon: HandHeart,
-    title: "Community Service",
-    image: PHOTOS.impactBackpacks,
-    commitment: "One day at a time",
-    description:
-      "Health screenings, mobility clinics, and school-based events in underserved neighbourhoods.",
-  },
-  {
-    icon: Users,
-    title: "Mentorship",
-    image: PHOTOS.conferenceTableTalk,
-    commitment: "One hour a month",
-    description:
-      "Be matched with a student or early-career clinician who needs someone who has walked the path.",
-  },
-  {
-    icon: Mic,
-    title: "Event Support",
-    image: PHOTOS.conferenceAudience,
-    commitment: "Per event",
-    description:
-      "Help run registration, sessions, and logistics at the annual conference and regional gatherings.",
-  },
-  {
-    icon: Megaphone,
-    title: "Advocacy & Outreach",
-    image: PHOTOS.impactAdvocacySpeaker,
-    commitment: "Ongoing",
-    description:
-      "Represent the organization at career fairs, campus visits, and professional association meetings.",
-  },
-];
+  const PROGRAMS = [
+    {
+      icon: Stethoscope,
+      title: c.text("programmes.1.title", "Local Community Clinics"),
+      image: c.image("programmes.1.photo", PHOTOS.impactPediatric),
+      description: c.text(
+        "programmes.1.text",
+        "Free rehabilitation screenings, wellness education, and follow-up care in underserved neighbourhoods.",
+      ),
+    },
+    {
+      icon: Globe2,
+      title: c.text("programmes.2.title", "Global Service Trips"),
+      image: c.image("programmes.2.photo", PHOTOS.ghanaAirport),
+      description: c.text(
+        "programmes.2.text",
+        "Service journeys in Ghana, Jamaica, and beyond — providing care while building lasting partnerships.",
+      ),
+    },
+    {
+      icon: HandHeart,
+      title: c.text("programmes.3.title", "Health Education Workshops"),
+      image: c.image("programmes.3.photo", PHOTOS.pressWagmcStage),
+      description: c.text(
+        "programmes.3.text",
+        "Community workshops on injury prevention, chronic disease management, and rehabilitation access.",
+      ),
+    },
+  ].filter((item) => item.title);
 
-const STEPS = [
-  {
-    step: "01",
-    title: "Tell us your interest",
-    description:
-      "A five-minute form covering your discipline, city, and how much time you have.",
-  },
-  {
-    step: "02",
-    title: "Short onboarding call",
-    description:
-      "We match you to a role that fits your schedule rather than the other way around.",
-  },
-  {
-    step: "03",
-    title: "Get placed",
-    description:
-      "You are introduced to a team lead and added to the volunteer roster for your area.",
-  },
-];
+  const ROLES = [
+    {
+      icon: HandHeart,
+      title: c.text("roles.1.title", "Community Service"),
+      image: c.image("roles.1.photo", PHOTOS.impactBackpacks),
+      commitment: c.text("roles.1.commitment", "One day at a time"),
+      description: c.text(
+        "roles.1.text",
+        "Health screenings, mobility clinics, and school-based events in underserved neighbourhoods.",
+      ),
+    },
+    {
+      icon: Users,
+      title: c.text("roles.2.title", "Mentorship"),
+      image: c.image("roles.2.photo", PHOTOS.conferenceTableTalk),
+      commitment: c.text("roles.2.commitment", "One hour a month"),
+      description: c.text(
+        "roles.2.text",
+        "Be matched with a student or early-career clinician who needs someone who has walked the path.",
+      ),
+    },
+    {
+      icon: Mic,
+      title: c.text("roles.3.title", "Event Support"),
+      image: c.image("roles.3.photo", PHOTOS.conferenceAudience),
+      commitment: c.text("roles.3.commitment", "Per event"),
+      description: c.text(
+        "roles.3.text",
+        "Help run registration, sessions, and logistics at the annual conference and regional gatherings.",
+      ),
+    },
+    {
+      icon: Megaphone,
+      title: c.text("roles.4.title", "Advocacy & Outreach"),
+      image: c.image("roles.4.photo", PHOTOS.impactAdvocacySpeaker),
+      commitment: c.text("roles.4.commitment", "Ongoing"),
+      description: c.text(
+        "roles.4.text",
+        "Represent the organization at career fairs, campus visits, and professional association meetings.",
+      ),
+    },
+  ].filter((item) => item.title);
 
-const REACH = [
-  "Free rehabilitation services in 12+ cities",
-  "Student and professional volunteer roles",
-  "Documented hours for licensure and tenure",
-];
+  const STEPS = [
+    {
+      step: c.text("steps.1.number", "01"),
+      title: c.text("steps.1.title", "Tell us your interest"),
+      description: c.text(
+        "steps.1.text",
+        "A five-minute form covering your discipline, city, and how much time you have.",
+      ),
+    },
+    {
+      step: c.text("steps.2.number", "02"),
+      title: c.text("steps.2.title", "Short onboarding call"),
+      description: c.text(
+        "steps.2.text",
+        "We match you to a role that fits your schedule rather than the other way around.",
+      ),
+    },
+    {
+      step: c.text("steps.3.number", "03"),
+      title: c.text("steps.3.title", "Get placed"),
+      description: c.text(
+        "steps.3.text",
+        "You are introduced to a team lead and added to the volunteer roster for your area.",
+      ),
+    },
+  ].filter((item) => item.title);
 
-export default function ServiceAndVolunteeringPage() {
+  const REACH = [
+    c.text("approach.reach.1", "Free rehabilitation services in 12+ cities"),
+    c.text("approach.reach.2", "Student and professional volunteer roles"),
+    c.text("approach.reach.3", "Documented hours for licensure and tenure"),
+  ].filter(Boolean);
+
+  const approachParagraph = c.text(
+    "approach.paragraph",
+    "From pop-up clinics in U.S. cities to international service trips, every programme is designed to leave communities stronger than we found them.",
+  );
+  const stepsNote = c.text(
+    "steps.note",
+    "Volunteer hours can be documented for licensure, tenure, and employer service requirements. Ask us for a letter any time.",
+  );
+  const closingText = c.text(
+    "closing.text",
+    "Tell us what you have time for and we will find the role where it counts most.",
+  );
+  const closingButton = c.text("closing.button", "SIGN UP TO VOLUNTEER");
+  const closingSecondaryButton = c.text("closing.secondaryButton", "Other Ways to Help");
+
   return (
     <div className="min-h-screen bg-background">
       <PageHero
@@ -150,20 +188,22 @@ export default function ServiceAndVolunteeringPage() {
           <div className="grid items-center gap-16 lg:grid-cols-2">
             <Reveal>
               <SectionHeading
-                eyebrow="Our Approach"
-                title="Healing Where It Is Needed Most"
-                description="Black in Rehab mobilises licensed professionals and students to deliver free rehabilitation services, health education, and wellness programming to underserved populations. The work is rooted in dignity, cultural competency, and sustainable community partnerships."
+                eyebrow={c.text("approach.eyebrow", "Our Approach")}
+                title={c.text("approach.heading", "Healing Where It Is Needed Most")}
+                description={c.text(
+                  "approach.description",
+                  "Black in Rehab mobilises licensed professionals and students to deliver free rehabilitation services, health education, and wellness programming to underserved populations. The work is rooted in dignity, cultural competency, and sustainable community partnerships.",
+                )}
               />
-              <p className="mt-5 text-lg leading-relaxed text-muted">
-                From pop-up clinics in U.S. cities to international service trips, every
-                programme is designed to leave communities stronger than we found them.
-              </p>
+              {approachParagraph && (
+                <p className="mt-5 text-lg leading-relaxed text-muted">{approachParagraph}</p>
+              )}
             </Reveal>
 
             <div>
               <Reveal direction="left">
                 <FillerImage
-                  src={PHOTOS.impactTherapy}
+                  src={c.image("approach.photo", PHOTOS.impactTherapy)}
                   alt="A Black in Rehab therapist working with children"
                   wrapperClassName="aspect-4/3 rounded-[var(--radius-panel)] shadow-float group"
                   zoomOnHover
@@ -190,8 +230,8 @@ export default function ServiceAndVolunteeringPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="What We Run"
-              title="Our Service Programmes"
+              eyebrow={c.text("programmes.eyebrow", "What We Run")}
+              title={c.text("programmes.heading", "Our Service Programmes")}
               className="mb-12"
             />
           </Reveal>
@@ -213,9 +253,12 @@ export default function ServiceAndVolunteeringPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="Volunteer Roles"
-              title="Four Ways to Give Your Time"
-              description="Pick the one that matches the season you are in. People move between roles all the time."
+              eyebrow={c.text("roles.eyebrow", "Volunteer Roles")}
+              title={c.text("roles.heading", "Four Ways to Give Your Time")}
+              description={c.text(
+                "roles.description",
+                "Pick the one that matches the season you are in. People move between roles all the time.",
+              )}
               className="mb-12"
             />
           </Reveal>
@@ -238,7 +281,7 @@ export default function ServiceAndVolunteeringPage() {
           <div className="grid items-center gap-16 lg:grid-cols-2">
             <Reveal direction="right">
               <FillerImage
-                src={PHOTOS.impactHandsUp}
+                src={c.image("steps.photo", PHOTOS.impactHandsUp)}
                 alt="Volunteers at a community event"
                 wrapperClassName="aspect-4/3 rounded-3xl group"
                 zoomOnHover
@@ -246,7 +289,10 @@ export default function ServiceAndVolunteeringPage() {
             </Reveal>
 
             <Reveal direction="left">
-              <SectionHeading eyebrow="Getting Started" title="Three Steps, About a Week" />
+              <SectionHeading
+                eyebrow={c.text("steps.eyebrow", "Getting Started")}
+                title={c.text("steps.heading", "Three Steps, About a Week")}
+              />
 
               <div className="mt-8 space-y-6">
                 {STEPS.map((item) => (
@@ -264,36 +310,37 @@ export default function ServiceAndVolunteeringPage() {
                 ))}
               </div>
 
-              <div className="card card-sunken mt-10 p-6">
-                <div className="flex items-start gap-3">
-                  <CheckCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm leading-relaxed text-muted">
-                    Volunteer hours can be documented for licensure, tenure, and employer
-                    service requirements. Ask us for a letter any time.
-                  </p>
+              {stepsNote && (
+                <div className="card card-sunken mt-10 p-6">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle
+                      className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <p className="text-sm leading-relaxed text-muted">{stepsNote}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </Reveal>
           </div>
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.impactVolunteersKids} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Volunteer</p>
-        <h2 className="display-2 text-white">Give an Hour. Change a Trajectory.</h2>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Tell us what you have time for and we will find the role where it counts most.
-        </p>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.impactVolunteersKids)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("closing.eyebrow", "Volunteer")}</p>
+        <h2 className="display-2 text-white">{c.text("closing.heading", "Give an Hour. Change a Trajectory.")}</h2>
+        {closingText && <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">{closingText}</p>}
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Link href="/contact" className="btn btn-primary btn-lg group">
-            SIGN UP TO VOLUNTEER <ArrowRight className="btn-arrow h-5 w-5" />
-          </Link>
-          <Link href="/get-involved" className="btn btn-on-dark btn-lg">
-            Other Ways to Help
-          </Link>
+          {closingButton && (
+            <Link href={c.text("closing.buttonLink", "/contact")} className="btn btn-primary btn-lg group">
+              {closingButton} <ArrowRight className="btn-arrow h-5 w-5" />
+            </Link>
+          )}
+          {closingSecondaryButton && (
+            <Link href={c.text("closing.secondaryButtonLink", "/get-involved")} className="btn btn-on-dark btn-lg">
+              {closingSecondaryButton}
+            </Link>
+          )}
         </div>
       </PhotoSplitBand>
     </div>

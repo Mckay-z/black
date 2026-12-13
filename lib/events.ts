@@ -1,6 +1,7 @@
 import type { Event } from "@/payload-types";
 import { PHOTOS } from "@/lib/images";
 import type { Trip, TripStatus } from "@/lib/trips";
+import { hasRichText } from "@/lib/rich-text";
 
 /**
  * Pure helpers for turning an Events-collection entry into what the public
@@ -136,4 +137,12 @@ export function eventNights(event: Event): number | null {
 export function eventBookingUrl(event: Event): string | null {
   const url = event.registrationUrl?.trim();
   return event.registrationOpen && url ? url : null;
+}
+
+/**
+ * The event's long description from the dashboard, or null when the editor
+ * left it empty (see `hasRichText`), so a page keeps its own copy.
+ */
+export function eventDescription(event: Event): NonNullable<Event["description"]> | null {
+  return event.description && hasRichText(event.description) ? event.description : null;
 }

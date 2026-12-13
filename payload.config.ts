@@ -16,11 +16,11 @@ import { Events } from "./cms/collections/Events";
 import { People } from "./cms/collections/People";
 import { Testimonials } from "./cms/collections/Testimonials";
 import { ImpactStories } from "./cms/collections/ImpactStories";
-import { Stats } from "./cms/collections/Stats";
 import { Heroes } from "./cms/collections/Heroes";
 import { Submissions } from "./cms/collections/Submissions";
 import { Documents } from "./cms/collections/Documents";
 import { SiteImages } from "./cms/collections/SiteImages";
+import { PageContent } from "./cms/collections/PageContent";
 import { SiteSettings } from "./cms/globals/SiteSettings";
 import { withRevalidate, withRevalidateGlobal } from "./cms/revalidate";
 
@@ -144,8 +144,9 @@ export default buildConfig({
     withRevalidate(People),
     withRevalidate(Testimonials),
     withRevalidate(ImpactStories),
-    withRevalidate(Stats),
     withRevalidate(Heroes),
+    // Section text and photos on every page (see lib/page-content.ts).
+    withRevalidate(PageContent),
     withRevalidate(Media),
     // Every site photo, replaceable (see cms/collections/SiteImages.ts).
     SiteImages,

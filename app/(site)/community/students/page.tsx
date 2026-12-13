@@ -9,6 +9,7 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { getBirUniversity } from "@/lib/cms";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Black in Rehab University | Black in Rehab Foundation",
@@ -36,41 +37,10 @@ export const metadata: Metadata = {
  * Laid out after the client's BIR CARES / Get Involved mockups: photo cards
  * for the four pillars, an arched photo beside the sessions, and a dark photo
  * band to close.
+ *
+ * EDITABLE: the rest of the copy and photos are rows in dashboard → Page Text
+ * & Photos → Black in Rehab University (the c.text / c.image calls).
  */
-
-const PILLARS = [
-  {
-    icon: Mic,
-    title: "Real Conversations With Rehab Professionals",
-    desc: "Hear from practicing therapists and educators about navigating your program, exploring your profession, and building your future.",
-    image: PHOTOS.conferenceSession,
-  },
-  {
-    icon: Users,
-    title: "Connection Across OT, PT & SLP",
-    desc: "Meet students across rehabilitation disciplines and learn how our professions work together to support the people we serve.",
-    image: PHOTOS.conferenceNetworking,
-  },
-  {
-    icon: Sparkles,
-    title: "Support Beyond the Classroom",
-    desc: "Join conversations about the student experience—from managing the semester and protecting your wellbeing to preparing for your next chapter.",
-    image: PHOTOS.retreatYogaClass,
-  },
-  {
-    icon: HelpCircle,
-    title: "Space for Your Questions",
-    desc: "Bring your questions to live discussions and Q&A sessions with our guest professionals. You don’t have to figure everything out alone.",
-    image: PHOTOS.conferencePanel,
-  },
-];
-
-const TOPICS = [
-  "Navigating school while caring for yourself.",
-  "Understanding interprofessional collaboration.",
-  "Exploring rehabilitation careers, settings, and specialties.",
-  "Financial wellness for students and new graduates.",
-];
 
 function RegisterButton({ href, label }: { href: string; label: string }) {
   return (
@@ -87,7 +57,67 @@ function RegisterButton({ href, label }: { href: string; label: string }) {
 }
 
 export default async function BirUniversityPage() {
-  const uni = await getBirUniversity();
+  const [uni, c] = await Promise.all([
+    getBirUniversity(),
+    getPageContent("/community/students", "Black in Rehab University"),
+  ]);
+
+  const PILLARS = [
+    {
+      icon: Mic,
+      title: c.text("pillars.1.title", "Real Conversations With Rehab Professionals"),
+      desc: c.text(
+        "pillars.1.text",
+        "Hear from practicing therapists and educators about navigating your program, exploring your profession, and building your future.",
+      ),
+      image: c.image("pillars.1.photo", PHOTOS.conferenceSession),
+    },
+    {
+      icon: Users,
+      title: c.text("pillars.2.title", "Connection Across OT, PT & SLP"),
+      desc: c.text(
+        "pillars.2.text",
+        "Meet students across rehabilitation disciplines and learn how our professions work together to support the people we serve.",
+      ),
+      image: c.image("pillars.2.photo", PHOTOS.conferenceNetworking),
+    },
+    {
+      icon: Sparkles,
+      title: c.text("pillars.3.title", "Support Beyond the Classroom"),
+      desc: c.text(
+        "pillars.3.text",
+        "Join conversations about the student experience—from managing the semester and protecting your wellbeing to preparing for your next chapter.",
+      ),
+      image: c.image("pillars.3.photo", PHOTOS.retreatYogaClass),
+    },
+    {
+      icon: HelpCircle,
+      title: c.text("pillars.4.title", "Space for Your Questions"),
+      desc: c.text(
+        "pillars.4.text",
+        "Bring your questions to live discussions and Q&A sessions with our guest professionals. You don’t have to figure everything out alone.",
+      ),
+      image: c.image("pillars.4.photo", PHOTOS.conferencePanel),
+    },
+  ].filter((pillar) => pillar.title);
+
+  const TOPICS = [
+    c.text("sessions.topics.1", "Navigating school while caring for yourself."),
+    c.text("sessions.topics.2", "Understanding interprofessional collaboration."),
+    c.text("sessions.topics.3", "Exploring rehabilitation careers, settings, and specialties."),
+    c.text("sessions.topics.4", "Financial wellness for students and new graduates."),
+  ].filter(Boolean);
+
+  // One box in the dashboard, comma-separated, so programs can be added or removed.
+  const PROGRAMS = c
+    .text("eligibility.programs", "OT, COTA, PT, PTA, SLP, SLPA")
+    .split(",")
+    .map((program) => program.trim())
+    .filter(Boolean);
+
+  const heroChip = c.text("hero.chip", "Your Future Starts Here");
+  const topicsLabel = c.text("sessions.topicsLabel", "Topics include:");
+  const freeNote = c.text("sessions.note", "Free to attend. Registration required.");
 
   return (
     <div className="bg-background min-h-screen">
@@ -103,7 +133,7 @@ export default async function BirUniversityPage() {
         description="A free community learning experience for Black OT, PT, and SLP students—including future assistants—to connect, learn from rehabilitation professionals, and prepare for life beyond the classroom."
         image={PHOTOS.studentsLectureHall}
         imagePosition="center 55%"
-        meta={<span className="chip chip-dark">Your Future Starts Here</span>}
+        meta={heroChip ? <span className="chip chip-dark">{heroChip}</span> : undefined}
         cta={{ label: "REGISTER FOR THE NEXT SESSION", href: uni.registrationUrl }}
       />
 
@@ -112,8 +142,8 @@ export default async function BirUniversityPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="Black in Rehab University"
-              title="Learn. Connect. Prepare."
+              eyebrow={c.text("pillars.eyebrow", "Black in Rehab University")}
+              title={c.text("pillars.heading", "Learn. Connect. Prepare.")}
               className="mb-12"
             />
           </Reveal>
@@ -131,18 +161,21 @@ export default async function BirUniversityPage() {
 
       {/* Monthly sessions */}
       <FeatureSplit
-        image={PHOTOS.studentsAwards}
+        image={c.image("sessions.photo", PHOTOS.studentsAwards)}
         imageAlt="Students at a Black in Rehab event"
         imagePosition="center 30%"
         arch
         className="section bg-surface border-y border-border"
       >
         <SectionHeading
-          eyebrow="Monthly on Zoom"
-          title="Join Our Monthly Virtual Sessions"
-          description="Black in Rehab University meets monthly on Zoom, bringing students and rehabilitation professionals together for practical conversations, shared experiences, and connection."
+          eyebrow={c.text("sessions.eyebrow", "Monthly on Zoom")}
+          title={c.text("sessions.heading", "Join Our Monthly Virtual Sessions")}
+          description={c.text(
+            "sessions.text",
+            "Black in Rehab University meets monthly on Zoom, bringing students and rehabilitation professionals together for practical conversations, shared experiences, and connection.",
+          )}
         />
-        <p className="mt-8 mb-4 font-semibold text-foreground">Topics include:</p>
+        {topicsLabel && <p className="mt-8 mb-4 font-semibold text-foreground">{topicsLabel}</p>}
         <ul className="grid gap-3 sm:grid-cols-2">
           {TOPICS.map((topic) => (
             <li key={topic} className="card card-sunken flex items-start gap-3 rounded-xl p-4 text-sm text-foreground">
@@ -151,15 +184,13 @@ export default async function BirUniversityPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 font-semibold text-primary">
-          Free to attend. Registration required.
-        </p>
+        {freeNote && <p className="mt-8 font-semibold text-primary">{freeNote}</p>}
 
         {uni.sessionTitle && (
           <div className="card mt-8 p-6">
             <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              Next session
+              {c.text("sessions.nextSession", "Next session")}
             </p>
             <p className="text-lg font-bold text-foreground">{uni.sessionTitle}</p>
             {(uni.sessionDate || uni.sessionTime) && (
@@ -176,24 +207,30 @@ export default async function BirUniversityPage() {
         )}
 
         <div className="mt-8">
-          <RegisterButton href={uni.registrationUrl} label="REGISTER FOR THE NEXT SESSION" />
+          <RegisterButton
+            href={uni.registrationUrl}
+            label={c.text("sessions.button", "REGISTER FOR THE NEXT SESSION")}
+          />
         </div>
       </FeatureSplit>
 
       {/* Who is this for */}
       <FeatureSplit
-        image={PHOTOS.conferenceAudience}
+        image={c.image("eligibility.photo", PHOTOS.conferenceAudience)}
         imageSide="right"
         imagePosition="center"
         className="section bg-background"
       >
         <SectionHeading
-          eyebrow="Eligibility"
-          title="Who Is This For?"
-          description="Students enrolled in OT, COTA, PT, PTA, SLP, and SLPA programs who want to learn, connect, and grow alongside a community that centers Black experiences in rehabilitation."
+          eyebrow={c.text("eligibility.eyebrow", "Eligibility")}
+          title={c.text("eligibility.heading", "Who Is This For?")}
+          description={c.text(
+            "eligibility.text",
+            "Students enrolled in OT, COTA, PT, PTA, SLP, and SLPA programs who want to learn, connect, and grow alongside a community that centers Black experiences in rehabilitation.",
+          )}
         />
         <ul className="mt-8 flex flex-wrap gap-2">
-          {["OT", "COTA", "PT", "PTA", "SLP", "SLPA"].map((program) => (
+          {PROGRAMS.map((program) => (
             <li key={program} className="chip">
               {program}
             </li>
@@ -203,16 +240,20 @@ export default async function BirUniversityPage() {
 
       {/* Closing band. The registration link is external and opens a new
           tab, which CTABand's internal <Link> does not do. */}
-      <PhotoSplitBand image={PHOTOS.conferenceGroupBranded} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Free to Attend</p>
-        <h2 className="display-2 text-white">Find Your Community Before You Graduate</h2>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.conferenceGroupBranded)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("closing.eyebrow", "Free to Attend")}</p>
+        <h2 className="display-2 text-white">
+          {c.text("closing.heading", "Find Your Community Before You Graduate")}
+        </h2>
         <p className="mt-5 mb-9 max-w-lg text-lg leading-relaxed text-white/80">
-          Come with your questions, your goals, and your curiosity. Connect with
-          people who understand the journey and want to see you succeed.
+          {c.text(
+            "closing.text",
+            "Come with your questions, your goals, and your curiosity. Connect with people who understand the journey and want to see you succeed.",
+          )}
         </p>
         <RegisterButton
           href={uni.registrationUrl}
-          label="REGISTER FOR THE NEXT BIR UNIVERSITY SESSION"
+          label={c.text("closing.button", "REGISTER FOR THE NEXT BIR UNIVERSITY SESSION")}
         />
       </PhotoSplitBand>
     </div>

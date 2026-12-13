@@ -6,58 +6,81 @@ import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import ArchPhoto from "@/components/about/ArchPhoto";
 import Reveal from "@/components/motion/Reveal";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 /**
  * The story in three chapters, each beside a photograph. Rows alternate
  * sides on desktop; on a phone each chapter reads photo-then-text.
+ * (Built inside the page so every chapter is editable; chapters 2 and 3 have
+ * an empty second-paragraph slot.)
  */
-const CHAPTERS = [
-  {
-    step: "01",
-    title: "Our Beginning",
-    subtitle: "Two Friends. One Vision.",
-    body: [
-      "Dr. Chauntel Altidor and Nancy Yamoah shared a passion for rehabilitation, leadership, and service. They saw the need for representation, connection, and access in the profession—and knew they could create something greater together.",
-      "What began with conversations and a shared burden has grown into a global movement that empowers professionals, inspires students, and transforms communities.",
-    ],
-    image: PHOTOS.foundersPair,
-    alt: "Founders Nancy Yamoah and Dr. Chauntel Altidor together",
-    position: "center 25%",
-    arch: true,
-  },
-  {
-    step: "02",
-    title: "Building the Foundation",
-    subtitle: "Creating the Community We Needed",
-    body: [
-      "We realized that if we were looking for a community of Black rehabilitation professionals who were driven by excellence and service, others were too. We launched the first iteration of Black in Rehab to serve as a digital safe haven and professional network.",
-    ],
-    image: PHOTOS.conferenceCelebration,
-    alt: "Black in Rehab community members celebrating together at a conference",
-    position: "center",
-    arch: false,
-  },
-  {
-    step: "03",
-    title: "Global Expansion",
-    subtitle: "Healing Beyond Borders",
-    body: [
-      "Our mission couldn't be contained to just one city or country. We expanded our reach to include Global Experiences in Ghana and Jamaica, providing life-changing service opportunities and cultural immersion for our members while addressing health disparities internationally.",
-    ],
-    image: PHOTOS.ghanaAirport,
-    alt: "Black in Rehab members arriving in Ghana",
-    position: "center",
-    arch: false,
-  },
-];
-
 export const metadata = {
   title: "Our Story | Black In Rehab Foundation",
   description:
     "How a vision between two friends grew into a global community of Black rehabilitation professionals changing lives and strengthening communities.",
 };
 
-export default function OurStoryPage() {
+export default async function OurStoryPage() {
+  const c = await getPageContent("/about/our-story", "About / Our Story");
+
+  const CHAPTERS = [
+    {
+      id: "beginning",
+      step: c.text("chapters.1.step", "01"),
+      title: c.text("chapters.1.title", "Our Beginning"),
+      subtitle: c.text("chapters.1.subtitle", "Two Friends. One Vision."),
+      body: [
+        c.text(
+          "chapters.1.paragraph1",
+          "Dr. Chauntel Altidor and Nancy Yamoah shared a passion for rehabilitation, leadership, and service. They saw the need for representation, connection, and access in the profession—and knew they could create something greater together.",
+        ),
+        c.text(
+          "chapters.1.paragraph2",
+          "What began with conversations and a shared burden has grown into a global movement that empowers professionals, inspires students, and transforms communities.",
+        ),
+      ].filter(Boolean),
+      image: c.image("chapters.1.photo", PHOTOS.foundersPair),
+      alt: "Founders Nancy Yamoah and Dr. Chauntel Altidor together",
+      position: "center 25%",
+      arch: true,
+    },
+    {
+      id: "foundation",
+      step: c.text("chapters.2.step", "02"),
+      title: c.text("chapters.2.title", "Building the Foundation"),
+      subtitle: c.text("chapters.2.subtitle", "Creating the Community We Needed"),
+      body: [
+        c.text(
+          "chapters.2.paragraph1",
+          "We realized that if we were looking for a community of Black rehabilitation professionals who were driven by excellence and service, others were too. We launched the first iteration of Black in Rehab to serve as a digital safe haven and professional network.",
+        ),
+        c.text("chapters.2.paragraph2", ""),
+      ].filter(Boolean),
+      image: c.image("chapters.2.photo", PHOTOS.conferenceCelebration),
+      alt: "Black in Rehab community members celebrating together at a conference",
+      position: "center",
+      arch: false,
+    },
+    {
+      id: "expansion",
+      step: c.text("chapters.3.step", "03"),
+      title: c.text("chapters.3.title", "Global Expansion"),
+      subtitle: c.text("chapters.3.subtitle", "Healing Beyond Borders"),
+      body: [
+        c.text(
+          "chapters.3.paragraph1",
+          "Our mission couldn't be contained to just one city or country. We expanded our reach to include Global Experiences in Ghana and Jamaica, providing life-changing service opportunities and cultural immersion for our members while addressing health disparities internationally.",
+        ),
+        c.text("chapters.3.paragraph2", ""),
+      ].filter(Boolean),
+      image: c.image("chapters.3.photo", PHOTOS.ghanaAirport),
+      alt: "Black in Rehab members arriving in Ghana",
+      position: "center",
+      arch: false,
+    },
+  ].filter((chapter) => chapter.title);
+  const valuesButton = c.text("values.button", "OUR MISSION, VISION & VALUES");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -76,7 +99,7 @@ export default function OurStoryPage() {
 
       {CHAPTERS.map((chapter, index) => (
         <section
-          key={chapter.step}
+          key={chapter.id}
           className={`section ${index % 2 === 1 ? "bg-surface border-y border-border" : "bg-background"}`}
         >
           <div className="container mx-auto grid grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
@@ -101,8 +124,10 @@ export default function OurStoryPage() {
             </Reveal>
 
             <Reveal>
-              <p className="font-serif text-5xl font-bold text-primary/30">{chapter.step}</p>
-              <p className="eyebrow mt-4 mb-5">{chapter.subtitle}</p>
+              {chapter.step && (
+                <p className="font-serif text-5xl font-bold text-primary/30">{chapter.step}</p>
+              )}
+              {chapter.subtitle && <p className="eyebrow mt-4 mb-5">{chapter.subtitle}</p>}
               <h2 className="display-2 text-foreground">{chapter.title}</h2>
               <div className="mt-7 space-y-5 text-lg leading-relaxed text-muted">
                 {chapter.body.map((paragraph) => (
@@ -114,15 +139,23 @@ export default function OurStoryPage() {
         </section>
       ))}
 
-      <PhotoSplitBand image={PHOTOS.ghanaBathOfReturn} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">What Drives Us</p>
-        <h2 className="display-2 text-white">Discover What Drives Us</h2>
+      <PhotoSplitBand image={c.image("values.photo", PHOTOS.ghanaBathOfReturn)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("values.eyebrow", "What Drives Us")}</p>
+        <h2 className="display-2 text-white">{c.text("values.heading", "Discover What Drives Us")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          The mission, vision, and beliefs that guide every program, every partnership, and every experience we create.
+          {c.text(
+            "values.text",
+            "The mission, vision, and beliefs that guide every program, every partnership, and every experience we create.",
+          )}
         </p>
-        <Link href="/about/mission-vision-values" className="btn btn-primary btn-lg group mt-9">
-          OUR MISSION, VISION &amp; VALUES <ArrowRight className="btn-arrow h-5 w-5" />
-        </Link>
+        {valuesButton && (
+          <Link
+            href={c.text("values.buttonHref", "/about/mission-vision-values")}
+            className="btn btn-primary btn-lg group mt-9"
+          >
+            {valuesButton} <ArrowRight className="btn-arrow h-5 w-5" />
+          </Link>
+        )}
       </PhotoSplitBand>
     </div>
   );

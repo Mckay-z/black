@@ -1,11 +1,12 @@
 import { MapPin, ArrowRight } from "lucide-react";
 
-import { FALLBACK_AMBASSADORS } from "@/lib/fallback-content";
+import { getAmbassadors } from "@/components/about/ambassador-roster";
 import PageHero from "@/components/ui/PageHero";
 import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import ArchPhoto from "@/components/about/ArchPhoto";
 import Reveal from "@/components/motion/Reveal";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 /*
   Cities the foundation is opening next, with nobody appointed yet.
@@ -14,11 +15,11 @@ import { PHOTOS } from "@/lib/images";
   hardcoded — they are derived from the roster below, so appointing an
   ambassador puts their city on the map and there is no second list to keep in
   step. A city that graduates out of this list is one to delete from it.
-*/
-const UPCOMING_CITIES = ["London, UK", "Toronto, Canada", "Kingston, Jamaica"];
 
-/** The client's ambassador application form. */
-const AMBASSADOR_FORM_URL = "https://forms.gle/oFiqMrrBpwYYymga8";
+  The list (UPCOMING_CITIES) and the application form URL are built inside the
+  page so they are editable in Page Text & Photos → About / Ambassadors
+  ("Upcoming — Item N"; the last two slots ship empty for new cities).
+*/
 
 /*
   One ambassador as this page needs them.
@@ -44,7 +45,21 @@ export const metadata = {
     "Meet the local leaders who bring the Black in Rehab mission to life in their cities: organizing events, building connections and representing our values.",
 };
 
-export default function AmbassadorsPage() {
+export default async function AmbassadorsPage() {
+  const c = await getPageContent("/about/ambassadors", "About / Ambassadors");
+  const UPCOMING_CITIES = [
+    c.text("upcoming.1.city", "London, UK"),
+    c.text("upcoming.2.city", "Toronto, Canada"),
+    c.text("upcoming.3.city", "Kingston, Jamaica"),
+    c.text("upcoming.4.city", ""),
+    c.text("upcoming.5.city", ""),
+  ].filter((city) => city.trim());
+  const comingSoon = c.text("upcoming.label", "Coming Soon");
+
+  /** The client's ambassador application form. */
+  const AMBASSADOR_FORM_URL = c.text("apply.buttonHref", "https://forms.gle/oFiqMrrBpwYYymga8");
+  const applyButton = c.text("apply.button", "APPLY TO BE AN AMBASSADOR");
+
   /*
     The roster is the client's card artwork, and only that.
 
@@ -54,10 +69,10 @@ export default function AmbassadorsPage() {
     and one of them a person whose place is the leadership page. Reading a
     single source keeps the grid uniform and keeps this page about the
     ambassadors it is named for. Tagging someone "Ambassador" in the dashboard
-    no longer changes what renders here; adding their card to
-    FALLBACK_AMBASSADORS does.
+    no longer changes what renders here. The roster is edited in Page Text &
+    Photos → About / Ambassadors (see components/about/ambassador-roster.ts).
   */
-  const ambassadors: Ambassador[] = FALLBACK_AMBASSADORS.map((person) => ({
+  const ambassadors: Ambassador[] = (await getAmbassadors()).map((person) => ({
     id: person.id,
     name: person.name,
     role: person.role,
@@ -94,8 +109,8 @@ export default function AmbassadorsPage() {
         <div className="container mx-auto grid grid-cols-1 items-center gap-12 px-4 md:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div>
           <Reveal className="mb-10">
-            <p className="eyebrow mb-5">Where We Are</p>
-            <h2 className="display-2 text-foreground">Current Ambassador Cities</h2>
+            <p className="eyebrow mb-5">{c.text("cities.eyebrow", "Where We Are")}</p>
+            <h2 className="display-2 text-foreground">{c.text("cities.heading", "Current Ambassador Cities")}</h2>
           </Reveal>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -116,7 +131,9 @@ export default function AmbassadorsPage() {
                 <MapPin className="w-5 h-5 shrink-0 text-muted" />
                 <div>
                   <p className="font-semibold text-foreground text-sm">{city}</p>
-                  <p className="text-xs text-muted uppercase tracking-wide">Coming Soon</p>
+                  {comingSoon && (
+                    <p className="text-xs text-muted uppercase tracking-wide">{comingSoon}</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -125,7 +142,7 @@ export default function AmbassadorsPage() {
 
           <Reveal direction="right" className="mx-auto w-full max-w-sm lg:max-w-none">
             <ArchPhoto
-              src={PHOTOS.conferenceTableTalk}
+              src={c.image("cities.photo", PHOTOS.conferenceTableTalk)}
               alt="Black in Rehab members in conversation at a local gathering"
             />
           </Reveal>
@@ -144,8 +161,8 @@ export default function AmbassadorsPage() {
           {ambassadors.length > 0 && (
             <div>
               <Reveal className="mb-12 max-w-2xl">
-                <p className="eyebrow mb-5">The People</p>
-                <h2 className="display-2 text-foreground">Meet the Ambassadors</h2>
+                <p className="eyebrow mb-5">{c.text("people.eyebrow", "The People")}</p>
+                <h2 className="display-2 text-foreground">{c.text("people.heading", "Meet the Ambassadors")}</h2>
               </Reveal>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
@@ -180,23 +197,28 @@ export default function AmbassadorsPage() {
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.retreatGroupBlazers} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Ambassadors</p>
-        <h2 className="display-2 text-white">Lead the Movement in Your City</h2>
+      <PhotoSplitBand image={c.image("apply.photo", PHOTOS.retreatGroupBlazers)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("apply.eyebrow", "Ambassadors")}</p>
+        <h2 className="display-2 text-white">{c.text("apply.heading", "Lead the Movement in Your City")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Don&apos;t see your city? Apply to become a Black in Rehab Ambassador. Help us grow our global community of rehabilitation professionals united by purpose.
+          {c.text(
+            "apply.text",
+            "Don't see your city? Apply to become a Black in Rehab Ambassador. Help us grow our global community of rehabilitation professionals united by purpose.",
+          )}
         </p>
         {/* The client's own application form, supplied in their revision
             document — a Google Form, not a page of ours. */}
-        <a
-          href={AMBASSADOR_FORM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary btn-lg group mt-9"
-        >
-          APPLY TO BE AN AMBASSADOR <ArrowRight className="btn-arrow h-5 w-5" />
-          <span className="sr-only">(opens on Google Forms in a new tab)</span>
-        </a>
+        {applyButton && (
+          <a
+            href={AMBASSADOR_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-lg group mt-9"
+          >
+            {applyButton} <ArrowRight className="btn-arrow h-5 w-5" />
+            <span className="sr-only">(opens on Google Forms in a new tab)</span>
+          </a>
+        )}
       </PhotoSplitBand>
     </div>
   );

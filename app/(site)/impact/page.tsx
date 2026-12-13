@@ -16,6 +16,8 @@ import Reveal from "@/components/motion/Reveal";
 import GiftBand, { NSA_WISHLIST_URL } from "@/components/sections/GiftBand";
 import { DONATE_URL, externalProps } from "@/lib/donate";
 import PartnersStrip from "@/components/sections/PartnersStrip";
+import { getHero, imageUrl } from "@/lib/cms";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "BIR CARES | Black in Rehab Foundation",
@@ -23,41 +25,6 @@ export const metadata: Metadata = {
     "Compassion in action. BIR CARES brings together sponsors, volunteers, and community partners to support therapist training in Ghana, NSA's sensory room, our annual retreat, and student scholarships.",
 };
 
-
-/** The four current initiatives, from the client's overview copy. */
-const INITIATIVES = [
-  "Therapist training in Ghana",
-  "NSA’s sensory room",
-  "Our annual retreat",
-  "Student scholarships",
-];
-
-const WAYS_TO_HELP = [
-  {
-    icon: HandHeart,
-    title: "Become a Sponsor",
-    body: "Help support training initiatives, sensory room development, our annual retreat, and student scholarships.",
-    cta: "Become a sponsor",
-    href: "/support/sponsors",
-    image: PHOTOS.impactNeurodiversity,
-  },
-  {
-    icon: HeartHandshake,
-    title: "Volunteer With Us",
-    body: "Share your time, skills, and compassion to support meaningful community projects.",
-    cta: "Get involved",
-    href: "/impact/service",
-    image: PHOTOS.impactTherapy,
-  },
-  {
-    icon: Gift,
-    title: "Give What’s Needed",
-    body: "Contribute supplies, resources, or professional services aligned with confirmed initiative needs.",
-    cta: "Shop the wishlist",
-    href: NSA_WISHLIST_URL,
-    image: PHOTOS.impactBackpacks,
-  },
-];
 
 /**
  * BIR CARES — the Impact section's landing page.
@@ -72,15 +39,109 @@ const WAYS_TO_HELP = [
  *
  * The seven "Where the Work Goes" cards are deliberately not links — the
  * client asked for them to be informational only.
+ *
+ * EDITABLE: the hero's heading, highlight, lede, photo and two buttons are
+ * Page Banners → /impact (applied the same way PageHero applies them); every
+ * other heading, paragraph, button and photo is a row in dashboard → Page
+ * Text & Photos → BIR CARES.
  */
-export default function ImpactPage() {
+export default async function ImpactPage() {
+  const [c, banner] = await Promise.all([
+    getPageContent("/impact", "BIR CARES"),
+    getHero("/impact"),
+  ]);
+
+  const hero = {
+    title: banner?.heading || "Compassion in Action.",
+    highlight: banner?.heading ? banner.highlight ?? undefined : "Healing Beyond Borders.",
+    description:
+      banner?.description ||
+      "BIR CARES brings together sponsors, volunteers, and community partners to help turn care into action — in the clinic and in the communities we serve.",
+    image: imageUrl(banner?.image, PHOTOS.impactHandsUp),
+    cta:
+      banner?.ctaLabel && banner?.ctaHref
+        ? { label: banner.ctaLabel, href: banner.ctaHref }
+        : { label: "DONATE NOW", href: DONATE_URL },
+    secondaryCta:
+      banner?.secondaryCtaLabel && banner?.secondaryCtaHref
+        ? { label: banner.secondaryCtaLabel, href: banner.secondaryCtaHref }
+        : { label: "SHOP THE NSA WISHLIST", href: NSA_WISHLIST_URL },
+  };
+
+  /** The four current initiatives, from the client's overview copy. */
+  const INITIATIVES = [
+    c.text("initiatives.1", "Therapist training in Ghana"),
+    c.text("initiatives.2", "NSA’s sensory room"),
+    c.text("initiatives.3", "Our annual retreat"),
+    c.text("initiatives.4", "Student scholarships"),
+  ].filter(Boolean);
+
+  const WAYS_TO_HELP = [
+    {
+      icon: HandHeart,
+      title: c.text("ways.1.title", "Become a Sponsor"),
+      body: c.text(
+        "ways.1.text",
+        "Help support training initiatives, sensory room development, our annual retreat, and student scholarships.",
+      ),
+      cta: c.text("ways.1.button", "Become a sponsor"),
+      href: c.text("ways.1.link", "/support/sponsors"),
+      image: c.image("ways.1.photo", PHOTOS.impactNeurodiversity),
+    },
+    {
+      icon: HeartHandshake,
+      title: c.text("ways.2.title", "Volunteer With Us"),
+      body: c.text(
+        "ways.2.text",
+        "Share your time, skills, and compassion to support meaningful community projects.",
+      ),
+      cta: c.text("ways.2.button", "Get involved"),
+      href: c.text("ways.2.link", "/impact/service"),
+      image: c.image("ways.2.photo", PHOTOS.impactTherapy),
+    },
+    {
+      icon: Gift,
+      title: c.text("ways.3.title", "Give What’s Needed"),
+      body: c.text(
+        "ways.3.text",
+        "Contribute supplies, resources, or professional services aligned with confirmed initiative needs.",
+      ),
+      cta: c.text("ways.3.button", "Shop the wishlist"),
+      href: c.text("ways.3.link", "https://www.amazon.com/hz/wishlist/ls/92BW299GGA5Z/ref=hz_ls_biz_ex"),
+      image: c.image("ways.3.photo", PHOTOS.impactBackpacks),
+    },
+  ].filter((way) => way.title);
+
+  const aboutParagraph1 = c.text(
+    "about.paragraph1",
+    "At Black in Rehab Foundation, we believe care reaches beyond the clinic and into the communities we serve. BIR CARES brings together sponsors, volunteers, and community partners to help turn that belief into action.",
+  );
+  const aboutParagraph2 = c.text(
+    "about.paragraph2",
+    "Our current initiatives support bringing therapists to Ghana for training at Nature Sprouts Academy and other partner initiatives, developing NSA’s sensory room, our annual retreat, and student scholarships.",
+  );
+  const waysDescription = c.text(
+    "ways.description",
+    "Whether you represent a business, an organization, or simply a heart ready to serve, there is a place for you in BIR CARES.",
+  );
+  const waysClosing = c.text(
+    "ways.closing",
+    "Together, we can extend care, create opportunity, and help communities thrive.",
+  );
+  const partnershipText = c.text(
+    "partnership.text",
+    "Black in Rehab partners with Nature Sprouts Academy to train and equip staff with practical, evidence-informed strategies to better support children with developmental disabilities—advancing health equity, inclusion, and quality care in Ghana.",
+  );
+  const partnershipButton = c.text("partnership.button", "LEARN MORE");
+  const partnershipSecondaryButton = c.text("partnership.secondaryButton", "Support NSA’s Sensory Room");
+
   return (
     <div className="bg-background min-h-screen">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="section-dark relative isolate overflow-hidden bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={PHOTOS.impactHandsUp}
+          src={hero.image}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]"
@@ -116,33 +177,36 @@ export default function ImpactPage() {
               />
               <div className="leading-none">
                 <p className="font-serif text-xl font-bold tracking-wide text-white md:text-2xl">
-                  BIR CARES
+                  {c.text("hero.wordmark", "BIR CARES")}
                 </p>
                 <p className="mt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white/70">
-                  Black in Rehab Foundation
+                  {c.text("hero.wordmarkTagline", "Black in Rehab Foundation")}
                 </p>
               </div>
             </div>
 
             <p className="eyebrow eyebrow-on-dark mb-4">
-              Sponsors · Volunteers · Community Partners
+              {c.text("hero.eyebrow", "Sponsors · Volunteers · Community Partners")}
             </p>
             <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-white md:text-5xl lg:text-[3.5rem]">
-              Compassion in Action.{" "}
-              <span className="text-gold-gradient">Healing Beyond Borders.</span>
+              {hero.title}
+              {hero.highlight && (
+                <>
+                  {" "}
+                  <span className="text-gold-gradient">{hero.highlight}</span>
+                </>
+              )}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 md:text-lg">
-              BIR CARES brings together sponsors, volunteers, and community
-              partners to help turn care into action — in the clinic and in the
-              communities we serve.
+              {hero.description}
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link href={DONATE_URL} {...externalProps(DONATE_URL)} className="btn btn-primary group">
-                DONATE NOW <ArrowRight className="btn-arrow h-5 w-5" />
+              <Link href={hero.cta.href} {...externalProps(hero.cta.href)} className="btn btn-primary group">
+                {hero.cta.label} <ArrowRight className="btn-arrow h-5 w-5" />
               </Link>
-              <a href={NSA_WISHLIST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-on-dark">
-                <Heart className="h-5 w-5" aria-hidden="true" /> SHOP THE NSA WISHLIST
+              <a href={hero.secondaryCta.href} {...externalProps(hero.secondaryCta.href)} className="btn btn-on-dark">
+                <Heart className="h-5 w-5" aria-hidden="true" /> {hero.secondaryCta.label}
               </a>
             </div>
           </div>
@@ -157,7 +221,7 @@ export default function ImpactPage() {
             <div className="img-filler relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/30">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PHOTOS.impactPediatric}
+                src={c.image("about.photo", PHOTOS.impactPediatric)}
                 alt="A Black in Rehab therapist with children in Ghana"
                 loading="lazy"
                 className="photo h-full w-full object-cover"
@@ -167,19 +231,15 @@ export default function ImpactPage() {
 
           <Reveal className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
             <div>
-              <p className="eyebrow mb-5">About BIR CARES</p>
+              <p className="eyebrow mb-5">{c.text("about.eyebrow", "About BIR CARES")}</p>
               <h2 className="display-2 text-foreground">
-                Compassion in Action.
+                {c.text("about.headingLine1", "Compassion in Action.")}
                 <br />
-                Healing Beyond Borders.
+                {c.text("about.headingLine2", "Healing Beyond Borders.")}
               </h2>
               <div className="mt-7 space-y-5 text-lg leading-relaxed text-muted">
-                <p>
-                  At Black in Rehab Foundation, we believe care reaches beyond the clinic and into the communities we serve. BIR CARES brings together sponsors, volunteers, and community partners to help turn that belief into action.
-                </p>
-                <p>
-                  Our current initiatives support bringing therapists to Ghana for training at Nature Sprouts Academy and other partner initiatives, developing NSA’s sensory room, our annual retreat, and student scholarships.
-                </p>
+                {aboutParagraph1 && <p>{aboutParagraph1}</p>}
+                {aboutParagraph2 && <p>{aboutParagraph2}</p>}
               </div>
             </div>
 
@@ -202,11 +262,11 @@ export default function ImpactPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mb-12 max-w-2xl">
-            <p className="eyebrow mb-5">Get Involved</p>
-            <h2 className="display-2 text-foreground">Put Your Heart Into Action</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted">
-              Whether you represent a business, an organization, or simply a heart ready to serve, there is a place for you in BIR CARES.
-            </p>
+            <p className="eyebrow mb-5">{c.text("ways.eyebrow", "Get Involved")}</p>
+            <h2 className="display-2 text-foreground">{c.text("ways.heading", "Put Your Heart Into Action")}</h2>
+            {waysDescription && (
+              <p className="mt-5 text-lg leading-relaxed text-muted">{waysDescription}</p>
+            )}
           </Reveal>
 
           <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -240,9 +300,9 @@ export default function ImpactPage() {
             ))}
           </ul>
 
-          <p className="mt-10 text-center text-lg font-semibold text-foreground">
-            Together, we can extend care, create opportunity, and help communities thrive.
-          </p>
+          {waysClosing && (
+            <p className="mt-10 text-center text-lg font-semibold text-foreground">{waysClosing}</p>
+          )}
 
           {/* ── Featured partnership ─────────────────────────────────── */}
           <Reveal className="mt-16">
@@ -259,27 +319,40 @@ export default function ImpactPage() {
                   />
                 </div>
                 <div>
-                  <p className="eyebrow mb-4">Featured Partnership</p>
+                  <p className="eyebrow mb-4">{c.text("partnership.eyebrow", "Featured Partnership")}</p>
                   <h2 className="font-serif text-2xl font-bold text-foreground md:text-3xl">
-                    Black in Rehab × Nature Sprouts Academy (Ghana)
+                    {c.text("partnership.heading", "Black in Rehab × Nature Sprouts Academy (Ghana)")}
                   </h2>
-                  <p className="mt-4 leading-relaxed text-muted">
-                    Black in Rehab partners with Nature Sprouts Academy to train and equip staff with practical, evidence-informed strategies to better support children with developmental disabilities—advancing health equity, inclusion, and quality care in Ghana.
-                  </p>
+                  {partnershipText && <p className="mt-4 leading-relaxed text-muted">{partnershipText}</p>}
                   <div className="mt-7 flex flex-wrap gap-3">
-                    <Link href="/impact/mission-projects" className="btn btn-primary group whitespace-nowrap">
-                      LEARN MORE <ArrowRight className="btn-arrow h-4 w-4" />
-                    </Link>
-                    <a href={NSA_WISHLIST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-outline whitespace-nowrap">
-                      Support NSA’s Sensory Room <ArrowUpRight className="h-4 w-4" />
-                    </a>
+                    {partnershipButton && (
+                      <Link
+                        href={c.text("partnership.buttonLink", "/impact/mission-projects")}
+                        className="btn btn-primary group whitespace-nowrap"
+                      >
+                        {partnershipButton} <ArrowRight className="btn-arrow h-4 w-4" />
+                      </Link>
+                    )}
+                    {partnershipSecondaryButton && (
+                      <a
+                        href={c.text(
+                          "partnership.secondaryButtonLink",
+                          "https://www.amazon.com/hz/wishlist/ls/92BW299GGA5Z/ref=hz_ls_biz_ex",
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline whitespace-nowrap"
+                      >
+                        {partnershipSecondaryButton} <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
               <div className="img-filler relative min-h-64">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={PHOTOS.impactChildren}
+                  src={c.image("partnership.photo", PHOTOS.impactChildren)}
                   alt="Children at a Black in Rehab session in Ghana"
                   loading="lazy"
                   className="photo absolute inset-0 h-full w-full object-cover"
@@ -292,32 +365,41 @@ export default function ImpactPage() {
 
       {/* ── Where the Work Goes (not links, by request) ──────────────── */}
       <PartnersStrip
-        description="The organizations BIR CARES partners with to extend care, training, and opportunity."
+        description={c.text(
+          "partners.description",
+          "The organizations BIR CARES partners with to extend care, training, and opportunity.",
+        )}
         className="section-sm bg-background"
       />
 
       <SectionHub
         section="/impact"
-        eyebrow="Our Impact"
-        title="Where the Work Goes"
-        description="The programmes BIR CARES supports."
+        eyebrow={c.text("hub.eyebrow", "Our Impact")}
+        title={c.text("hub.heading", "Where the Work Goes")}
+        description={c.text("hub.description", "The programmes BIR CARES supports.")}
         linked={false}
         className="bg-background"
       />
 
       {/* ── Gallery ──────────────────────────────────────────────────── */}
       <ImpactGallerySection
-        eyebrow="Our Gallery"
-        heading="The Work, In Pictures"
-        description="Real people. Real change."
+        eyebrow={c.text("gallery.eyebrow", "Our Gallery")}
+        heading={c.text("gallery.heading", "The Work, In Pictures")}
+        description={c.text("gallery.description", "Real people. Real change.")}
         layout="mosaic"
         limit={7}
-        cta={{ label: "View more photos", href: "/about/media-press" }}
+        cta={{
+          label: c.text("gallery.button", "View more photos"),
+          href: c.text("gallery.buttonLink", "/about/media-press"),
+        }}
         aside={
           <figure className="card flex h-full flex-col justify-center p-6">
             <Quote className="mb-3 h-6 w-6 text-primary" aria-hidden="true" />
             <blockquote className="font-serif text-lg leading-snug text-foreground">
-              Together, we can extend care, create opportunity, and help communities thrive.
+              {c.text(
+                "gallery.quote",
+                "Together, we can extend care, create opportunity, and help communities thrive.",
+              )}
             </blockquote>
             <Heart className="mt-4 h-4 w-4 text-primary" aria-hidden="true" />
           </figure>

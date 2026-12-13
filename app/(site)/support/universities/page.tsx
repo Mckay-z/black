@@ -11,35 +11,38 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import CTABand from "@/components/ui/CTABand";
 import { PHOTOS } from "@/lib/images";
 import { unlistedMetadata } from "@/lib/seo";
-
-const OFFERINGS = [
-  {
-    icon: <School className="w-6 h-6 text-primary" />,
-    title: "Campus Speaking Visits",
-    desc: "We come to your program for panels, workshops, and career talks — in person or virtually.",
-  },
-  {
-    icon: <Users className="w-6 h-6 text-primary" />,
-    title: "Mentorship Placement",
-    desc: "Your Black students matched with working clinicians in their discipline, outside your faculty's own bandwidth.",
-  },
-  {
-    icon: <Mic className="w-6 h-6 text-primary" />,
-    title: "Guest Lectures & Workshops",
-    desc: "Speakers for admissions events, orientation, cultural responsiveness training, and commencement.",
-  },
-  {
-    icon: <BookOpen className="w-6 h-6 text-primary" />,
-    title: "Curriculum Consultation",
-    desc: "A structured review of how your program teaches cultural responsiveness, with concrete recommendations.",
-  },
-];
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata = unlistedMetadata({
   title: "Mentorship Placement | Black In Rehab Foundation",
 });
 
-export default function UniversitiesPage() {
+export default async function UniversitiesPage() {
+  const c = await getPageContent("/support/universities", "Mentorship Placement");
+
+  const OFFERINGS = [
+    {
+      icon: <School className="w-6 h-6 text-primary" />,
+      title: c.text("offerings.1.title", "Campus Speaking Visits"),
+      desc: c.text("offerings.1.text", "We come to your program for panels, workshops, and career talks — in person or virtually."),
+    },
+    {
+      icon: <Users className="w-6 h-6 text-primary" />,
+      title: c.text("offerings.2.title", "Mentorship Placement"),
+      desc: c.text("offerings.2.text", "Your Black students matched with working clinicians in their discipline, outside your faculty's own bandwidth."),
+    },
+    {
+      icon: <Mic className="w-6 h-6 text-primary" />,
+      title: c.text("offerings.3.title", "Guest Lectures & Workshops"),
+      desc: c.text("offerings.3.text", "Speakers for admissions events, orientation, cultural responsiveness training, and commencement."),
+    },
+    {
+      icon: <BookOpen className="w-6 h-6 text-primary" />,
+      title: c.text("offerings.4.title", "Curriculum Consultation"),
+      desc: c.text("offerings.4.text", "A structured review of how your program teaches cultural responsiveness, with concrete recommendations."),
+    },
+  ].filter((item) => item.title);
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -61,8 +64,8 @@ export default function UniversitiesPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="What We Offer Programs"
-            title="Four Points of Partnership"
+            eyebrow={c.text("offerings.eyebrow", "What We Offer Programs")}
+            title={c.text("offerings.heading", "Four Points of Partnership")}
             align="center"
             className="mb-16"
           />
@@ -92,28 +95,27 @@ export default function UniversitiesPage() {
             <div className="max-w-xl">
               <School className="w-10 h-10 text-primary mb-5" />
               <h2 className="display-3 text-foreground mb-4">
-                Invite us to your campus
+                {c.text("campus.heading", "Invite us to your campus")}
               </h2>
               <p className="text-muted leading-relaxed">
-                The fastest way to begin. Tell us your program and the audience, and we
-                will match you with a speaker for a panel, workshop, or career talk.
+                {c.text("campus.text", "The fastest way to begin. Tell us your program and the audience, and we will match you with a speaker for a panel, workshop, or career talk.")}
               </p>
             </div>
             <Link
-              href="/speakers/book"
+              href={c.text("campus.buttonLink", "/speakers/book")}
               className="btn btn-primary btn-lg group shrink-0"
             >
-              REQUEST A SPEAKER <ArrowRight className="w-5 h-5" />
+              {c.text("campus.button", "REQUEST A SPEAKER")} <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
         </div>
       </section>
 
       <CTABand
-        title="Partner With Us"
-        description="Tell us about your program and where students need support. We will propose the partnership that fits."
-        cta={{ label: "START A CONVERSATION", href: "/contact" }}
-        secondaryCta={{ label: "Corporate Partnerships", href: "/support/corporate" }}
+        title={c.text("cta.heading", "Partner With Us")}
+        description={c.text("cta.description", "Tell us about your program and where students need support. We will propose the partnership that fits.")}
+        cta={{ label: c.text("cta.button", "START A CONVERSATION"), href: c.text("cta.buttonLink", "/contact") }}
+        secondaryCta={{ label: c.text("cta.secondaryButton", "Corporate Partnerships"), href: c.text("cta.secondaryButtonLink", "/support/corporate") }}
       />
     </div>
   );

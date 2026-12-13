@@ -17,6 +17,7 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { getAccountabilityLab } from "@/lib/cms";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Accountability Lab | Black in Rehab Foundation",
@@ -39,35 +40,10 @@ export const metadata: Metadata = {
  * action is the waitlist form. Facilitators are not listed because no
  * BIR-approved names, credentials or bios have been supplied yet; add a
  * section only once they are.
+ *
+ * EDITABLE: every other heading, paragraph and photo is a row in dashboard →
+ * Page Text & Photos → Accountability Lab (the c.text / c.image calls).
  */
-
-const MONTHLY_SESSIONS = [
-  {
-    icon: CalendarCheck,
-    title: "One Accountability Meetup",
-    desc: "Planning, reflection, and clear next steps.",
-    image: PHOTOS.conferenceNetworking,
-  },
-  {
-    icon: Timer,
-    title: "Two Power Hours",
-    desc: "Dedicated live co-working time to make progress on your goal.",
-    image: PHOTOS.conferencePodium,
-  },
-  {
-    icon: Flame,
-    title: "One Hot Seat Session",
-    desc: "Focused feedback and support for challenges you bring to the group.",
-    image: PHOTOS.conferencePanel,
-  },
-];
-
-const INCLUDED = [
-  "A guided workbook and monthly theme.",
-  "A private WhatsApp community for communication and accountability between sessions.",
-  "Faith-informed encouragement, habit-building strategies, and practical support.",
-  "A cohort capped at 15 participants to maintain focus and connection.",
-];
 
 function WaitlistButton({ href, label }: { href: string; label: string }) {
   return (
@@ -84,7 +60,53 @@ function WaitlistButton({ href, label }: { href: string; label: string }) {
 }
 
 export default async function AccountabilityLabPage() {
-  const lab = await getAccountabilityLab();
+  const [lab, c] = await Promise.all([
+    getAccountabilityLab(),
+    getPageContent("/get-involved/accountability-lab", "Accountability Lab"),
+  ]);
+
+  const MONTHLY_SESSIONS = [
+    {
+      icon: CalendarCheck,
+      title: c.text("sessions.1.title", "One Accountability Meetup"),
+      desc: c.text("sessions.1.text", "Planning, reflection, and clear next steps."),
+      image: c.image("sessions.1.photo", PHOTOS.conferenceNetworking),
+    },
+    {
+      icon: Timer,
+      title: c.text("sessions.2.title", "Two Power Hours"),
+      desc: c.text("sessions.2.text", "Dedicated live co-working time to make progress on your goal."),
+      image: c.image("sessions.2.photo", PHOTOS.conferencePodium),
+    },
+    {
+      icon: Flame,
+      title: c.text("sessions.3.title", "One Hot Seat Session"),
+      desc: c.text("sessions.3.text", "Focused feedback and support for challenges you bring to the group."),
+      image: c.image("sessions.3.photo", PHOTOS.conferencePanel),
+    },
+  ].filter((session) => session.title);
+
+  const INCLUDED = [
+    c.text("included.1", "A guided workbook and monthly theme."),
+    c.text("included.2", "A private WhatsApp community for communication and accountability between sessions."),
+    c.text("included.3", "Faith-informed encouragement, habit-building strategies, and practical support."),
+    c.text("included.4", "A cohort capped at 15 participants to maintain focus and connection."),
+  ].filter(Boolean);
+
+  const chips = [
+    c.text("hero.chip1", "12 weeks"),
+    c.text("hero.chip2", "Live on Zoom"),
+    c.text("hero.chip3", "Capped at 15"),
+  ].filter(Boolean);
+  const introParagraph2 = c.text(
+    "intro.paragraph2",
+    "Offered by Black in Rehab in collaboration with Occupational Therapy Entrepreneurs of Color (OTEC), the Lab combines practical structure, faith-informed encouragement, and a community committed to showing up and doing the work.",
+  );
+  const eligibilityParagraph2 = c.text(
+    "eligibility.paragraph2",
+    "Students are considered only if they have a business or a specific project they are actively working on, and participation requires group leader approval. The Lab is not a board-exam preparation group.",
+  );
+  const participateFormat = c.text("participate.format", "Format: Live on Zoom, with communication through WhatsApp.");
 
   return (
     <div className="bg-background min-h-screen">
@@ -101,56 +123,55 @@ export default async function AccountabilityLabPage() {
         image={PHOTOS.conferenceTableTalk}
         imagePosition="center 40%"
         meta={
-          <>
-            <span className="chip chip-dark">12 weeks</span>
-            <span className="chip chip-dark">Live on Zoom</span>
-            <span className="chip chip-dark">Capped at 15</span>
-          </>
+          chips.length ? (
+            <>
+              {chips.map((chip) => (
+                <span key={chip} className="chip chip-dark">
+                  {chip}
+                </span>
+              ))}
+            </>
+          ) : undefined
         }
         cta={{ label: lab.waitlistLabel.toUpperCase(), href: lab.waitlistUrl }}
       />
 
       {/* Intro + status */}
       <FeatureSplit
-        image={PHOTOS.conferencePresentation}
+        image={c.image("intro.photo", PHOTOS.conferencePresentation)}
         imagePosition="center 40%"
         arch
         className="section bg-background"
       >
-        <p className="eyebrow mb-5">For Professionals</p>
-        <h2 className="display-2 text-foreground">Build. Execute. Finish. Together.</h2>
+        <p className="eyebrow mb-5">{c.text("intro.eyebrow", "For Professionals")}</p>
+        <h2 className="display-2 text-foreground">{c.text("intro.heading", "Build. Execute. Finish. Together.")}</h2>
         <div className="mt-7 space-y-5 text-lg leading-relaxed text-muted">
           <p className="text-foreground">
-            A 12-week small-group experience for Black rehabilitation
-            professionals ready to move a meaningful goal forward. Bring the
-            business, project, or creative work you are building—and make time
-            to work on it with support.
+            {c.text(
+              "intro.paragraph1",
+              "A 12-week small-group experience for Black rehabilitation professionals ready to move a meaningful goal forward. Bring the business, project, or creative work you are building—and make time to work on it with support.",
+            )}
           </p>
-          <p>
-            Offered by Black in Rehab in collaboration with Occupational Therapy
-            Entrepreneurs of Color (OTEC), the Lab combines practical structure,
-            faith-informed encouragement, and a community committed to showing
-            up and doing the work.
-          </p>
+          {introParagraph2 && <p>{introParagraph2}</p>}
         </div>
 
         <div className="card mt-10 border-primary/40 p-6 md:p-8">
           <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
-            Cohort status
+            {c.text("status.label", "Cohort status")}
           </p>
           <p className="font-semibold text-foreground">{lab.enrollmentStatus}</p>
           {(lab.nextCohortDates || lab.schedule) && (
             <dl className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
               {lab.nextCohortDates && (
                 <div>
-                  <dt className="font-semibold text-foreground">Next cohort</dt>
+                  <dt className="font-semibold text-foreground">{c.text("status.nextCohort", "Next cohort")}</dt>
                   <dd>{lab.nextCohortDates}</dd>
                 </div>
               )}
               {lab.schedule && (
                 <div>
-                  <dt className="font-semibold text-foreground">Schedule</dt>
+                  <dt className="font-semibold text-foreground">{c.text("status.schedule", "Schedule")}</dt>
                   <dd>{lab.schedule}</dd>
                 </div>
               )}
@@ -167,9 +188,9 @@ export default async function AccountabilityLabPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="The Format"
-              title="What to Expect"
-              description="Four live sessions each month:"
+              eyebrow={c.text("sessions.eyebrow", "The Format")}
+              title={c.text("sessions.heading", "What to Expect")}
+              description={c.text("sessions.text", "Four live sessions each month:")}
               className="mb-12"
             />
           </Reveal>
@@ -186,9 +207,13 @@ export default async function AccountabilityLabPage() {
       </section>
 
       {/* Also included */}
-      <PhotoSplitBand image={PHOTOS.conferenceSpeakerMic} imagePosition="center 30%" imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Between Sessions</p>
-        <h2 className="display-2 text-white">Also included:</h2>
+      <PhotoSplitBand
+        image={c.image("included.photo", PHOTOS.conferenceSpeakerMic)}
+        imagePosition="center 30%"
+        imageSide="left"
+      >
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("included.eyebrow", "Between Sessions")}</p>
+        <h2 className="display-2 text-white">{c.text("included.heading", "Also included:")}</h2>
         <ul className="mt-8 space-y-4">
           {INCLUDED.map((item) => (
             <li key={item} className="flex items-start gap-3 text-lg leading-relaxed text-white/85">
@@ -205,39 +230,39 @@ export default async function AccountabilityLabPage() {
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <StaggerItem className="flex">
               <PhotoCard
-                image={PHOTOS.conferenceAudience}
-                eyebrow="Eligibility"
-                title="Who Is This For?"
+                image={c.image("eligibility.photo", PHOTOS.conferenceAudience)}
+                eyebrow={c.text("eligibility.eyebrow", "Eligibility")}
+                title={c.text("eligibility.heading", "Who Is This For?")}
                 imageClassName="h-56"
               >
                 <p className="leading-relaxed text-foreground">
-                  Black rehabilitation professionals working on a business, a launch,
-                  a creative project, or a specific professional goal.
+                  {c.text(
+                    "eligibility.paragraph1",
+                    "Black rehabilitation professionals working on a business, a launch, a creative project, or a specific professional goal.",
+                  )}
                 </p>
-                <p className="mt-4 leading-relaxed">
-                  Students are considered only if they have a business or a specific
-                  project they are actively working on, and participation requires
-                  group leader approval. The Lab is not a board-exam preparation group.
-                </p>
+                {eligibilityParagraph2 && <p className="mt-4 leading-relaxed">{eligibilityParagraph2}</p>}
               </PhotoCard>
             </StaggerItem>
             <StaggerItem className="flex">
               <PhotoCard
-                image={PHOTOS.conferenceRoomWide}
-                eyebrow="Your Part"
-                title="Come Ready to Participate"
+                image={c.image("participate.photo", PHOTOS.conferenceRoomWide)}
+                eyebrow={c.text("participate.eyebrow", "Your Part")}
+                title={c.text("participate.heading", "Come Ready to Participate")}
                 imageClassName="h-56"
               >
                 <p className="leading-relaxed">
-                  Bring a defined goal and a willingness to work during live sessions.
-                  Whether you are developing a service, growing a brand, writing a
-                  book, or completing a project, this is a space to turn intentions
-                  into consistent action.
+                  {c.text(
+                    "participate.text",
+                    "Bring a defined goal and a willingness to work during live sessions. Whether you are developing a service, growing a brand, writing a book, or completing a project, this is a space to turn intentions into consistent action.",
+                  )}
                 </p>
-                <p className="mt-4 flex items-center gap-2 font-semibold text-foreground">
-                  <Video className="h-5 w-5 text-primary" aria-hidden="true" />
-                  Format: Live on Zoom, with communication through WhatsApp.
-                </p>
+                {participateFormat && (
+                  <p className="mt-4 flex items-center gap-2 font-semibold text-foreground">
+                    <Video className="h-5 w-5 text-primary" aria-hidden="true" />
+                    {participateFormat}
+                  </p>
+                )}
               </PhotoCard>
             </StaggerItem>
           </Stagger>
@@ -248,12 +273,20 @@ export default async function AccountabilityLabPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
-            <SectionHeading eyebrow="Pricing" title="Choose What Works for You" className="mb-12" />
+            <SectionHeading
+              eyebrow={c.text("pricing.eyebrow", "Pricing")}
+              title={c.text("pricing.heading", "Choose What Works for You")}
+              className="mb-12"
+            />
           </Reveal>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="card border-primary/40 p-8 md:p-10">
-              <h2 className="mb-2 font-serif text-2xl font-bold text-foreground">Investment</h2>
-              <p className="mb-6 text-muted">Choose the payment option that works for you:</p>
+              <h2 className="mb-2 font-serif text-2xl font-bold text-foreground">
+                {c.text("pricing.investment.heading", "Investment")}
+              </h2>
+              <p className="mb-6 text-muted">
+                {c.text("pricing.investment.text", "Choose the payment option that works for you:")}
+              </p>
               <ul className="space-y-3">
                 {[lab.monthlyPrice, lab.fullPrice].map((line) => (
                   <li key={line} className="flex items-start gap-3 text-foreground">
@@ -265,12 +298,14 @@ export default async function AccountabilityLabPage() {
             </div>
             <div className="card p-8 md:p-10">
               <h2 className="mb-2 font-serif text-2xl font-bold text-foreground">
-                Optional Private Advisory
+                {c.text("pricing.advisory.heading", "Optional Private Advisory")}
               </h2>
               <p className="leading-relaxed text-muted">
-                Active Lab participants may add a 60-minute private advisory session
-                for {lab.advisoryPrice} for personalized strategy, clarity, and
-                feedback. This is optional and separate from the group experience.
+                {c.text(
+                  "pricing.advisory.text",
+                  "Active Lab participants may add a 60-minute private advisory session for {advisoryPrice} for personalized strategy, clarity, and feedback. This is optional and separate from the group experience.",
+                  { advisoryPrice: lab.advisoryPrice },
+                )}
               </p>
             </div>
           </div>
@@ -278,13 +313,16 @@ export default async function AccountabilityLabPage() {
       </section>
 
       {/* Waitlist */}
-      <PhotoSplitBand image={PHOTOS.conferenceGroupBranded} imageSide="right">
-        <p className="eyebrow eyebrow-on-dark mb-5">Next Cohort</p>
-        <h2 className="display-2 text-white">Be First to Hear About the Next Cohort</h2>
+      <PhotoSplitBand image={c.image("waitlist.photo", PHOTOS.conferenceGroupBranded)} imageSide="right">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("waitlist.eyebrow", "Next Cohort")}</p>
+        <h2 className="display-2 text-white">
+          {c.text("waitlist.heading", "Be First to Hear About the Next Cohort")}
+        </h2>
         <p className="mt-5 mb-9 max-w-lg text-lg leading-relaxed text-white/80">
-          Join the waitlist to express your interest in the next Accountability
-          Lab. The next start date has not been announced. Joining the waitlist
-          does not enroll you or guarantee a place.
+          {c.text(
+            "waitlist.text",
+            "Join the waitlist to express your interest in the next Accountability Lab. The next start date has not been announced. Joining the waitlist does not enroll you or guarantee a place.",
+          )}
         </p>
         <WaitlistButton href={lab.waitlistUrl} label={lab.waitlistLabel} />
       </PhotoSplitBand>

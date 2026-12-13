@@ -72,8 +72,8 @@ export interface Config {
     people: Person;
     testimonials: Testimonial;
     'impact-stories': ImpactStory;
-    stats: Stat;
     heroes: Hero;
+    'page-content': PageContent;
     media: Media;
     'site-images': SiteImage;
     submissions: Submission;
@@ -91,8 +91,8 @@ export interface Config {
     people: PeopleSelect<false> | PeopleSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'impact-stories': ImpactStoriesSelect<false> | ImpactStoriesSelect<true>;
-    stats: StatsSelect<false> | StatsSelect<true>;
     heroes: HeroesSelect<false> | HeroesSelect<true>;
+    'page-content': PageContentSelect<false> | PageContentSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'site-images': SiteImagesSelect<false> | SiteImagesSelect<true>;
     submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
@@ -261,7 +261,7 @@ export interface Person {
   status: 'draft' | 'published';
   role: string;
   /**
-   * Which pages this person appears on. A person can be in several.
+   * Which pages this person appears on. A person can be in several. Founder → Founders page; Leadership Team → Leadership page and homepage; Speaker → Speakers page and their own speaker page (photo, biography, links, speaking topics). The Ambassadors page shows the ambassadors' card graphics, edited under Page Text & Photos → About / Ambassadors, not this tag.
    */
   groups: ('founder' | 'leadership' | 'speaker' | 'ambassador')[];
   photo?: (number | null) | Media;
@@ -318,7 +318,7 @@ export interface Event {
   id: number;
   title: string;
   /**
-   * The web address for this item. Leave blank to generate one.
+   * The web address for this item. The conference, Ghana, Ambassador Meetups and Connection Table pages find their event by this, so do not change it on those.
    */
   slug: string;
   status: 'draft' | 'published';
@@ -476,33 +476,6 @@ export interface ImpactStory {
   createdAt: string;
 }
 /**
- * The big numbers shown on the homepage and Impact pages.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stats".
- */
-export interface Stat {
-  id: number;
-  value: string;
-  label: string;
-  /**
-   * The icon shown above the number.
-   */
-  icon: 'Users' | 'BookOpen' | 'GraduationCap' | 'Globe' | 'HeartHandshake' | 'Stethoscope' | 'HandHeart';
-  placement: ('homepage' | 'impact' | 'service' | 'community-online')[];
-  status: 'draft' | 'published';
-  /**
-   * Internal only — never shown on the website. Record where this figure comes from.
-   */
-  sourceNote?: string | null;
-  /**
-   * Lower numbers appear first on the website.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * The headline and background photo at the top of each page. Editing one here overrides what the page ships with.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -539,6 +512,47 @@ export interface Hero {
   ctaHref?: string | null;
   secondaryCtaLabel?: string | null;
   secondaryCtaHref?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Every heading, paragraph, button and photo below the banner, page by page. Open a page, change what you want and save. Clear a box to bring the original back.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-content".
+ */
+export interface PageContent {
+  id: number;
+  pageName: string;
+  /**
+   * The page address these texts belong to.
+   */
+  page: string;
+  /**
+   * In page order. For a link write [the words](/page-or-https-address); for bold write **the words**.
+   */
+  items?:
+    | {
+        key: string;
+        label?: string | null;
+        kind?: string | null;
+        defaultText?: string | null;
+        defaultImage?: string | null;
+        /**
+         * Clear it to bring back the original wording.
+         */
+        text?: string | null;
+        /**
+         * Remove it to go back to the original photo.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Removes this text from the page. Best for list items and paragraphs you no longer need.
+         */
+        hidden?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -725,12 +739,12 @@ export interface PayloadLockedDocument {
         value: number | ImpactStory;
       } | null)
     | ({
-        relationTo: 'stats';
-        value: number | Stat;
-      } | null)
-    | ({
         relationTo: 'heroes';
         value: number | Hero;
+      } | null)
+    | ({
+        relationTo: 'page-content';
+        value: number | PageContent;
       } | null)
     | ({
         relationTo: 'media';
@@ -907,21 +921,6 @@ export interface ImpactStoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stats_select".
- */
-export interface StatsSelect<T extends boolean = true> {
-  value?: T;
-  label?: T;
-  icon?: T;
-  placement?: T;
-  status?: T;
-  sourceNote?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "heroes_select".
  */
 export interface HeroesSelect<T extends boolean = true> {
@@ -936,6 +935,29 @@ export interface HeroesSelect<T extends boolean = true> {
   ctaHref?: T;
   secondaryCtaLabel?: T;
   secondaryCtaHref?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "page-content_select".
+ */
+export interface PageContentSelect<T extends boolean = true> {
+  pageName?: T;
+  page?: T;
+  items?:
+    | T
+    | {
+        key?: T;
+        label?: T;
+        kind?: T;
+        defaultText?: T;
+        defaultImage?: T;
+        text?: T;
+        image?: T;
+        hidden?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

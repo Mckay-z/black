@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 
 import { externalProps } from "@/lib/donate";
+import { getHero } from "@/lib/cms";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Shop | Black In Rehab Foundation",
@@ -31,8 +33,6 @@ const PREORDER_URL: string | null =
 const ORDER_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSd5v_Qv34NJR4vuB8yiyBzzGOL7JPhheB7_3_XWyT59SxAZIA/viewform";
 
-const JACKET_IMAGE = "/photos/merch-varsity-jacket.png";
-
 const SIZES = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
 
 /** Inches, from the client's size chart. */
@@ -42,7 +42,38 @@ const SIZE_CHART = [
   { measure: "Sleeve length", values: [25, 26, 27, 28, 28, 29] },
 ] as const;
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const [c, banner] = await Promise.all([
+    getPageContent("/shop", "Shop"),
+    getHero("/shop"),
+  ]);
+
+  // The banner (dashboard → Page Banners → /shop) overrides the hero copy,
+  // as PageHero does on other pages. This hero is the light style with no
+  // photograph, so a banner photo is not used here.
+  const hero = {
+    title: banner?.heading || "Wear the",
+    highlight: banner?.heading ? banner.highlight ?? undefined : "Movement",
+    description:
+      banner?.description ||
+      "This is more than a jacket. It stands for every Black student & therapist who kept going without seeing themselves in the room, and for a community that keeps building together.",
+    cta:
+      banner?.ctaLabel && banner?.ctaHref
+        ? { label: banner.ctaLabel, href: banner.ctaHref }
+        : undefined,
+  };
+
+  // The order-form link is editable; ORDER_FORM_URL is the fallback if it is hidden.
+  const orderFormUrl = c.text(
+    "steps.2.buttonLink",
+    "https://docs.google.com/forms/d/e/1FAIpQLSd5v_Qv34NJR4vuB8yiyBzzGOL7JPhheB7_3_XWyT59SxAZIA/viewform",
+  ) || ORDER_FORM_URL;
+  const measureLabels: Record<(typeof SIZE_CHART)[number]["measure"], string> = {
+    Width: c.text("sizeChart.1.measure", "Width"),
+    Length: c.text("sizeChart.2.measure", "Length"),
+    "Sleeve length": c.text("sizeChart.3.measure", "Sleeve length"),
+  };
+
   return (
     <div className="bg-background min-h-screen">
       {/* Hero */}
@@ -54,11 +85,26 @@ export default function ShopPage() {
             <span className="text-foreground">Shop</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
-            Wear the <span className="text-primary">Movement</span>
+            {hero.title}
+            {hero.highlight && (
+              <>
+                {" "}
+                <span className="text-primary">{hero.highlight}</span>
+              </>
+            )}
           </h1>
           <p className="text-lg text-muted max-w-xl">
-            This is more than a jacket. It stands for every Black student &amp; therapist who kept going without seeing themselves in the room, and for a community that keeps building together.
+            {hero.description}
           </p>
+          {hero.cta && (
+            <Link
+              href={hero.cta.href}
+              {...externalProps(hero.cta.href)}
+              className="btn btn-primary btn-lg group mt-8"
+            >
+              {hero.cta.label} <ArrowRight className="btn-arrow h-5 w-5" />
+            </Link>
+          )}
         </div>
       </section>
 
@@ -69,52 +115,51 @@ export default function ShopPage() {
             <div className="mx-auto w-full max-w-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={JACKET_IMAGE}
+                src={c.image("jacket.photo", "/photos/merch-varsity-jacket.png")}
                 alt="The Black in Rehab varsity jacket, front and back: black body with white sleeves, a BIR chest mark, and a back crest reading Black in Rehab, OT, PT, SLP, We Are the 5%."
                 className="h-auto w-full drop-shadow-2xl"
               />
             </div>
 
             <div>
-              <p className="chip self-start">Pre-order</p>
+              <p className="chip self-start">{c.text("jacket.badge", "Pre-order")}</p>
               <h2 className="mt-5 font-serif text-3xl md:text-4xl font-bold text-foreground">
-                Black in Rehab Varsity Jacket
+                {c.text("jacket.name", "Black in Rehab Varsity Jacket")}
               </h2>
-              <p className="mt-3 text-3xl font-semibold text-primary">$129</p>
-              <p className="mt-1 text-sm text-muted">Shipping included.</p>
+              <p className="mt-3 text-3xl font-semibold text-primary">{c.text("jacket.price", "$129")}</p>
+              <p className="mt-1 text-sm text-muted">{c.text("jacket.shipping", "Shipping included.")}</p>
 
               <p className="mt-6 leading-relaxed text-muted">
-                Black body, white sleeves, and the &ldquo;We Are the 5%&rdquo; crest across the
-                back for OT, PT and SLP. Pre-ordering takes two quick steps: pay, then tell us your size and where to ship it.
+                {c.text("jacket.description", "Black body, white sleeves, and the “We Are the 5%” crest across the back for OT, PT and SLP. Pre-ordering takes two quick steps: pay, then tell us your size and where to ship it.")}
               </p>
 
               {PREORDER_URL ? (
                 <ol className="mt-8 space-y-4">
                   <li className="card p-5">
-                    <p className="chip self-start">Step 1</p>
-                    <p className="mt-3 font-semibold text-foreground">Pay for your jacket</p>
+                    <p className="chip self-start">{c.text("steps.1.label", "Step 1")}</p>
+                    <p className="mt-3 font-semibold text-foreground">{c.text("steps.1.title", "Pay for your jacket")}</p>
                     <Link
                       href={PREORDER_URL}
                       {...externalProps(PREORDER_URL)}
                       className="btn btn-primary btn-lg group mt-4 w-full sm:w-auto"
                     >
-                      PRE-ORDER NOW — $129 <ArrowRight className="btn-arrow h-5 w-5" />
+                      {c.text("steps.1.button", "PRE-ORDER NOW — $129")} <ArrowRight className="btn-arrow h-5 w-5" />
                     </Link>
                   </li>
                   <li className="card p-5">
-                    <p className="chip self-start">Step 2</p>
+                    <p className="chip self-start">{c.text("steps.2.label", "Step 2")}</p>
                     <p className="mt-3 font-semibold text-foreground">
-                      Tell us your size and shipping address
+                      {c.text("steps.2.title", "Tell us your size and shipping address")}
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                      Required &mdash; we can&rsquo;t ship your jacket without it.
+                      {c.text("steps.2.note", "Required — we can’t ship your jacket without it.")}
                     </p>
                     <Link
-                      href={ORDER_FORM_URL}
-                      {...externalProps(ORDER_FORM_URL)}
+                      href={orderFormUrl}
+                      {...externalProps(orderFormUrl)}
                       className="btn btn-outline btn-lg group mt-4 w-full sm:w-auto"
                     >
-                      COMPLETE ORDER FORM <ArrowRight className="btn-arrow h-5 w-5" />
+                      {c.text("steps.2.button", "COMPLETE ORDER FORM")} <ArrowRight className="btn-arrow h-5 w-5" />
                     </Link>
                   </li>
                 </ol>
@@ -124,13 +169,13 @@ export default function ShopPage() {
                   className="mt-8 inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-medium text-foreground"
                 >
                   <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Pre-orders are opening soon.
+                  {c.text("steps.soon", "Pre-orders are opening soon.")}
                 </p>
               )}
 
               {/* Size chart */}
               <h3 className="mt-12 font-serif text-2xl font-bold text-foreground">
-                Size chart
+                {c.text("sizeChart.heading", "Size chart")}
               </h3>
               <div className="mt-4 overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[28rem] text-center text-sm">
@@ -139,7 +184,7 @@ export default function ShopPage() {
                   </caption>
                   <thead className="bg-surface text-foreground">
                     <tr>
-                      <th scope="col" className="px-3 py-3 text-left font-bold">Size</th>
+                      <th scope="col" className="px-3 py-3 text-left font-bold">{c.text("sizeChart.sizeLabel", "Size")}</th>
                       {SIZES.map((size) => (
                         <th key={size} scope="col" className="px-3 py-3 font-bold">
                           {size}
@@ -151,7 +196,7 @@ export default function ShopPage() {
                     {SIZE_CHART.map((row) => (
                       <tr key={row.measure} className="border-t border-border">
                         <th scope="row" className="px-3 py-3 text-left font-semibold text-foreground">
-                          {row.measure}
+                          {measureLabels[row.measure]}
                         </th>
                         {row.values.map((value, i) => (
                           <td key={SIZES[i]} className="px-3 py-3 text-muted">
@@ -164,7 +209,7 @@ export default function ShopPage() {
                 </table>
               </div>
               <p className="mt-3 text-xs uppercase tracking-wider text-muted">
-                All measurements are in inches.
+                {c.text("sizeChart.note", "All measurements are in inches.")}
               </p>
             </div>
           </div>

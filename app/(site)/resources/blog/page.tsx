@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Calendar } from "lucide-react";
 
-import { getPosts, imageUrl } from "@/lib/cms";
+import { getHero, getPosts, imageUrl } from "@/lib/cms";
 import { FALLBACK_POSTS, BLOG_CATEGORIES } from "@/lib/fallback-content";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import { unlistedMetadata } from "@/lib/seo";
 
 // Unlisted: see UNLISTED in lib/navigation.ts for why this page is not
@@ -23,7 +24,21 @@ export const metadata = unlistedMetadata({
  * is still filling the dashboard.
  */
 export default async function BlogPage() {
-  const cmsPosts = await getPosts();
+  const [cmsPosts, c, banner] = await Promise.all([
+    getPosts(),
+    getPageContent("/resources/blog", "Blog"),
+    getHero("/resources/blog"),
+  ]);
+
+  // The hero is a Page Banner (dashboard → Page Banners → /resources/blog):
+  // whatever is filled in there replaces the shipped heading and lede.
+  const hero = {
+    title: banner?.heading || "Insights &",
+    highlight: banner?.heading ? banner.highlight ?? undefined : "Stories",
+    description:
+      banner?.description ||
+      "Articles, perspectives, and thought leadership from rehabilitation professionals, community leaders, and advocates.",
+  };
 
   // Normalise both sources to one shape so the markup below stays single-path.
   const posts = cmsPosts.length
@@ -43,6 +58,7 @@ export default async function BlogPage() {
       }))
     : FALLBACK_POSTS;
 
+  const featuredLabel = c.text("featured.label", "Featured");
   const featured = posts.filter((p) => p.featured);
   const rest = posts.filter((p) => !p.featured);
 
@@ -59,11 +75,17 @@ export default async function BlogPage() {
             <span className="text-foreground">Blog</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-foreground mb-6">
-            Insights & <span className="text-primary">Stories</span>
+            {hero.title}
+            {hero.highlight && (
+              <>
+                {" "}
+                <span className="text-primary">{hero.highlight}</span>
+              </>
+            )}
           </h1>
-          <p className="text-lg md:text-xl text-muted max-w-2xl">
-            Articles, perspectives, and thought leadership from rehabilitation professionals, community leaders, and advocates.
-          </p>
+          {hero.description && (
+            <p className="text-lg md:text-xl text-muted max-w-2xl">{hero.description}</p>
+          )}
         </div>
       </section>
 
@@ -110,7 +132,8 @@ export default async function BlogPage() {
               </div>
               <div>
                 <span className="text-primary font-semibold text-sm uppercase tracking-widest mb-4 block">
-                  {post.category} · Featured
+                  {post.category}
+                  {featuredLabel && ` · ${featuredLabel}`}
                 </span>
                 <h2 className="display-2 text-foreground mb-6 group-hover:text-primary transition-colors">
                   {post.title}

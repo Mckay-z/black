@@ -13,6 +13,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import CTABand from "@/components/ui/CTABand";
 import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import { unlistedMetadata } from "@/lib/seo";
 
 // Unlisted: see UNLISTED in lib/navigation.ts for why this page is not
@@ -21,60 +22,81 @@ import { unlistedMetadata } from "@/lib/seo";
 export const metadata = unlistedMetadata({
   title: "Career Resources | Black In Rehab Foundation",
 });
-const GUIDES = [
-  {
-    icon: <FileText className="w-6 h-6 text-primary" />,
-    title: "Resume & CV Templates",
-    format: "PDF + DOCX",
-    desc: "Clinical resume templates for new graduates and CV formats for academic and leadership roles.",
-  },
-  {
-    icon: <Scale className="w-6 h-6 text-primary" />,
-    title: "Salary Negotiation Guide",
-    format: "PDF",
-    desc: "Regional benchmarks, scripts for the first offer conversation, and what is genuinely negotiable beyond base pay.",
-  },
-  {
-    icon: <Briefcase className="w-6 h-6 text-primary" />,
-    title: "Interview Preparation",
-    format: "PDF",
-    desc: "Common clinical interview questions, how to discuss caseload expectations, and questions to ask them.",
-  },
-  {
-    icon: <TrendingUp className="w-6 h-6 text-primary" />,
-    title: "Promotion Case Builder",
-    format: "Worksheet",
-    desc: "A structured way to document your contribution and build the case before the review cycle, not during it.",
-  },
-];
 
-const PATHWAYS = [
-  {
-    title: "Clinical Specialization",
-    desc: "Board certification routes across neurology, orthopedics, pediatrics, and geriatrics — with realistic timelines and costs.",
-  },
-  {
-    title: "Academia & Teaching",
-    desc: "Moving from clinic to faculty: adjunct routes, terminal degree considerations, and what tenure tracks actually require.",
-  },
-  {
-    title: "Leadership & Administration",
-    desc: "Department lead, rehab director, and executive roles — and the credentials that open each one.",
-  },
-  {
-    title: "Practice Ownership",
-    desc: "Business formation, payer contracting, and the first eighteen months of running your own clinic.",
-  },
-];
+export default async function CareerResourcesPage() {
+  const c = await getPageContent("/resources/career", "Career Resources");
 
-const STAGES = [
-  { stage: "Student", focus: "Clinical rotations, board prep, and first-job search", href: "/community/students" },
-  { stage: "Early Career", focus: "Licensure, mentorship, and specialization decisions", href: "/community/join" },
-  { stage: "Mid Career", focus: "Leadership readiness, teaching, and advanced certification", href: "/trips/leadership-retreats" },
-  { stage: "Senior", focus: "Executive roles, ownership, and sponsoring the next generation", href: "/impact/service" },
-];
+  const GUIDES = [
+    {
+      icon: <FileText className="w-6 h-6 text-primary" />,
+      title: c.text("guides.1.title", "Resume & CV Templates"),
+      format: c.text("guides.1.format", "PDF + DOCX"),
+      desc: c.text("guides.1.text", "Clinical resume templates for new graduates and CV formats for academic and leadership roles."),
+    },
+    {
+      icon: <Scale className="w-6 h-6 text-primary" />,
+      title: c.text("guides.2.title", "Salary Negotiation Guide"),
+      format: c.text("guides.2.format", "PDF"),
+      desc: c.text("guides.2.text", "Regional benchmarks, scripts for the first offer conversation, and what is genuinely negotiable beyond base pay."),
+    },
+    {
+      icon: <Briefcase className="w-6 h-6 text-primary" />,
+      title: c.text("guides.3.title", "Interview Preparation"),
+      format: c.text("guides.3.format", "PDF"),
+      desc: c.text("guides.3.text", "Common clinical interview questions, how to discuss caseload expectations, and questions to ask them."),
+    },
+    {
+      icon: <TrendingUp className="w-6 h-6 text-primary" />,
+      title: c.text("guides.4.title", "Promotion Case Builder"),
+      format: c.text("guides.4.format", "Worksheet"),
+      desc: c.text("guides.4.text", "A structured way to document your contribution and build the case before the review cycle, not during it."),
+    },
+  ].filter((guide) => guide.title);
 
-export default function CareerResourcesPage() {
+  const PATHWAYS = [
+    {
+      title: c.text("pathways.1.title", "Clinical Specialization"),
+      desc: c.text("pathways.1.text", "Board certification routes across neurology, orthopedics, pediatrics, and geriatrics — with realistic timelines and costs."),
+    },
+    {
+      title: c.text("pathways.2.title", "Academia & Teaching"),
+      desc: c.text("pathways.2.text", "Moving from clinic to faculty: adjunct routes, terminal degree considerations, and what tenure tracks actually require."),
+    },
+    {
+      title: c.text("pathways.3.title", "Leadership & Administration"),
+      desc: c.text("pathways.3.text", "Department lead, rehab director, and executive roles — and the credentials that open each one."),
+    },
+    {
+      title: c.text("pathways.4.title", "Practice Ownership"),
+      desc: c.text("pathways.4.text", "Business formation, payer contracting, and the first eighteen months of running your own clinic."),
+    },
+  ].filter((pathway) => pathway.title);
+
+  const STAGES = [
+    {
+      stage: c.text("stages.1.title", "Student"),
+      focus: c.text("stages.1.text", "Clinical rotations, board prep, and first-job search"),
+      href: c.text("stages.1.link", "/community/students"),
+    },
+    {
+      stage: c.text("stages.2.title", "Early Career"),
+      focus: c.text("stages.2.text", "Licensure, mentorship, and specialization decisions"),
+      href: c.text("stages.2.link", "/community/join"),
+    },
+    {
+      stage: c.text("stages.3.title", "Mid Career"),
+      focus: c.text("stages.3.text", "Leadership readiness, teaching, and advanced certification"),
+      href: c.text("stages.3.link", "/trips/leadership-retreats"),
+    },
+    {
+      stage: c.text("stages.4.title", "Senior"),
+      focus: c.text("stages.4.text", "Executive roles, ownership, and sponsoring the next generation"),
+      href: c.text("stages.4.link", "/impact/service"),
+    },
+  ].filter((item) => item.stage);
+
+  const closingSecondary = c.text("closing.secondaryButton", "Join as a Member");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -96,9 +118,12 @@ export default function CareerResourcesPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="Downloads"
-            title="Tools You Can Use This Week"
-            description="Free for members. Student membership is free, so these are free for students too."
+            eyebrow={c.text("guides.eyebrow", "Downloads")}
+            title={c.text("guides.heading", "Tools You Can Use This Week")}
+            description={c.text(
+              "guides.text",
+              "Free for members. Student membership is free, so these are free for students too.",
+            )}
             className="mb-16"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -118,10 +143,10 @@ export default function CareerResourcesPage() {
                 <h3 className="text-xl font-bold text-foreground mb-3">{guide.title}</h3>
                 <p className="text-muted text-sm leading-relaxed flex-1 mb-6">{guide.desc}</p>
                 <Link
-                  href="/community/join"
+                  href={c.text("guides.buttonLink", "/community/join")}
                   className="link-arrow"
                 >
-                  <Download className="w-4 h-4" /> Get this resource
+                  <Download className="w-4 h-4" /> {c.text("guides.button", "Get this resource")}
                 </Link>
               </div>
             ))}
@@ -135,12 +160,15 @@ export default function CareerResourcesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             <div>
               <SectionHeading
-                eyebrow="Career Pathways"
-                title="Four Directions From the Clinic Floor"
-                description="Most rehabilitation careers branch at around year five. These guides lay out what each route asks of you."
+                eyebrow={c.text("pathways.eyebrow", "Career Pathways")}
+                title={c.text("pathways.heading", "Four Directions From the Clinic Floor")}
+                description={c.text(
+                  "pathways.text",
+                  "Most rehabilitation careers branch at around year five. These guides lay out what each route asks of you.",
+                )}
               />
               <FillerImage
-                src={PHOTOS.impactVolunteerChildren}
+                src={c.image("pathways.photo", PHOTOS.impactVolunteerChildren)}
                 alt="Clinicians in discussion"
                 wrapperClassName="aspect-16/10 rounded-3xl mt-10 group"
                 zoomOnHover
@@ -165,8 +193,8 @@ export default function CareerResourcesPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="By Career Stage"
-            title="Start Where You Are"
+            eyebrow={c.text("stages.eyebrow", "By Career Stage")}
+            title={c.text("stages.heading", "Start Where You Are")}
             align="center"
             className="mb-16"
           />
@@ -183,7 +211,7 @@ export default function CareerResourcesPage() {
                 </h3>
                 <p className="text-muted text-sm leading-relaxed flex-1 mb-5">{item.focus}</p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  Go <ArrowRight className="w-4 h-4" />
+                  {c.text("stages.button", "Go")} <ArrowRight className="w-4 h-4" />
                 </span>
               </Link>
             ))}
@@ -192,10 +220,20 @@ export default function CareerResourcesPage() {
       </section>
 
       <CTABand
-        title="Your Next Role Is a Conversation Away"
-        description="The career lounge connects members directly with recruiting partners who are actively hiring."
-        cta={{ label: "VISIT THE CAREER LOUNGE", href: "/support/career-lounge" }}
-        secondaryCta={{ label: "Join as a Member", href: "/community/join" }}
+        title={c.text("closing.heading", "Your Next Role Is a Conversation Away")}
+        description={c.text(
+          "closing.text",
+          "The career lounge connects members directly with recruiting partners who are actively hiring.",
+        )}
+        cta={{
+          label: c.text("closing.button", "VISIT THE CAREER LOUNGE"),
+          href: c.text("closing.buttonLink", "/support/career-lounge"),
+        }}
+        secondaryCta={
+          closingSecondary
+            ? { label: closingSecondary, href: c.text("closing.secondaryButtonLink", "/community/join") }
+            : undefined
+        }
       />
     </div>
   );

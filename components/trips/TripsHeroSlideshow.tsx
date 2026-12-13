@@ -47,7 +47,14 @@ import { externalProps } from "@/lib/donate";
 
 const ADVANCE_MS = 6000;
 
-export default function TripsHeroSlideshow({ trips }: { trips: Trip[] }) {
+export default function TripsHeroSlideshow({
+  trips,
+  labels,
+}: {
+  trips: Trip[];
+  /** Wording from the page's dashboard rows; empty values keep the defaults. */
+  labels?: { eyebrow?: string; viewDetails?: string };
+}) {
   const [index, setIndex] = useState(0);
   const [hoveringPicture, setHoveringPicture] = useState(false);
   const [focusInside, setFocusInside] = useState(false);
@@ -114,7 +121,7 @@ export default function TripsHeroSlideshow({ trips }: { trips: Trip[] }) {
         </ul>
 
         <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/45">
-          Upcoming Events
+          {labels?.eyebrow || "Upcoming Events"}
         </p>
       </div>
 
@@ -152,7 +159,7 @@ export default function TripsHeroSlideshow({ trips }: { trips: Trip[] }) {
               {...externalProps(trip.href)}
               className="mt-7 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-white transition-colors hover:text-primary"
             >
-              View details
+              {labels?.viewDetails || "View details"}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 

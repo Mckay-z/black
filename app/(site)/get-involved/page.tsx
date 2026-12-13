@@ -8,6 +8,8 @@ import PhotoCard from "@/components/ui/PhotoCard";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { PHOTOS } from "@/lib/images";
+import { getHero, imageUrl } from "@/lib/cms";
+import { getPageContent } from "@/lib/page-content";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { DONATE_URL, externalProps } from "@/lib/donate";
 
@@ -27,52 +29,86 @@ export const metadata: Metadata = {
  * original URLs — see the note in `lib/navigation.ts`.
  */
 
-/** The two shapes participation actually takes, before the detail. */
-const WAYS = [
-  {
-    icon: Users,
-    title: "Bring yourself",
-    description:
-      "Black in Rehab University for students, ambassador meetups in your city, and the people nearest you. Free to start.",
-    href: "/community/students",
-    cta: "Explore BIR University",
-    image: PHOTOS.conferenceNetworking,
-  },
-  {
-    icon: Gift,
-    title: "Bring your resources",
-    description:
-      "Donate, sponsor a programme, or partner with us as an organization.",
-    href: DONATE_URL,
-    cta: "Donate or sponsor",
-    image: PHOTOS.conferenceGroupBranded,
-  },
-];
-
-/**
- * A photo per Get Involved page for the "Pick Your Starting Point" cards.
- * Titles, descriptions and icons come from `lib/navigation.ts`, so the cards
- * always match the menu; a page without a photo here falls back to a
- * community shot rather than going blank.
- */
-const HUB_PHOTOS: Record<string, string> = {
-  "/community/students": PHOTOS.studentsLectureHall,
-  "/get-involved/accountability-lab": PHOTOS.conferencePresentation,
-  "/community/partner": PHOTOS.speakingTeamWagmc,
-  "/support/sponsors": PHOTOS.retreatGroupFormal,
-  "/support/corporate": PHOTOS.speakingAfricaSummit,
-};
-
 const HUB = NAV_SECTIONS.find((section) => section.href === "/get-involved");
 
-export default function GetInvolvedPage() {
+export default async function GetInvolvedPage() {
+  const [c, banner] = await Promise.all([
+    getPageContent("/get-involved", "Get Involved"),
+    getHero("/get-involved"),
+  ]);
+
+  // The hero is a Page Banner (dashboard → Page Banners → /get-involved):
+  // whatever is filled in there replaces the shipped copy, photo and buttons.
+  const hero = {
+    title: banner?.heading || "You Belong",
+    highlight: banner?.heading ? banner.highlight ?? undefined : "Here",
+    description:
+      banner?.description ||
+      "A global movement of rehabilitation professionals, students, and allies. However much you have to give — an evening, a skill, a cheque — there is a way in.",
+    image: imageUrl(banner?.image, PHOTOS.ghanaKente),
+    cta:
+      banner?.ctaLabel && banner?.ctaHref
+        ? { label: banner.ctaLabel, href: banner.ctaHref }
+        : { label: "BLACK IN REHAB UNIVERSITY", href: "/community/students" },
+    secondaryCta:
+      banner?.secondaryCtaLabel && banner?.secondaryCtaHref
+        ? { label: banner.secondaryCtaLabel, href: banner.secondaryCtaHref }
+        : { label: "DONATE", href: DONATE_URL },
+  };
+
+  /** The two shapes participation actually takes, before the detail. */
+  const WAYS = [
+    {
+      icon: Users,
+      title: c.text("ways.1.title", "Bring yourself"),
+      description: c.text(
+        "ways.1.text",
+        "Black in Rehab University for students, ambassador meetups in your city, and the people nearest you. Free to start.",
+      ),
+      href: c.text("ways.1.link", "/community/students"),
+      cta: c.text("ways.1.button", "Explore BIR University"),
+      image: c.image("ways.1.photo", PHOTOS.conferenceNetworking),
+    },
+    {
+      icon: Gift,
+      title: c.text("ways.2.title", "Bring your resources"),
+      description: c.text(
+        "ways.2.text",
+        "Donate, sponsor a programme, or partner with us as an organization.",
+      ),
+      // The donate link is the site-wide one (lib/donate.ts), not page copy.
+      href: DONATE_URL,
+      cta: c.text("ways.2.button", "Donate or sponsor"),
+      image: c.image("ways.2.photo", PHOTOS.conferenceGroupBranded),
+    },
+  ].filter((way) => way.title);
+
+  /**
+   * A photo per Get Involved page for the "Pick Your Starting Point" cards.
+   * Titles, descriptions and icons come from `lib/navigation.ts`, so the cards
+   * always match the menu; a page without a photo here falls back to a
+   * community shot rather than going blank.
+   */
+  const HUB_PHOTOS: Record<string, string> = {
+    "/community/students": c.image("hub.studentsPhoto", PHOTOS.studentsLectureHall),
+    "/get-involved/accountability-lab": c.image("hub.accountabilityLabPhoto", PHOTOS.conferencePresentation),
+    "/community/partner": c.image("hub.partnerPhoto", PHOTOS.speakingTeamWagmc),
+    "/support/sponsors": c.image("hub.sponsorsPhoto", PHOTOS.retreatGroupFormal),
+    "/support/corporate": c.image("hub.corporatePhoto", PHOTOS.speakingAfricaSummit),
+  };
+  const labNote = c.text(
+    "lab.note",
+    "The current cohort is underway. Join the waitlist for the next cohort.",
+  );
+  const hubFallbackPhoto = c.image("hub.fallbackPhoto", PHOTOS.conferenceGroupBranded);
+
   return (
     <div className="min-h-screen bg-background">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="section-dark relative isolate overflow-hidden bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={PHOTOS.ghanaKente}
+          src={hero.image}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_30%]"
@@ -93,22 +129,32 @@ export default function GetInvolvedPage() {
 
           <Reveal className="max-w-2xl">
             <h1 className="display-1 text-white">
-              You Belong <span className="font-serif italic text-gold-gradient">Here</span>
+              {hero.title}
+              {hero.highlight && (
+                <>
+                  {" "}
+                  <span className="font-serif italic text-gold-gradient">{hero.highlight}</span>
+                </>
+              )}
             </h1>
-            <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">
-              A global movement of rehabilitation professionals, students, and allies.
-              However much you have to give — an evening, a skill, a cheque — there is
-              a way in.
-            </p>
+            {hero.description && (
+              <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">
+                {hero.description}
+              </p>
+            )}
           </Reveal>
 
           <Reveal delay={0.12} className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href="/community/students" className="btn btn-primary btn-lg group">
-              BLACK IN REHAB UNIVERSITY
+            <Link href={hero.cta.href} {...externalProps(hero.cta.href)} className="btn btn-primary btn-lg group">
+              {hero.cta.label}
               <ArrowRight className="btn-arrow h-5 w-5" />
             </Link>
-            <Link href={DONATE_URL} {...externalProps(DONATE_URL)} className="btn btn-on-dark btn-lg">
-              DONATE
+            <Link
+              href={hero.secondaryCta.href}
+              {...externalProps(hero.secondaryCta.href)}
+              className="btn btn-on-dark btn-lg"
+            >
+              {hero.secondaryCta.label}
             </Link>
           </Reveal>
         </div>
@@ -118,11 +164,13 @@ export default function GetInvolvedPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mb-12 max-w-2xl">
-            <p className="eyebrow mb-5">Get Involved</p>
-            <h2 className="display-2 text-foreground">Make a Difference</h2>
+            <p className="eyebrow mb-5">{c.text("ways.eyebrow", "Get Involved")}</p>
+            <h2 className="display-2 text-foreground">{c.text("ways.heading", "Make a Difference")}</h2>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              There are many ways to support our mission. Choose how you’d like to
-              get involved.
+              {c.text(
+                "ways.text",
+                "There are many ways to support our mission. Choose how you’d like to get involved.",
+              )}
             </p>
           </Reveal>
 
@@ -146,28 +194,29 @@ export default function GetInvolvedPage() {
       <section className="section-dark relative isolate overflow-hidden bg-black">
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="order-2 px-6 py-16 md:order-1 md:px-12 md:py-20 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-            <p className="chip chip-dark mb-6 uppercase tracking-[0.14em]">For Professionals</p>
-            <h2 className="display-2 text-white">Accountability Lab</h2>
+            <p className="chip chip-dark mb-6 uppercase tracking-[0.14em]">
+              {c.text("lab.eyebrow", "For Professionals")}
+            </p>
+            <h2 className="display-2 text-white">{c.text("lab.heading", "Accountability Lab")}</h2>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
-              A focused space for Black rehabilitation professionals to make
-              progress on business, creative, and leadership goals through
-              structure, shared work time, and community support.
+              {c.text(
+                "lab.text",
+                "A focused space for Black rehabilitation professionals to make progress on business, creative, and leadership goals through structure, shared work time, and community support.",
+              )}
             </p>
-            <p className="mt-4 font-semibold text-white">
-              The current cohort is underway. Join the waitlist for the next cohort.
-            </p>
+            {labNote && <p className="mt-4 font-semibold text-white">{labNote}</p>}
             <Link
-              href="/get-involved/accountability-lab"
+              href={c.text("lab.buttonLink", "/get-involved/accountability-lab")}
               className="btn btn-primary btn-lg group mt-9"
             >
-              Explore the Accountability Lab
+              {c.text("lab.button", "Explore the Accountability Lab")}
               <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
           <div className="relative order-1 min-h-64 md:order-2 md:min-h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={PHOTOS.conferencePodium}
+              src={c.image("lab.photo", PHOTOS.conferencePodium)}
               alt=""
               aria-hidden="true"
               loading="lazy"
@@ -186,11 +235,13 @@ export default function GetInvolvedPage() {
         <section className="section bg-surface border-b border-border">
           <div className="container mx-auto px-4 md:px-6">
             <Reveal className="mb-12 max-w-2xl">
-              <p className="eyebrow mb-5">Every Way In</p>
-              <h2 className="display-2 text-foreground">Pick Your Starting Point</h2>
+              <p className="eyebrow mb-5">{c.text("hub.eyebrow", "Every Way In")}</p>
+              <h2 className="display-2 text-foreground">{c.text("hub.heading", "Pick Your Starting Point")}</h2>
               <p className="mt-5 text-lg leading-relaxed text-muted">
-                Students, the Accountability Lab, partnership, and sponsorship — all
-                of it, on one page.
+                {c.text(
+                  "hub.text",
+                  "Students, the Accountability Lab, partnership, and sponsorship — all of it, on one page.",
+                )}
               </p>
             </Reveal>
 
@@ -198,7 +249,7 @@ export default function GetInvolvedPage() {
               {HUB.children.map((child) => (
                 <StaggerItem key={child.href} className="flex">
                   <PhotoCard
-                    image={HUB_PHOTOS[child.href] ?? PHOTOS.conferenceGroupBranded}
+                    image={HUB_PHOTOS[child.href] ?? hubFallbackPhoto}
                     icon={NAV_ICONS[child.icon]}
                     title={child.label}
                     href={child.href}
@@ -213,7 +264,7 @@ export default function GetInvolvedPage() {
         </section>
       )}
 
-      <GiftBand image={PHOTOS.impactVolunteersKids} />
+      <GiftBand image={c.image("gift.photo", PHOTOS.impactVolunteersKids)} />
     </div>
   );
 }

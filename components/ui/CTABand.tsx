@@ -49,12 +49,14 @@ export default function CTABand({
           )}
 
           <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href={cta.href} className="btn btn-primary btn-lg group">
-              {cta.label}
-              <ArrowRight className="btn-arrow w-5 h-5" />
-            </Link>
+            {cta.label && (
+              <Link href={cta.href} className="btn btn-primary btn-lg group">
+                {cta.label}
+                <ArrowRight className="btn-arrow w-5 h-5" />
+              </Link>
+            )}
 
-            {secondaryCta && (
+            {secondaryCta?.label && (
               <Link href={secondaryCta.href} className="btn btn-on-dark btn-lg">
                 {secondaryCta.label}
               </Link>

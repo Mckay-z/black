@@ -1,43 +1,55 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerLink } from "@/components/motion/Stagger";
 
-const TRIPS = [
-  {
-    id: "conferences",
-    title: "Conferences",
-    description: "Connect, learn, and grow with leaders in the field.",
-    image: PHOTOS.conferenceSession,
-    link: "/trips/conference",
-  },
-  {
-    id: "global",
-    title: "Global Trips",
-    description: "Serve, learn, and immerse yourself in new cultures.",
-    image: PHOTOS.ghanaCastleGroup,
-    link: "/trips/global",
-  },
-  {
-    id: "community",
-    title: "Community Events",
-    description: "Local meetups, ambassador cities, and community gatherings.",
-    image: PHOTOS.retreatGroupOutdoors,
-    // Was /trips/community, which 404s — there has never been a page at
-    // that path. Ambassador Meetups is what the card describes.
-    link: "/trips/ambassador-meetups",
-  },
-];
+/**
+ * Editable in Page Text & Photos → Homepage (the featuredTrips.* rows).
+ */
+export default async function FeaturedTrips() {
+  const c = await getPageContent("/", "Homepage");
+  const TRIPS = [
+    {
+      id: "conferences",
+      title: c.text("featuredTrips.1.title", "Conferences"),
+      description: c.text("featuredTrips.1.description", "Connect, learn, and grow with leaders in the field."),
+      image: c.image("featuredTrips.1.photo", PHOTOS.conferenceSession),
+      link: c.text("featuredTrips.1.link", "/trips/conference"),
+    },
+    {
+      id: "global",
+      title: c.text("featuredTrips.2.title", "Global Trips"),
+      description: c.text("featuredTrips.2.description", "Serve, learn, and immerse yourself in new cultures."),
+      image: c.image("featuredTrips.2.photo", PHOTOS.ghanaCastleGroup),
+      link: c.text("featuredTrips.2.link", "/trips/global"),
+    },
+    {
+      id: "community",
+      title: c.text("featuredTrips.3.title", "Community Events"),
+      description: c.text(
+        "featuredTrips.3.description",
+        "Local meetups, ambassador cities, and community gatherings.",
+      ),
+      image: c.image("featuredTrips.3.photo", PHOTOS.retreatGroupOutdoors),
+      // Was /trips/community, which 404s — there has never been a page at
+      // that path. Ambassador Meetups is what the card describes.
+      link: c.text("featuredTrips.3.link", "/trips/ambassador-meetups"),
+    },
+  ].filter((trip) => trip.title);
 
-export default function FeaturedTrips() {
+  const eyebrow = c.text("featuredTrips.eyebrow", "What We Do");
+  const explore = c.text("featuredTrips.explore", "Explore");
+  const button = c.text("featuredTrips.button", "EXPLORE ALL TRIPS");
+
   return (
     <section className="section bg-surface">
       <div className="container mx-auto px-4 md:px-6">
         <Reveal className="mx-auto mb-14 max-w-3xl text-center">
-          <p className="eyebrow mb-5">What We Do</p>
+          {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
           <h2 className="display-2 text-foreground">
-            Trips &amp; Programs That Create Lasting Impact
+            {c.text("featuredTrips.heading", "Trips & Programs That Create Lasting Impact")}
           </h2>
         </Reveal>
 
@@ -76,20 +88,27 @@ export default function FeaturedTrips() {
                   {description}
                 </p>
 
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-white transition-colors group-hover:text-primary">
-                  Explore
-                  <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
-                </span>
+                {explore && (
+                  <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-white transition-colors group-hover:text-primary">
+                    {explore}
+                    <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
+                  </span>
+                )}
               </div>
             </StaggerLink>
           ))}
         </Stagger>
 
-        <div className="mt-14 text-center">
-          <Link href="/trips" className="btn btn-outline btn-lg">
-            EXPLORE ALL TRIPS
-          </Link>
-        </div>
+        {button && (
+          <div className="mt-14 text-center">
+            <Link
+              href={c.text("featuredTrips.buttonLink", "/trips")}
+              className="btn btn-outline btn-lg"
+            >
+              {button}
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

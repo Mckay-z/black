@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RichText } from "@payloadcms/richtext-lexical/react";
+import type { Person } from "@/payload-types";
 import { ArrowRight, Award, Mail, Mic } from "lucide-react";
 import { PHOTOS } from "@/lib/images";
 import PageHero from "@/components/ui/PageHero";
@@ -23,6 +25,11 @@ export type SpeakerProfileData = {
    */
   ctaImage?: string;
   bio: string[];
+  /**
+   * The People record's Biography from the dashboard. When filled in it is
+   * shown in place of `bio`.
+   */
+  bioRich?: Person["bio"];
   /**
    * Flat topic list — the original shape, still used where a speaker has no
    * themed breakdown.
@@ -60,7 +67,14 @@ export type SpeakerProfileData = {
   video?: { src: string; poster: string; caption?: string };
 };
 
-export default function SpeakerProfile({ speaker }: { speaker: SpeakerProfileData }) {
+export default function SpeakerProfile({
+  speaker,
+  bannerPage,
+}: {
+  speaker: SpeakerProfileData;
+  /** This page's route, so its banner is editable under Page Banners. */
+  bannerPage?: string;
+}) {
   // Cells in the "On Stage" row: the photographs, plus the clip when there is
   // one. The row sizes itself from this rather than from the photo count, or
   // adding a video would silently push the last picture onto a line of its own.
@@ -69,6 +83,7 @@ export default function SpeakerProfile({ speaker }: { speaker: SpeakerProfileDat
   return (
     <div className="bg-background min-h-screen">
       <PageHero
+        page={bannerPage}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Speakers", href: "/speakers" },
@@ -124,11 +139,17 @@ export default function SpeakerProfile({ speaker }: { speaker: SpeakerProfileDat
             <div className="lg:col-span-3">
               <SectionHeading eyebrow="Biography" title={`About ${speaker.name}`} />
               <div className="space-y-6 mt-6">
-                {speaker.bio.map((paragraph, idx) => (
-                  <p key={idx} className="text-muted text-lg leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
+                {speaker.bioRich ? (
+                  <div className="prose-article text-lg">
+                    <RichText data={speaker.bioRich} />
+                  </div>
+                ) : (
+                  speaker.bio.map((paragraph, idx) => (
+                    <p key={idx} className="text-muted text-lg leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))
+                )}
               </div>
 
               {speaker.book && <BookCallout {...speaker.book} className="mt-10" />}

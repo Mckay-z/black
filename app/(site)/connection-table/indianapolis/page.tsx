@@ -17,8 +17,12 @@ import FillerImage from "@/components/ui/FillerImage";
 import SocialLinks from "@/components/navigation/SocialLinks";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
-import { getEvent, getSiteSettings } from "@/lib/cms";
+import { getEvent, getHero, getSiteSettings, imageUrl } from "@/lib/cms";
+import { externalProps } from "@/lib/donate";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent, type PageContent } from "@/lib/page-content";
+import { eventDescription } from "@/lib/events";
+import EventDescription from "@/components/events/EventDescription";
 
 /**
  * The Connection Table™: Indianapolis — the ASHA 2026 dinner sales page.
@@ -86,31 +90,31 @@ import { PHOTOS } from "@/lib/images";
  * guest buying two seats on one transaction can only answer the meal question
  * once, which loses the per-attendee count the whole requirement exists for.
  * Each answer then appears against its own line in the Stripe payments export.
+ *
+ * ── Editable in the dashboard ───────────────────────────────────────────
+ *
+ * Every heading, paragraph, list item, button label and fallback photo below
+ * is a row in dashboard → Page Text & Photos → The Connection Table (the
+ * c.text / c.image calls). The banner is Page Banners →
+ * /connection-table/indianapolis: its description replaces the tagline, its
+ * photo replaces the background clip, and its button (label + link) replaces
+ * the hero's Reserve button. The event's title and Description come from
+ * Content → Events. The `menu.N` rows ship empty so the client can list the
+ * entrées without a code change.
+ *
+ * Not editable here: the checkout link and the "Coming Soon" switch
+ * (`RESERVE_URL`, `POSTPONED`), and the dinner photographs read from
+ * `public/photos/dinners`, which are files on disk rather than CMS photos.
  */
 
 // ── The series ──────────────────────────────────────────────────────────
 // The client's 2027 series copy, verbatim. Dates beyond the month, venues and
-// prices are not confirmed, so none are shown. Update the list here.
+// prices are not confirmed, so none are shown. The list itself
+// (`EXPERIENCES_2027`) is inside the page component, where each line is
+// editable in the dashboard. SERIES_TAGLINE here is for the share card only;
+// the copy on the page is the `hero.tagline` row.
 const SERIES_TAGLINE =
   "Where Black rehabilitation professionals connect, celebrate, and build community beyond the conference floor";
-
-const EXPERIENCES_2027 = [
-  {
-    when: "FEBRUARY 2027",
-    conference: "APTA CSM",
-    edition: "The Connection Table™ — Physical Therapy Edition",
-  },
-  {
-    when: "APRIL 2027",
-    conference: "AOTA Annual Conference",
-    edition: "The Connection Table™ — Occupational Therapy Edition",
-  },
-  {
-    when: "NOVEMBER 2027",
-    conference: "ASHA Convention",
-    edition: "The Connection Table™ — Speech-Language Pathology Edition",
-  },
-] as const;
 
 /**
  * The hosted checkout. `null` until the client supplies it — see the block
@@ -130,77 +134,9 @@ const RESERVE_URL: string | null =
  */
 const POSTPONED = true;
 
-/**
- * Entrées, for the "What's for Dinner?" section.
- *
- * Empty until the client sends the confirmed menu. Kountry Kitchen is a real
- * restaurant and this is a page people pay $125 from, so the list stays empty
- * rather than being filled with plausible-sounding dishes.
- *
- * Adding them is this array; the section and the note below it already handle
- * any number.
- */
-const MENU: { name: string; description: string }[] = [];
-
-const INCLUDES = [
-  {
-    icon: UtensilsCrossed,
-    title: "A Curated Dinner",
-    description:
-      "A thoughtfully selected dinner, chosen for the room rather than assembled from a banquet sheet.",
-  },
-  {
-    icon: Users,
-    title: "Intentional Connection",
-    description:
-      "Black SLPs and students across specialties, settings, cities, and career stages — in one room, on purpose.",
-  },
-  {
-    icon: Gift,
-    title: "The Gift Experience",
-    description:
-      "Thoughtfully curated gifts and resources from Black in Rehab and our event partners.",
-  },
-  {
-    icon: Sparkles,
-    title: "An Intimate Setting",
-    description:
-      "Small enough for a real conversation, rather than another crowded conference mixer.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "The BIR Community",
-    description:
-      "A way to stay connected after the dinner — professional development, travel, service, and community.",
-  },
-] as const;
-
-/** Set as a word wall in "Who's at the table?" — order is the rhythm. */
-const THE_ROOM = [
-  "Practicing SLPs",
-  "Graduate Students",
-  "New Grads",
-  "Seasoned Clinicians",
-  "Educators",
-  "Entrepreneurs",
-  "Future Collaborators",
-  "Maybe even your next friend",
-] as const;
-
-/**
- * Breadcrumb trail.
- *
- * Trips, not Get Involved: the evening is already listed in `lib/trips.ts`
- * and on `/trips/upcoming-events`, so this is the section a visitor lands
- * back in if they follow the trail up. The last crumb drops the city — the
- * headline two lines below it says Indianapolis in 40px, and repeating it
- * here only makes the trail wrap on a phone.
- */
-const BREADCRUMBS: { label: string; href?: string }[] = [
-  { label: "Home", href: "/" },
-  { label: "Upcoming Events & Trips", href: "/trips" },
-  { label: "The Connection Table" },
-];
+// The entrées (MENU), the ticket inclusions (INCLUDES), the word wall
+// (THE_ROOM) and the breadcrumb trail (BREADCRUMBS) live inside the page
+// component, so each line can be read from the dashboard.
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.blackinrehab.com"
@@ -238,10 +174,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * the ticket panel, which tells them when sales open.
  */
 function ReserveButton({
+  c,
   label,
   variant = "primary",
   className = "",
 }: {
+  c: PageContent;
   label: string;
   variant?: "primary" | "on-dark";
   className?: string;
@@ -249,12 +187,16 @@ function ReserveButton({
   const classes = `btn btn-${variant} btn-lg group ${className}`;
 
   if (POSTPONED) {
+    const comingSoon = c.text("buttons.comingSoon", "REGISTRATION COMING SOON");
+    if (!comingSoon) return null;
     return (
       <span aria-disabled="true" className={`${classes} pointer-events-none opacity-60`}>
-        REGISTRATION COMING SOON
+        {comingSoon}
       </span>
     );
   }
+
+  if (!label) return null;
 
   if (!RESERVE_URL) {
     return (
@@ -284,7 +226,9 @@ function ReserveButton({
  * The brief wanted the scarcity felt without the page turning salesy, so it is
  * a quiet line of small caps with a gold dot rather than a banner.
  */
-function SeatsNote({ className = "" }: { className?: string }) {
+function SeatsNote({ c, className = "" }: { c: PageContent; className?: string }) {
+  const note = c.text("buttons.seatsNote", "Limited seats available");
+  if (!note) return null;
   return (
     <p
       className={`inline-flex items-center gap-2.5 text-[0.8125rem] font-semibold uppercase tracking-[0.18em] text-primary ${className}`}
@@ -293,7 +237,7 @@ function SeatsNote({ className = "" }: { className?: string }) {
         aria-hidden="true"
         className="h-1.5 w-1.5 rounded-full bg-primary"
       />
-      Limited seats available
+      {note}
     </p>
   );
 }
@@ -309,10 +253,15 @@ const EMBRACE_SIDE_PHOTOS = [
 ];
 
 export default async function ConnectionTableIndianapolisPage() {
-  const settings = await getSiteSettings();
-  const event = await getEvent(EVENT_SLUG);
+  const [settings, event, c, banner] = await Promise.all([
+    getSiteSettings(),
+    getEvent(EVENT_SLUG),
+    getPageContent("/connection-table/indianapolis", "The Connection Table"),
+    getHero("/connection-table/indianapolis"),
+  ]);
   // The ™ is set small and raised, so it is split off the stored title.
   const eventName = event.title.replace(/™\s*$/, "").trim();
+  const description = eventDescription(event);
 
   const dinnersDir = path.join(process.cwd(), "public", "photos", "dinners");
   let dinnerMedia: string[] = [];
@@ -326,13 +275,260 @@ export default async function ConnectionTableIndianapolisPage() {
   const heroVideo = vids.find(v => v.toLowerCase().includes('mp4'));
   const embraceVideo = vids.find(v => v.toLowerCase().includes('mov'));
 
+  // ── Hero (Page Banner overrides) ──────────────────────────────────────
+  // Most visuals here come from public/photos/dinners (files on disk). A photo
+  // the editor picks in the dashboard — the banner photo, or any of the
+  // "… photo" rows — is an explicit choice, so it wins over the clip or folder
+  // photo in that spot. Unedited rows return their default, which is how an
+  // edit is told apart (`picked`).
+  const picked = (value: string, shipped: string) => (value && value !== shipped ? value : "");
+  const bannerPhoto = imageUrl(banner?.image, "");
+  const heroRow = c.image("hero.photo", PHOTOS.connectionTableFriends);
+  const heroOverride = bannerPhoto || picked(heroRow, PHOTOS.connectionTableFriends);
+  const heroPhoto = heroOverride || heroRow;
+  const invitationRow = c.image("invitation.photo", PHOTOS.connectionTableGroup);
+  const invitationPick = picked(invitationRow, PHOTOS.connectionTableGroup);
+  const invitationPhoto2 = c.image("invitation.photo2", "");
+  const invitationPhoto3 = c.image("invitation.photo3", "");
+  const invitationPhoto4 = c.image("invitation.photo4", "");
+  const includesPhoto = c.image("includes.photo", "");
+  const menuPhoto = c.image("menu.photo", "");
+  const embraceRow = c.image("embrace.photo", PHOTOS.connectionTableEmbrace);
+  const embracePick = picked(embraceRow, PHOTOS.connectionTableEmbrace);
+  const aboutRow = c.image("about.photo", PHOTOS.connectionTableChampagne);
+  const aboutPick = picked(aboutRow, PHOTOS.connectionTableChampagne);
+  const aboutPhoto2 = c.image("about.photo2", "");
+  const heroTagline =
+    banner?.description ||
+    c.text(
+      "hero.tagline",
+      "Where Black rehabilitation professionals connect, celebrate, and build community beyond the conference floor",
+    );
+  // The banner's button replaces the hero's Reserve button only when both a
+  // label and a link are filled in — the other three Reserve buttons keep the
+  // checkout / "Coming Soon" behaviour above.
+  const bannerCta =
+    banner?.ctaLabel && banner?.ctaHref
+      ? { label: banner.ctaLabel, href: banner.ctaHref }
+      : null;
+  const heroParagraph1 = c.text(
+    "hero.paragraph1",
+    "The Connection Table is Black in Rehab’s signature networking dinner series, with separate experiences hosted during the national conferences of the American Physical Therapy Association (APTA CSM), American Occupational Therapy Association (AOTA), and American Speech-Language-Hearing Association (ASHA).",
+  );
+  const heroParagraph2 = c.text(
+    "hero.paragraph2",
+    "Each experience brings together Black rehabilitation professionals, assistants, and students for an elevated evening of meaningful connections, celebration, and community with others who understand their journeys.",
+  );
+  const refrain = [
+    c.text("refrain.1", "Dinner"),
+    c.text("refrain.2", "Conversation"),
+    c.text("refrain.3", "Community"),
+    c.text("refrain.4", "Connection"),
+  ].filter(Boolean);
+
+  /**
+   * Breadcrumb trail.
+   *
+   * Trips, not Get Involved: the evening is already listed in `lib/trips.ts`
+   * and on `/trips/upcoming-events`, so this is the section a visitor lands
+   * back in if they follow the trail up. The last crumb drops the city — the
+   * headline two lines below it says Indianapolis in 40px, and repeating it
+   * here only makes the trail wrap on a phone.
+   */
+  const BREADCRUMBS: { label: string; href?: string }[] = [
+    { label: c.text("breadcrumbs.1", "Home"), href: "/" },
+    { label: c.text("breadcrumbs.2", "Upcoming Events & Trips"), href: "/trips" },
+    { label: c.text("breadcrumbs.3", "The Connection Table") },
+  ].filter((crumb) => crumb.label);
+
+  // ── The invitation ────────────────────────────────────────────────────
+  const invitationParagraphs = [
+    c.text(
+      "invitation.paragraph1",
+      "Some of the best connections at a conference don’t happen during the sessions.",
+    ),
+    c.text(
+      "invitation.paragraph2",
+      "The Connection Table brings Black SLPs and future SLPs from across the country together for an intimate evening of great food, genuine conversation, and relationships that can continue long after ASHA ends.",
+    ),
+  ].filter(Boolean);
+  const invitationQuote = c.text(
+    "invitation.quote",
+    "Whether you’re coming alone or already know half the room, there’s a seat for you at this table.",
+  );
+
+  // ── What your ticket includes ─────────────────────────────────────────
+  const INCLUDES = [
+    {
+      icon: UtensilsCrossed,
+      title: c.text("includes.1.title", "A Curated Dinner"),
+      description: c.text(
+        "includes.1.text",
+        "A thoughtfully selected dinner, chosen for the room rather than assembled from a banquet sheet.",
+      ),
+    },
+    {
+      icon: Users,
+      title: c.text("includes.2.title", "Intentional Connection"),
+      description: c.text(
+        "includes.2.text",
+        "Black SLPs and students across specialties, settings, cities, and career stages — in one room, on purpose.",
+      ),
+    },
+    {
+      icon: Gift,
+      title: c.text("includes.3.title", "The Gift Experience"),
+      description: c.text(
+        "includes.3.text",
+        "Thoughtfully curated gifts and resources from Black in Rehab and our event partners.",
+      ),
+    },
+    {
+      icon: Sparkles,
+      title: c.text("includes.4.title", "An Intimate Setting"),
+      description: c.text(
+        "includes.4.text",
+        "Small enough for a real conversation, rather than another crowded conference mixer.",
+      ),
+    },
+    {
+      icon: HeartHandshake,
+      title: c.text("includes.5.title", "The BIR Community"),
+      description: c.text(
+        "includes.5.text",
+        "A way to stay connected after the dinner — professional development, travel, service, and community.",
+      ),
+    },
+  ].filter((item) => item.title);
+
+  /** Set as a word wall in "Who's at the table?" — order is the rhythm. */
+  const THE_ROOM = [
+    c.text("room.1", "Practicing SLPs"),
+    c.text("room.2", "Graduate Students"),
+    c.text("room.3", "New Grads"),
+    c.text("room.4", "Seasoned Clinicians"),
+    c.text("room.5", "Educators"),
+    c.text("room.6", "Entrepreneurs"),
+    c.text("room.7", "Future Collaborators"),
+    c.text("room.8", "Maybe even your next friend"),
+  ].filter(Boolean);
+  const roomText = c.text(
+    "room.text",
+    "You don’t need a certain title or number of years behind your name. If you’re a Black SLP or SLP student attending ASHA and looking for genuine community, this table was created with you in mind.",
+  );
+
+  // ── The 2027 series ───────────────────────────────────────────────────
+  // The client's 2027 series copy, verbatim (see the note at the top).
+  const EXPERIENCES_2027 = [
+    {
+      when: c.text("experiences.1.when", "FEBRUARY 2027"),
+      conference: c.text("experiences.1.conference", "APTA CSM"),
+      edition: c.text("experiences.1.edition", "The Connection Table™ — Physical Therapy Edition"),
+    },
+    {
+      when: c.text("experiences.2.when", "APRIL 2027"),
+      conference: c.text("experiences.2.conference", "AOTA Annual Conference"),
+      edition: c.text("experiences.2.edition", "The Connection Table™ — Occupational Therapy Edition"),
+    },
+    {
+      when: c.text("experiences.3.when", "NOVEMBER 2027"),
+      conference: c.text("experiences.3.conference", "ASHA Convention"),
+      edition: c.text(
+        "experiences.3.edition",
+        "The Connection Table™ — Speech-Language Pathology Edition",
+      ),
+    },
+  ].filter((item) => item.conference || item.edition);
+  const ticketsStatus = c.text("tickets.status", "Registration Opening Soon!");
+  const ticketsMotto = c.text("tickets.motto", "Seen. Heard. Empowered. Transformed.");
+
+  /**
+   * Entrées, for the "What's for Dinner?" section.
+   *
+   * Empty until the client sends the confirmed menu. Kountry Kitchen is a real
+   * restaurant and this is a page people pay $125 from, so the list stays empty
+   * rather than being filled with plausible-sounding dishes.
+   *
+   * Adding them is filling in the `menu.N` rows in the dashboard (six slots,
+   * all empty by default); the section and the note below it already handle
+   * any number. A dish shows once its name is filled in.
+   */
+  const MENU: { name: string; description: string }[] = [
+    { name: c.text("menu.1.name", ""), description: c.text("menu.1.description", "") },
+    { name: c.text("menu.2.name", ""), description: c.text("menu.2.description", "") },
+    { name: c.text("menu.3.name", ""), description: c.text("menu.3.description", "") },
+    { name: c.text("menu.4.name", ""), description: c.text("menu.4.description", "") },
+    { name: c.text("menu.5.name", ""), description: c.text("menu.5.description", "") },
+    { name: c.text("menu.6.name", ""), description: c.text("menu.6.description", "") },
+  ].filter((item) => item.name);
+  const menuIntro = c.text(
+    "menu.intro",
+    "The venue will be announced with the date. Here is what will be waiting at your place setting.",
+  );
+  const menuEmpty = c.text(
+    "menu.empty",
+    "The entrée selections will be listed here before reservations open.",
+  );
+  const menuNote = c.text(
+    "menu.note",
+    "Your meal is included with your ticket. You’ll select your entrée when reserving your seat.",
+  );
+
+  // ── Come alone. Leave connected. ──────────────────────────────────────
+  const embraceParagraphs = [
+    c.text("embrace.paragraph1", "You do not need to already know someone. That’s kind of the point."),
+    c.text(
+      "embrace.paragraph2",
+      "We’ll intentionally create opportunities for guests to meet the people around them, so no one is left wondering where to sit or who to talk to.",
+    ),
+  ].filter(Boolean);
+  const embraceQuote = c.text(
+    "embrace.quote",
+    "Come as you are. Take your seat. Leave with community.",
+  );
+
+  // ── You belong in this room ───────────────────────────────────────────
+  const belongParagraphs = [
+    c.text(
+      "belong.paragraph1",
+      "Not because of your title. Not because of where you work. Not because of how many years you’ve been practicing.",
+    ),
+    c.text(
+      "belong.paragraph2",
+      "Because there should be spaces in this profession where being seen, heard, and connected isn’t something you have to earn. And we’re creating one at The Connection Table.",
+    ),
+  ].filter(Boolean);
+  const belongTagline = c.text("belong.tagline", "One table. A room full of possibility.");
+
+  // ── About Black in Rehab ──────────────────────────────────────────────
+  const brandWords = [
+    c.text("about.word1", "Seen"),
+    c.text("about.word2", "Heard"),
+    c.text("about.word3", "Empowered"),
+    c.text("about.word4", "Transformed"),
+  ].filter(Boolean);
+  const aboutText = c.text(
+    "about.text",
+    "Black in Rehab is a 501(c)(3) nonprofit creating community, professional development, mentorship, service, and global opportunities for Black OT, PT, and SLP professionals and students.",
+  );
+  const aboutButtons = [
+    {
+      label: c.text("about.button1", "About the Foundation"),
+      href: c.text("about.button1Link", "/about"),
+    },
+    {
+      label: c.text("about.button2", "Join the Community"),
+      href: c.text("about.button2Link", "/community/join"),
+    },
+  ].filter((button) => button.label && button.href);
+
   return (
     <div className="bg-background">
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="section-espresso relative isolate overflow-hidden bg-background pt-32 pb-20 md:pt-44 md:pb-28">
         <div className="absolute inset-0 -z-20 overflow-hidden">
-           {heroVideo ? (
-             <video 
+           {heroVideo && !heroOverride ? (
+             <video
                src={`/photos/dinners/${encodeURIComponent(heroVideo)}`}
                autoPlay muted loop playsInline
                className="w-full h-full object-cover scale-105 opacity-45"
@@ -340,7 +536,7 @@ export default async function ConnectionTableIndianapolisPage() {
            ) : (
              <div
                className="w-full h-full scale-105 bg-cover bg-center opacity-45"
-               style={{ backgroundImage: `url('${PHOTOS.connectionTableFriends}')` }}
+               style={{ backgroundImage: `url('${heroPhoto}')` }}
              />
            )}
         </div>
@@ -395,7 +591,7 @@ export default async function ConnectionTableIndianapolisPage() {
 
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary sm:text-sm">
-              Black in Rehab Presents
+              {c.text("hero.eyebrow", "Black in Rehab Presents")}
             </p>
 
             <h1 className="display-1 mt-7 text-white">
@@ -409,7 +605,7 @@ export default async function ConnectionTableIndianapolisPage() {
                 className="h-px w-10 bg-linear-to-r from-transparent to-primary/70 sm:w-16"
               />
               <span className="font-serif text-xl italic text-primary sm:text-2xl">
-                2027
+                {c.text("hero.year", "2027")}
               </span>
               <span
                 aria-hidden="true"
@@ -417,94 +613,108 @@ export default async function ConnectionTableIndianapolisPage() {
               />
             </div>
 
-            <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">
-              {SERIES_TAGLINE}
-            </p>
+            {heroTagline && (
+              <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">
+                {heroTagline}
+              </p>
+            )}
 
-            <div className="mx-auto mt-6 max-w-xl space-y-4 text-base leading-relaxed text-white/70">
-              <p>
-                The Connection Table is Black in Rehab&rsquo;s signature
-                networking dinner series, with separate experiences hosted
-                during the national conferences of the American Physical
-                Therapy Association (APTA CSM), American Occupational Therapy
-                Association (AOTA), and American Speech-Language-Hearing
-                Association (ASHA).
-              </p>
-              <p>
-                Each experience brings together Black rehabilitation
-                professionals, assistants, and students for an elevated evening
-                of meaningful connections, celebration, and community with
-                others who understand their journeys.
-              </p>
-            </div>
+            {(heroParagraph1 || heroParagraph2) && (
+              <div className="mx-auto mt-6 max-w-xl space-y-4 text-base leading-relaxed text-white/70">
+                {heroParagraph1 && <p>{heroParagraph1}</p>}
+                {heroParagraph2 && <p>{heroParagraph2}</p>}
+              </div>
+            )}
 
             {/* The four-word refrain, set as four beats rather than a
                 sentence — it is the line the whole page is built around. */}
-            <p className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-serif text-lg text-white sm:gap-x-5 sm:text-xl">
-              {["Dinner", "Conversation", "Community", "Connection"].map(
-                (word, idx) => (
-                  <span key={word} className="flex items-center gap-x-3 sm:gap-x-5">
-                    {idx > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1 w-1 rounded-full bg-primary/70"
-                      />
-                    )}
-                    {word}
-                  </span>
-                ),
-              )}
-            </p>
+            {refrain.length > 0 && (
+              <p className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-serif text-lg text-white sm:gap-x-5 sm:text-xl">
+                {refrain.map(
+                  (word, idx) => (
+                    <span key={`${word}-${idx}`} className="flex items-center gap-x-3 sm:gap-x-5">
+                      {idx > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1 w-1 rounded-full bg-primary/70"
+                        />
+                      )}
+                      {word}
+                    </span>
+                  ),
+                )}
+              </p>
+            )}
 
             <div className="mt-11 flex flex-col items-center gap-5">
-              <ReserveButton label="RESERVE MY SEAT" className="w-full sm:w-auto" />
-              <SeatsNote />
+              {bannerCta ? (
+                <Link
+                  href={bannerCta.href}
+                  {...externalProps(bannerCta.href)}
+                  className="btn btn-primary btn-lg group w-full sm:w-auto"
+                >
+                  {bannerCta.label}
+                  <ArrowRight className="btn-arrow w-5 h-5" />
+                </Link>
+              ) : (
+                <ReserveButton
+                  c={c}
+                  label={c.text("hero.button", "RESERVE MY SEAT")}
+                  className="w-full sm:w-auto"
+                />
+              )}
+              <SeatsNote c={c} />
             </div>
           </div>
         </div>
       </section>
+
+      {/* ── About this event (dashboard → Events → Description) ───────── */}
+      {description && (
+        <section className="section-sm border-b border-border bg-background">
+          <div className="container mx-auto px-4 md:px-6">
+            <Reveal className="mx-auto max-w-3xl">
+              <EventDescription data={description} className="text-lg" />
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* ── This isn't just dinner ────────────────────────────────────── */}
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
             <Reveal>
-              <p className="eyebrow mb-6">The Invitation</p>
+              <p className="eyebrow mb-6">{c.text("invitation.eyebrow", "The Invitation")}</p>
 
               <h2 className="display-2 text-foreground">
-                This isn&rsquo;t just dinner.
+                {c.text("invitation.heading", "This isn’t just dinner.")}
               </h2>
 
               <div className="mt-7 space-y-6 text-lg leading-relaxed text-muted">
-                <p>
-                  Some of the best connections at a conference don&rsquo;t
-                  happen during the sessions.
-                </p>
-                <p>
-                  The Connection Table brings Black SLPs and future SLPs from
-                  across the country together for an intimate evening of great
-                  food, genuine conversation, and relationships that can
-                  continue long after ASHA ends.
-                </p>
-                <p className="font-serif text-xl italic text-foreground sm:text-2xl">
-                  Whether you&rsquo;re coming alone or already know half the
-                  room, there&rsquo;s a seat for you at this table.
-                </p>
+                {invitationParagraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {invitationQuote && (
+                  <p className="font-serif text-xl italic text-foreground sm:text-2xl">
+                    {invitationQuote}
+                  </p>
+                )}
               </div>
             </Reveal>
 
             <Reveal direction="left" delay={0.1} className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-4 mt-8">
-                {imgs[0] ? (
-                  <img src={`/photos/dinners/${encodeURIComponent(imgs[0])}`} alt="Dinner guest" className="rounded-(--radius-panel) shadow-float object-cover aspect-4/5" />
+                {invitationPick || imgs[0] ? (
+                  <img src={invitationPick || `/photos/dinners/${encodeURIComponent(imgs[0])}`} alt="Dinner guest" className="rounded-(--radius-panel) shadow-float object-cover aspect-4/5" />
                 ) : (
-                  <FillerImage src={PHOTOS.connectionTableGroup} alt="Guests" wrapperClassName="aspect-4/5 rounded-(--radius-panel) shadow-float" />
+                  <FillerImage src={invitationRow} alt="Guests" wrapperClassName="aspect-4/5 rounded-(--radius-panel) shadow-float" />
                 )}
-                {imgs[1] && <img src={`/photos/dinners/${encodeURIComponent(imgs[1])}`} alt="Dinner setup" className="rounded-(--radius-panel) shadow-float object-cover aspect-square" />}
+                {(invitationPhoto2 || imgs[1]) && <img src={invitationPhoto2 || `/photos/dinners/${encodeURIComponent(imgs[1])}`} alt="Dinner setup" className="rounded-(--radius-panel) shadow-float object-cover aspect-square" />}
               </div>
               <div className="flex flex-col gap-4">
-                {imgs[2] && <img src={`/photos/dinners/${encodeURIComponent(imgs[2])}`} alt="Dinner conversation" className="rounded-(--radius-panel) shadow-float object-cover aspect-square" />}
-                {imgs[3] && <img src={`/photos/dinners/${encodeURIComponent(imgs[3])}`} alt="Dinner guests" className="rounded-(--radius-panel) shadow-float object-cover aspect-4/5" />}
+                {(invitationPhoto3 || imgs[2]) && <img src={invitationPhoto3 || `/photos/dinners/${encodeURIComponent(imgs[2])}`} alt="Dinner conversation" className="rounded-(--radius-panel) shadow-float object-cover aspect-square" />}
+                {(invitationPhoto4 || imgs[3]) && <img src={invitationPhoto4 || `/photos/dinners/${encodeURIComponent(imgs[3])}`} alt="Dinner guests" className="rounded-(--radius-panel) shadow-float object-cover aspect-4/5" />}
               </div>
             </Reveal>
           </div>
@@ -515,9 +725,9 @@ export default async function ConnectionTableIndianapolisPage() {
       <section className="section bg-surface">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="eyebrow mb-5">What Your Ticket Includes</p>
+            <p className="eyebrow mb-5">{c.text("includes.eyebrow", "What Your Ticket Includes")}</p>
             <h2 className="display-2 text-foreground">
-              Everything the evening is made of
+              {c.text("includes.heading", "Everything the evening is made of")}
             </h2>
           </Reveal>
 
@@ -537,14 +747,16 @@ export default async function ConnectionTableIndianapolisPage() {
                 <h3 className="mt-6 font-serif text-xl font-bold text-foreground">
                   {title}
                 </h3>
-                <p className="mt-3 leading-relaxed text-muted">{description}</p>
+                {description && (
+                  <p className="mt-3 leading-relaxed text-muted">{description}</p>
+                )}
               </StaggerItem>
             ))}
           </Stagger>
           <Reveal className="mt-16 mx-auto max-w-5xl">
-            {imgs[8] && (
+            {(includesPhoto || imgs[8]) && (
               <img
-                src={`/photos/dinners/${encodeURIComponent(imgs[8])}`}
+                src={includesPhoto || `/photos/dinners/${encodeURIComponent(imgs[8])}`}
                 alt="Community dinner"
                 className="w-full h-87.5 sm:h-112.5 lg:h-125 object-cover object-[center_25%] rounded-(--radius-panel) shadow-lift"
               />
@@ -562,7 +774,7 @@ export default async function ConnectionTableIndianapolisPage() {
 
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mx-auto max-w-4xl text-center">
-            <p className="eyebrow eyebrow-on-dark mb-6">Who&rsquo;s at the table?</p>
+            <p className="eyebrow eyebrow-on-dark mb-6">{c.text("room.eyebrow", "Who’s at the table?")}</p>
 
             {/* The word wall. Deliberately typeset as one run of display text
                 rather than a list of cards — the brief asked for this to be
@@ -570,7 +782,7 @@ export default async function ConnectionTableIndianapolisPage() {
                 an org chart. */}
             <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 font-serif text-[1.375rem] font-bold leading-tight text-white sm:gap-x-6 sm:text-4xl lg:text-5xl">
               {THE_ROOM.map((role, idx) => (
-                <span key={role} className="flex items-center gap-x-4 sm:gap-x-6">
+                <span key={`${role}-${idx}`} className="flex items-center gap-x-4 sm:gap-x-6">
                   {idx > 0 && (
                     <span
                       aria-hidden="true"
@@ -598,14 +810,13 @@ export default async function ConnectionTableIndianapolisPage() {
             ))}
           </Reveal>
 
-          <Reveal delay={0.15} className="mx-auto mt-6 max-w-2xl text-center">
-            <p className="text-lg leading-relaxed text-white/75">
-              You don&rsquo;t need a certain title or number of years behind
-              your name. If you&rsquo;re a Black SLP or SLP student attending
-              ASHA and looking for genuine community, this table was created
-              with you in mind.
-            </p>
-          </Reveal>
+          {roomText && (
+            <Reveal delay={0.15} className="mx-auto mt-6 max-w-2xl text-center">
+              <p className="text-lg leading-relaxed text-white/75">
+                {roomText}
+              </p>
+            </Reveal>
+          )}
         </div>
       </section>
 
@@ -616,17 +827,17 @@ export default async function ConnectionTableIndianapolisPage() {
             <div className="card overflow-hidden p-0 shadow-lift">
               <div className="border-b border-border px-5 py-9 text-center sm:px-12">
                 <p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-primary sm:text-xs">
-                  The Connection Table™
+                  {c.text("tickets.eyebrow", "The Connection Table™")}
                 </p>
                 <h2 className="display-3 mt-4 text-foreground">
-                  Upcoming 2027 Experiences
+                  {c.text("tickets.heading", "Upcoming 2027 Experiences")}
                 </h2>
               </div>
 
               <ul className="divide-y divide-border">
-                {EXPERIENCES_2027.map(({ when, conference, edition }) => (
+                {EXPERIENCES_2027.map(({ when, conference, edition }, idx) => (
                   <li
-                    key={when}
+                    key={`${when}-${idx}`}
                     className="flex items-start gap-4 px-5 py-5 sm:items-center sm:px-12"
                   >
                     <span
@@ -636,25 +847,33 @@ export default async function ConnectionTableIndianapolisPage() {
                       <CalendarDays className="h-[1.15rem] w-[1.15rem]" />
                     </span>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                        {when}
-                      </p>
+                      {when && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                          {when}
+                        </p>
+                      )}
                       <p className="mt-1 text-base font-semibold text-foreground sm:text-lg">
-                        {conference}: {edition}
+                        {[conference, edition].filter(Boolean).join(": ")}
                       </p>
                     </div>
                   </li>
                 ))}
               </ul>
 
-              <div className="border-t border-border bg-primary/5 px-5 py-9 text-center sm:px-12">
-                <p className="font-serif text-xl font-bold text-foreground sm:text-2xl">
-                  Registration Opening Soon!
-                </p>
-                <p className="mt-4 font-serif text-lg italic text-primary">
-                  Seen. Heard. Empowered. Transformed.
-                </p>
-              </div>
+              {(ticketsStatus || ticketsMotto) && (
+                <div className="border-t border-border bg-primary/5 px-5 py-9 text-center sm:px-12">
+                  {ticketsStatus && (
+                    <p className="font-serif text-xl font-bold text-foreground sm:text-2xl">
+                      {ticketsStatus}
+                    </p>
+                  )}
+                  {ticketsMotto && (
+                    <p className="mt-4 font-serif text-lg italic text-primary">
+                      {ticketsMotto}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </Reveal>
         </div>
@@ -664,19 +883,20 @@ export default async function ConnectionTableIndianapolisPage() {
       <section className="section bg-surface">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-            <p className="eyebrow mb-5">The Menu</p>
-            <h2 className="display-2 text-foreground">What&rsquo;s for dinner?</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted">
-              The venue will be announced with the date. Here is what will be
-              waiting at your place setting.
-            </p>
+            <p className="eyebrow mb-5">{c.text("menu.eyebrow", "The Menu")}</p>
+            <h2 className="display-2 text-foreground">{c.text("menu.heading", "What’s for dinner?")}</h2>
+            {menuIntro && (
+              <p className="mt-5 text-lg leading-relaxed text-muted">
+                {menuIntro}
+              </p>
+            )}
           </Reveal>
 
           <div className="mx-auto max-w-4xl">
-            {imgs[4] && (
+            {(menuPhoto || imgs[4]) && (
               <Reveal className="mb-12">
                 <img
-                  src={`/photos/dinners/${encodeURIComponent(imgs[4])}`}
+                  src={menuPhoto || `/photos/dinners/${encodeURIComponent(imgs[4])}`}
                   alt="Dinner plates"
                   className="w-full h-100 object-cover rounded-(--radius-panel) shadow-lift"
                 />
@@ -684,38 +904,46 @@ export default async function ConnectionTableIndianapolisPage() {
             )}
             {MENU.length > 0 ? (
               <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {MENU.map((item) => (
-                  <StaggerItem key={item.name} className="card p-8">
+                {MENU.map((item, idx) => (
+                  <StaggerItem key={`${item.name}-${idx}`} className="card p-8">
                     <h3 className="font-serif text-xl font-bold text-foreground">
                       {item.name}
                     </h3>
-                    <p className="mt-3 leading-relaxed text-muted">
-                      {item.description}
-                    </p>
+                    {item.description && (
+                      <p className="mt-3 leading-relaxed text-muted">
+                        {item.description}
+                      </p>
+                    )}
                   </StaggerItem>
                 ))}
               </Stagger>
             ) : (
-              <Reveal className="card card-sunken px-5 py-12 text-center sm:px-12">
-                <span className="icon-tile mx-auto">
-                  <UtensilsCrossed className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-muted">
-                  The entrée selections will be listed here before reservations
-                  open.
-                </p>
-              </Reveal>
+              menuEmpty && (
+                <Reveal className="card card-sunken px-5 py-12 text-center sm:px-12">
+                  <span className="icon-tile mx-auto">
+                    <UtensilsCrossed className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <p className="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-muted">
+                    {menuEmpty}
+                  </p>
+                </Reveal>
+              )
             )}
 
             <Reveal
               delay={0.1}
               className="mt-12 flex flex-col items-center gap-6 text-center"
             >
-              <p className="max-w-xl font-serif text-lg italic text-foreground sm:text-xl">
-                Your meal is included with your ticket. You&rsquo;ll select your
-                entrée when reserving your seat.
-              </p>
-              <ReserveButton label="SAVE MY SEAT" className="w-full sm:w-auto" />
+              {menuNote && (
+                <p className="max-w-xl font-serif text-lg italic text-foreground sm:text-xl">
+                  {menuNote}
+                </p>
+              )}
+              <ReserveButton
+                c={c}
+                label={c.text("menu.button", "SAVE MY SEAT")}
+                className="w-full sm:w-auto"
+              />
             </Reveal>
           </div>
         </div>
@@ -724,7 +952,7 @@ export default async function ConnectionTableIndianapolisPage() {
       {/* ── Come alone. Leave connected. ──────────────────────────────── */}
       <section className="section-espresso relative isolate flex min-h-152 items-center overflow-hidden bg-background py-24 md:min-h-176">
         <div className="absolute inset-0 -z-20 overflow-hidden">
-          {embraceVideo ? (
+          {embraceVideo && !embracePick ? (
             // The clip is portrait (9:16). Covering a wide band with it zoomed
             // in to a sliver of the top, so on desktop the whole frame sits in
             // the open left half between two columns of dinner photographs.
@@ -756,7 +984,7 @@ export default async function ConnectionTableIndianapolisPage() {
           ) : (
             <div
               className="w-full h-full scale-105 bg-cover opacity-55"
-              style={{ backgroundImage: `url('${PHOTOS.connectionTableEmbrace}')`, backgroundPosition: '50% 30%' }}
+              style={{ backgroundImage: `url('${embraceRow}')`, backgroundPosition: '50% 30%' }}
             />
           )}
         </div>
@@ -769,26 +997,22 @@ export default async function ConnectionTableIndianapolisPage() {
 
         <div className="container relative mx-auto px-4 md:px-6">
           <Reveal className="ml-auto max-w-xl lg:w-1/2">
-            <p className="eyebrow eyebrow-on-dark mb-6">The Point of It</p>
+            <p className="eyebrow eyebrow-on-dark mb-6">{c.text("embrace.eyebrow", "The Point of It")}</p>
 
             <h2 className="display-2 text-white">
-              Come alone.
-              <span className="block text-gold-gradient">Leave connected.</span>
+              {c.text("embrace.heading", "Come alone.")}
+              <span className="block text-gold-gradient">{c.text("embrace.headingAccent", "Leave connected.")}</span>
             </h2>
 
             <div className="mt-7 space-y-5 text-lg leading-relaxed text-white/80">
-              <p>
-                You do not need to already know someone. That&rsquo;s kind of
-                the point.
-              </p>
-              <p>
-                We&rsquo;ll intentionally create opportunities for guests to
-                meet the people around them, so no one is left wondering where
-                to sit or who to talk to.
-              </p>
-              <p className="font-serif text-xl italic text-white">
-                Come as you are. Take your seat. Leave with community.
-              </p>
+              {embraceParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              {embraceQuote && (
+                <p className="font-serif text-xl italic text-white">
+                  {embraceQuote}
+                </p>
+              )}
             </div>
           </Reveal>
         </div>
@@ -808,31 +1032,28 @@ export default async function ConnectionTableIndianapolisPage() {
             />
 
             <h2 className="display-2 mx-auto max-w-3xl text-white">
-              You belong in this room.
+              {c.text("belong.heading", "You belong in this room.")}
             </h2>
 
             <div className="mx-auto mt-8 max-w-xl space-y-5 text-lg leading-relaxed text-white/75">
-              <p>
-                Not because of your title. Not because of where you work. Not
-                because of how many years you&rsquo;ve been practicing.
-              </p>
-              <p>
-                Because there should be spaces in this profession where being
-                seen, heard, and connected isn&rsquo;t something you have to
-                earn. And we&rsquo;re creating one at The Connection Table.
-              </p>
+              {belongParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
 
-            <p className="mt-10 font-serif text-2xl italic text-primary sm:text-3xl">
-              One table. A room full of possibility.
-            </p>
+            {belongTagline && (
+              <p className="mt-10 font-serif text-2xl italic text-primary sm:text-3xl">
+                {belongTagline}
+              </p>
+            )}
 
             <div className="mt-11 flex flex-col items-center gap-5">
               <ReserveButton
-                label="I WANT A SEAT AT THE TABLE"
+                c={c}
+                label={c.text("belong.button", "I WANT A SEAT AT THE TABLE")}
                 className="w-full sm:w-auto"
               />
-              <SeatsNote />
+              <SeatsNote c={c} />
             </div>
 
             <div className="mt-16 flex flex-wrap justify-center gap-4">
@@ -856,58 +1077,65 @@ export default async function ConnectionTableIndianapolisPage() {
           <div className="mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal className="grid grid-cols-2 gap-4">
               <div className="flex flex-col justify-center">
-                {imgs[9] ? (
-                  <img src={`/photos/dinners/${encodeURIComponent(imgs[9])}`} alt="Black in Rehab" className="aspect-square w-full rounded-(--radius-card) object-cover shadow-lift" />
+                {aboutPick || imgs[9] ? (
+                  <img src={aboutPick || `/photos/dinners/${encodeURIComponent(imgs[9])}`} alt="Black in Rehab" className="aspect-square w-full rounded-(--radius-card) object-cover shadow-lift" />
                 ) : (
-                  <FillerImage src={PHOTOS.connectionTableChampagne} alt="A welcome pour at a Black in Rehab evening" wrapperClassName="aspect-square rounded-(--radius-card) shadow-lift" />
+                  <FillerImage src={aboutRow} alt="A welcome pour at a Black in Rehab evening" wrapperClassName="aspect-square rounded-(--radius-card) shadow-lift" />
                 )}
               </div>
               <div className="flex flex-col gap-4 mt-8">
-                {imgs[10] && (
-                  <img src={`/photos/dinners/${encodeURIComponent(imgs[10])}`} alt="Community" className="aspect-3/4 w-full rounded-(--radius-card) object-cover shadow-lift" />
+                {(aboutPhoto2 || imgs[10]) && (
+                  <img src={aboutPhoto2 || `/photos/dinners/${encodeURIComponent(imgs[10])}`} alt="Community" className="aspect-3/4 w-full rounded-(--radius-card) object-cover shadow-lift" />
                 )}
               </div>
             </Reveal>
 
             <Reveal delay={0.1}>
-              <p className="eyebrow mb-5">About Black in Rehab</p>
+              <p className="eyebrow mb-5">{c.text("about.eyebrow", "About Black in Rehab")}</p>
 
               <h2 className="display-3 text-foreground">
-                Presented by the Black in Rehab Foundation
+                {c.text("about.heading", "Presented by the Black in Rehab Foundation")}
               </h2>
 
               {/* The brand's four words, set as the mark they are. */}
-              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-                {["Seen", "Heard", "Empowered", "Transformed"].map(
-                  (word, idx) => (
-                    <span key={word} className="flex items-center gap-x-3">
-                      {idx > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="h-1 w-1 rounded-full bg-primary/60"
-                        />
-                      )}
-                      {word}
-                    </span>
-                  ),
-                )}
-              </p>
+              {brandWords.length > 0 && (
+                <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+                  {brandWords.map(
+                    (word, idx) => (
+                      <span key={`${word}-${idx}`} className="flex items-center gap-x-3">
+                        {idx > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1 w-1 rounded-full bg-primary/60"
+                          />
+                        )}
+                        {word}
+                      </span>
+                    ),
+                  )}
+                </p>
+              )}
 
-              <p className="mt-6 text-lg leading-relaxed text-muted">
-                Black in Rehab is a 501(c)(3) nonprofit creating community,
-                professional development, mentorship, service, and global
-                opportunities for Black OT, PT, and SLP professionals and
-                students.
-              </p>
+              {aboutText && (
+                <p className="mt-6 text-lg leading-relaxed text-muted">
+                  {aboutText}
+                </p>
+              )}
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/about" className="btn btn-outline">
-                  About the Foundation
-                </Link>
-                <Link href="/community/join" className="btn btn-outline">
-                  Join the Community
-                </Link>
-              </div>
+              {aboutButtons.length > 0 && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {aboutButtons.map((button) => (
+                    <Link
+                      key={button.href}
+                      href={button.href}
+                      {...externalProps(button.href)}
+                      className="btn btn-outline"
+                    >
+                      {button.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
 
               <SocialLinks urls={settings} />
             </Reveal>

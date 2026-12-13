@@ -21,6 +21,8 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { PageContentPhoto as PageContentPhoto_ae31f87203943d99030b6b8b10017930 } from '../../../cms/components/PageContentPhoto'
+import { PageContentRowLabel as PageContentRowLabel_d6ddaf3def69b53b1929628c9bc59e0c } from '../../../cms/components/PageContentRowLabel'
 import { CurrentPhoto as CurrentPhoto_9a50e2f972ca5ad3639837d76fc5cbc6 } from '../../../cms/components/CurrentPhoto'
 import { LogoutButton as LogoutButton_4cf92acf98b0294214f5afd301721cda } from '../../../cms/components/LogoutButton'
 import { AdminLogo as AdminLogo_97f5c82efe5ea508e03c7ffe61b5f830 } from '../../../cms/components/AdminLogo'
@@ -59,6 +61,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/cms/components/PageContentPhoto#PageContentPhoto": PageContentPhoto_ae31f87203943d99030b6b8b10017930,
+  "/cms/components/PageContentRowLabel#PageContentRowLabel": PageContentRowLabel_d6ddaf3def69b53b1929628c9bc59e0c,
   "/cms/components/CurrentPhoto#CurrentPhoto": CurrentPhoto_9a50e2f972ca5ad3639837d76fc5cbc6,
   "/cms/components/LogoutButton#LogoutButton": LogoutButton_4cf92acf98b0294214f5afd301721cda,
   "/cms/components/AdminLogo#AdminLogo": AdminLogo_97f5c82efe5ea508e03c7ffe61b5f830,

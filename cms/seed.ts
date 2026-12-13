@@ -71,32 +71,6 @@ async function main() {
   });
   log("= defaults applied (phone, address and socials left blank for the client)");
 
-  // ── Impact statistics ─────────────────────────────────────────────────
-  console.log("\nImpact statistics");
-  const STATS = [
-    { value: "10K+", label: "Professionals Empowered", icon: "Users" },
-    { value: "3K+", label: "Students Inspired", icon: "BookOpen" },
-    { value: "12+", label: "Countries Impacted", icon: "Globe" },
-    { value: "50+", label: "Communities Served", icon: "HeartHandshake" },
-    { value: "Countless", label: "Lives Transformed", icon: "GraduationCap" },
-  ];
-
-  for (const [index, stat] of STATS.entries()) {
-    await ensure(
-      "stats",
-      {
-        ...stat,
-        placement: ["homepage"],
-        status: "published",
-        order: index,
-        sourceNote:
-          "Carried over from the original build. Unverified — confirm the real figure before launch.",
-      },
-      { label: { equals: stat.label } },
-      `${stat.value} ${stat.label}`,
-    );
-  }
-
   // ── People ────────────────────────────────────────────────────────────
   console.log("\nPeople");
   const FOUNDERS = [

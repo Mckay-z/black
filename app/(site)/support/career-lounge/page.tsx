@@ -14,6 +14,7 @@ import CTABand from "@/components/ui/CTABand";
 import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS } from "@/lib/images";
 import { unlistedMetadata } from "@/lib/seo";
+import { getPageContent } from "@/lib/page-content";
 
 // Unlisted: see UNLISTED in lib/navigation.ts for why this page is not
 // in the menus. `noindex` keeps it out of search results too, so nobody
@@ -21,45 +22,47 @@ import { unlistedMetadata } from "@/lib/seo";
 export const metadata = unlistedMetadata({
   title: "Career Lounge | Black In Rehab Foundation",
 });
-const SERVICES = [
-  {
-    icon: <Briefcase className="w-6 h-6 text-primary" />,
-    title: "Live Job Board",
-    desc: "Roles from partner health systems, private practices, and school districts actively hiring rehabilitation staff.",
-  },
-  {
-    icon: <FileText className="w-6 h-6 text-primary" />,
-    title: "Resume Review",
-    desc: "A working clinician reads your resume and sends written feedback within a week. Free for members.",
-  },
-  {
-    icon: <Video className="w-6 h-6 text-primary" />,
-    title: "Mock Interviews",
-    desc: "Practice sessions with clinicians who have sat on the hiring side of the table.",
-  },
-  {
-    icon: <Users className="w-6 h-6 text-primary" />,
-    title: "Recruiter Office Hours",
-    desc: "Monthly drop-in sessions with recruiting partners — no application required to show up and ask questions.",
-  },
-];
+export default async function CareerLoungePage() {
+  const c = await getPageContent("/support/career-lounge", "Career Lounge");
 
-const OPENINGS = [
-  { role: "Outpatient Physical Therapist", employer: "Partner employer — client to confirm", location: "Atlanta, GA", type: "Full time" },
-  { role: "Pediatric Occupational Therapist", employer: "Partner employer — client to confirm", location: "Houston, TX", type: "Full time" },
-  { role: "School-Based SLP", employer: "Partner employer — client to confirm", location: "Chicago, IL", type: "Contract" },
-  { role: "Acute Care Physical Therapist", employer: "Partner employer — client to confirm", location: "Newark, NJ", type: "Full time" },
-  { role: "Rehabilitation Program Director", employer: "Partner employer — client to confirm", location: "Remote / Hybrid", type: "Leadership" },
-];
+  const SERVICES = [
+    {
+      icon: <Briefcase className="w-6 h-6 text-primary" />,
+      title: c.text("services.1.title", "Live Job Board"),
+      desc: c.text("services.1.text", "Roles from partner health systems, private practices, and school districts actively hiring rehabilitation staff."),
+    },
+    {
+      icon: <FileText className="w-6 h-6 text-primary" />,
+      title: c.text("services.2.title", "Resume Review"),
+      desc: c.text("services.2.text", "A working clinician reads your resume and sends written feedback within a week. Free for members."),
+    },
+    {
+      icon: <Video className="w-6 h-6 text-primary" />,
+      title: c.text("services.3.title", "Mock Interviews"),
+      desc: c.text("services.3.text", "Practice sessions with clinicians who have sat on the hiring side of the table."),
+    },
+    {
+      icon: <Users className="w-6 h-6 text-primary" />,
+      title: c.text("services.4.title", "Recruiter Office Hours"),
+      desc: c.text("services.4.text", "Monthly drop-in sessions with recruiting partners — no application required to show up and ask questions."),
+    },
+  ].filter((service) => service.title);
 
-const AT_CONFERENCE = [
-  "A dedicated lounge space on the exhibition floor",
-  "On-site interviews with partner employers",
-  "Headshot studio, free for all attendees",
-  "Drop-in resume clinics throughout the three days",
-];
+  const OPENINGS = [
+    { role: c.text("openings.1.role", "Outpatient Physical Therapist"), employer: c.text("openings.1.employer", "Partner employer — client to confirm"), location: c.text("openings.1.location", "Atlanta, GA"), type: c.text("openings.1.type", "Full time") },
+    { role: c.text("openings.2.role", "Pediatric Occupational Therapist"), employer: c.text("openings.2.employer", "Partner employer — client to confirm"), location: c.text("openings.2.location", "Houston, TX"), type: c.text("openings.2.type", "Full time") },
+    { role: c.text("openings.3.role", "School-Based SLP"), employer: c.text("openings.3.employer", "Partner employer — client to confirm"), location: c.text("openings.3.location", "Chicago, IL"), type: c.text("openings.3.type", "Contract") },
+    { role: c.text("openings.4.role", "Acute Care Physical Therapist"), employer: c.text("openings.4.employer", "Partner employer — client to confirm"), location: c.text("openings.4.location", "Newark, NJ"), type: c.text("openings.4.type", "Full time") },
+    { role: c.text("openings.5.role", "Rehabilitation Program Director"), employer: c.text("openings.5.employer", "Partner employer — client to confirm"), location: c.text("openings.5.location", "Remote / Hybrid"), type: c.text("openings.5.type", "Leadership") },
+  ].filter((opening) => opening.role);
 
-export default function CareerLoungePage() {
+  const AT_CONFERENCE = [
+    c.text("conference.1.item", "A dedicated lounge space on the exhibition floor"),
+    c.text("conference.2.item", "On-site interviews with partner employers"),
+    c.text("conference.3.item", "Headshot studio, free for all attendees"),
+    c.text("conference.4.item", "Drop-in resume clinics throughout the three days"),
+  ].filter(Boolean);
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -81,8 +84,8 @@ export default function CareerLoungePage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="What Is Inside"
-            title="Four Services, One Membership"
+            eyebrow={c.text("services.eyebrow", "What Is Inside")}
+            title={c.text("services.heading", "Four Services, One Membership")}
             align="center"
             className="mb-16"
           />
@@ -107,9 +110,9 @@ export default function CareerLoungePage() {
       <section id="openings" className="section bg-surface border-y border-border scroll-mt-24">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="Current Openings"
-            title="Roles From Our Partners"
-            description="Listings shown are placeholders. Live roles are posted to the member job board as partners submit them."
+            eyebrow={c.text("openings.eyebrow", "Current Openings")}
+            title={c.text("openings.heading", "Roles From Our Partners")}
+            description={c.text("openings.description", "Listings shown are placeholders. Live roles are posted to the member job board as partners submit them.")}
             className="mb-16"
           />
           <div className="space-y-4">
@@ -136,10 +139,10 @@ export default function CareerLoungePage() {
                   </div>
                 </div>
                 <Link
-                  href="/community/join"
+                  href={c.text("openings.linkHref", "/community/join")}
                   className="link-arrow shrink-0"
                 >
-                  View on the member board <ArrowRight className="w-4 h-4" />
+                  {c.text("openings.linkLabel", "View on the member board")} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             ))}
@@ -152,16 +155,16 @@ export default function CareerLoungePage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <FillerImage
-              src={PHOTOS.conferenceAudience}
+              src={c.image("conference.photo", PHOTOS.conferenceAudience)}
               alt="Career lounge at the annual conference"
               wrapperClassName="aspect-4/3 rounded-3xl group"
               zoomOnHover
             />
             <div>
               <SectionHeading
-                eyebrow="At the Conference"
-                title="The Lounge Comes to Life in June"
-                description="At the annual conference, the career lounge becomes a physical space — and the fastest way to go from conversation to offer."
+                eyebrow={c.text("conference.eyebrow", "At the Conference")}
+                title={c.text("conference.heading", "The Lounge Comes to Life in June")}
+                description={c.text("conference.description", "At the annual conference, the career lounge becomes a physical space — and the fastest way to go from conversation to offer.")}
               />
               <div className="space-y-3 mt-8">
                 {AT_CONFERENCE.map((item) => (
@@ -175,10 +178,10 @@ export default function CareerLoungePage() {
                 ))}
               </div>
               <Link
-                href="/trips/conference"
+                href={c.text("conference.buttonLink", "/trips/conference")}
                 className="btn btn-primary btn-lg group mt-10"
               >
-                CONFERENCE DETAILS <ArrowRight className="w-5 h-5" />
+                {c.text("conference.button", "CONFERENCE DETAILS")} <ArrowRight className="w-5 h-5" />
               </Link>
             </div>
           </div>
@@ -192,28 +195,27 @@ export default function CareerLoungePage() {
             <div className="max-w-xl">
               <Users className="w-10 h-10 text-primary mb-5" />
               <h2 className="display-3 text-foreground mb-4">
-                Hiring rehabilitation staff?
+                {c.text("employers.heading", "Hiring rehabilitation staff?")}
               </h2>
               <p className="text-muted leading-relaxed">
-                Post to our job board, take a table at the conference lounge, or build a longer
-                pipeline partnership with us.
+                {c.text("employers.text", "Post to our job board, take a table at the conference lounge, or build a longer pipeline partnership with us.")}
               </p>
             </div>
             <Link
-              href="/support/recruit"
+              href={c.text("employers.buttonLink", "/support/recruit")}
               className="btn btn-primary btn-lg group shrink-0"
             >
-              RECRUIT WITH US <ArrowRight className="w-5 h-5" />
+              {c.text("employers.button", "RECRUIT WITH US")} <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
         </div>
       </section>
 
       <CTABand
-        title="Your Next Role Starts Here"
-        description="Career lounge access is included with every membership tier, including free student membership."
-        cta={{ label: "JOIN THE MOVEMENT", href: "/get-involved" }}
-        secondaryCta={{ label: "Career Resources", href: "/resources/career" }}
+        title={c.text("cta.heading", "Your Next Role Starts Here")}
+        description={c.text("cta.description", "Career lounge access is included with every membership tier, including free student membership.")}
+        cta={{ label: c.text("cta.button", "JOIN THE MOVEMENT"), href: c.text("cta.buttonLink", "/get-involved") }}
+        secondaryCta={{ label: c.text("cta.secondaryButton", "Career Resources"), href: c.text("cta.secondaryButtonLink", "/resources/career") }}
       />
     </div>
   );

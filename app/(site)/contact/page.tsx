@@ -5,6 +5,7 @@ import { ArrowRight, Phone, Mail, MapPin, Clock, Handshake } from "lucide-react"
 import SiteForm from "@/components/forms/SiteForm";
 import { getSiteSettings } from "@/lib/cms";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import PageHero from "@/components/ui/PageHero";
 import PhotoCard from "@/components/ui/PhotoCard";
 import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
@@ -26,7 +27,10 @@ const FALLBACK_EMAIL = "info@blackinrehab.com";
  * phone number is better than a placeholder standing in for one.
  */
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  const [settings, c] = await Promise.all([
+    getSiteSettings(),
+    getPageContent("/contact", "Contact"),
+  ]);
   const email = settings?.email || FALLBACK_EMAIL;
 
   return (
@@ -48,8 +52,8 @@ export default async function ContactPage() {
             {/* Form */}
             <div className="lg:col-span-3">
               <div className="mb-10">
-                <p className="eyebrow mb-5">Write to Us</p>
-                <h2 className="display-2 text-foreground">Send Us a Message</h2>
+                <p className="eyebrow mb-5">{c.text("form.eyebrow", "Write to Us")}</p>
+                <h2 className="display-2 text-foreground">{c.text("form.heading", "Send Us a Message")}</h2>
               </div>
 
               <SiteForm
@@ -111,21 +115,21 @@ export default async function ContactPage() {
               <div className="img-filler hidden aspect-4/3 overflow-hidden rounded-[var(--radius-panel)] shadow-float lg:block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={PHOTOS.ghanaLawn}
+                  src={c.image("details.photo", PHOTOS.ghanaLawn)}
                   alt="The Black in Rehab group together in Ghana"
                   loading="lazy"
                   className="photo h-full w-full object-cover"
                 />
               </div>
 
-              <h2 className="text-2xl font-serif font-bold text-foreground">Get in Touch</h2>
+              <h2 className="text-2xl font-serif font-bold text-foreground">{c.text("details.heading", "Get in Touch")}</h2>
 
               <div className="flex items-start gap-4 card p-6">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <Mail className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground mb-1">Email</h3>
+                  <h3 className="font-bold text-foreground mb-1">{c.text("details.emailLabel", "Email")}</h3>
                   <a href={`mailto:${email}`} className="text-muted hover:text-primary transition-colors text-sm">
                     {email}
                   </a>
@@ -138,7 +142,7 @@ export default async function ContactPage() {
                     <Phone className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground mb-1">Phone</h3>
+                    <h3 className="font-bold text-foreground mb-1">{c.text("details.phoneLabel", "Phone")}</h3>
                     <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="text-muted hover:text-primary transition-colors text-sm">
                       {settings.phone}
                     </a>
@@ -152,7 +156,7 @@ export default async function ContactPage() {
                     <MapPin className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground mb-1">Location</h3>
+                    <h3 className="font-bold text-foreground mb-1">{c.text("details.locationLabel", "Location")}</h3>
                     <p className="text-muted text-sm whitespace-pre-line">{settings.address}</p>
                   </div>
                 </div>
@@ -164,35 +168,35 @@ export default async function ContactPage() {
                     <Clock className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground mb-1">Office Hours</h3>
+                    <h3 className="font-bold text-foreground mb-1">{c.text("details.hoursLabel", "Office Hours")}</h3>
                     <p className="text-muted text-sm">{settings.officeHours}</p>
                   </div>
                 </div>
               )}
 
               <PhotoCard
-                image={PHOTOS.retreatGroupFormal}
+                image={c.image("partnerships.photo", PHOTOS.retreatGroupFormal)}
                 icon={Handshake}
-                title="Partnerships & Sponsorships"
-                href="/support/sponsors"
-                cta="View partnership decks"
+                title={c.text("partnerships.title", "Partnerships & Sponsorships")}
+                href={c.text("partnerships.link", "/support/sponsors")}
+                cta={c.text("partnerships.linkLabel", "View partnership decks")}
                 imageClassName="h-40"
               >
-                Interested in partnering with Black in Rehab? We offer a range of sponsorship opportunities that align your brand with our mission.
+                {c.text("partnerships.text", "Interested in partnering with Black in Rehab? We offer a range of sponsorship opportunities that align your brand with our mission.")}
               </PhotoCard>
             </div>
           </div>
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.ghanaCastleGroup} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Get Involved</p>
-        <h2 className="display-2 text-white">Ready to Take Part?</h2>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.ghanaCastleGroup)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("closing.eyebrow", "Get Involved")}</p>
+        <h2 className="display-2 text-white">{c.text("closing.heading", "Ready to Take Part?")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Students, professionals, partners, and sponsors — see every way into the community.
+          {c.text("closing.text", "Students, professionals, partners, and sponsors — see every way into the community.")}
         </p>
-        <Link href="/get-involved" className="btn btn-primary btn-lg group mt-9">
-          GET INVOLVED <ArrowRight className="btn-arrow h-5 w-5" />
+        <Link href={c.text("closing.buttonLink", "/get-involved")} className="btn btn-primary btn-lg group mt-9">
+          {c.text("closing.button", "GET INVOLVED")} <ArrowRight className="btn-arrow h-5 w-5" />
         </Link>
       </PhotoSplitBand>
     </div>

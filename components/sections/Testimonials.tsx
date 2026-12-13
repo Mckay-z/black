@@ -3,6 +3,7 @@ import { Quote } from "lucide-react";
 import { getTestimonials, imageUrl } from "@/lib/cms";
 import { FALLBACK_TESTIMONIALS } from "@/lib/fallback-content";
 import { parseVideoUrl } from "@/lib/video";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
@@ -23,6 +24,9 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger";
  *
  * The iframes are lazy so three embeds below the fold do not cost three
  * third-party page loads on arrival.
+ *
+ * The section heading is editable in Page Text & Photos → Homepage (the
+ * testimonials.* rows); the quotes themselves are Content → Testimonials.
  */
 
 const initials = (name: string) =>
@@ -34,6 +38,8 @@ const initials = (name: string) =>
 
 export default async function Testimonials() {
   const cmsTestimonials = await getTestimonials("homepage");
+  const c = await getPageContent("/", "Homepage");
+  const eyebrow = c.text("testimonials.eyebrow", "In Their Words");
 
   const testimonials = cmsTestimonials.length
     ? cmsTestimonials.map((t) => ({
@@ -55,8 +61,10 @@ export default async function Testimonials() {
     <section className="section bg-glow overflow-hidden bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <Reveal className="mx-auto mb-14 max-w-3xl text-center">
-          <p className="eyebrow mb-5">In Their Words</p>
-          <h2 className="display-2 text-foreground">Real Stories. Real Impact.</h2>
+          {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
+          <h2 className="display-2 text-foreground">
+            {c.text("testimonials.heading", "Real Stories. Real Impact.")}
+          </h2>
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">

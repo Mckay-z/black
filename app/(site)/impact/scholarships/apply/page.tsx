@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteForm from "@/components/forms/SiteForm";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Scholarship Application | Black in Rehab Foundation",
@@ -12,7 +13,13 @@ export const metadata: Metadata = {
 const FILE_INPUT_CLASS =
   "contact-input w-full bg-surface rounded-xl px-4 py-3 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:bg-primary file:text-on-primary file:text-sm";
 
-export default function ScholarshipApplyPage() {
+export default async function ScholarshipApplyPage() {
+  const c = await getPageContent("/impact/scholarships/apply", "Scholarship Application");
+  const intro = c.text(
+    "intro.text",
+    "Applications are reviewed by our scholarship committee. Attach documents as PDFs, up to 10MB each.",
+  );
+
   return (
     <div className="bg-background min-h-screen">
       <section className="section bg-surface border-b border-border">
@@ -23,11 +30,9 @@ export default function ScholarshipApplyPage() {
             <span className="text-foreground">Apply</span>
           </div>
           <h1 className="display-2 text-foreground mb-4">
-            Scholarship Application
+            {c.text("intro.heading", "Scholarship Application")}
           </h1>
-          <p className="text-muted">
-            Applications are reviewed by our scholarship committee. Attach documents as PDFs, up to 10MB each.
-          </p>
+          {intro && <p className="text-muted">{intro}</p>}
         </div>
       </section>
 
@@ -35,13 +40,15 @@ export default function ScholarshipApplyPage() {
         <div className="container mx-auto px-4 md:px-6 max-w-2xl">
           <SiteForm
             formType="scholarship"
-            submitLabel="SUBMIT APPLICATION"
+            submitLabel={c.text("form.submit", "SUBMIT APPLICATION")}
             success={{
-              title: "Application Received!",
-              message:
+              title: c.text("success.heading", "Application Received!"),
+              message: c.text(
+                "success.text",
                 "Thank you for applying. Our scholarship committee reviews every application and will be in touch about next steps.",
-              backHref: "/impact/scholarships",
-              backLabel: "Back to Scholarships",
+              ),
+              backHref: c.text("success.buttonLink", "/impact/scholarships"),
+              backLabel: c.text("success.button", "Back to Scholarships"),
             }}
           >
             <div>

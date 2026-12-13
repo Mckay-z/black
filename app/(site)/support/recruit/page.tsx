@@ -14,6 +14,7 @@ import CTABand from "@/components/ui/CTABand";
 import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS } from "@/lib/images";
 import { unlistedMetadata } from "@/lib/seo";
+import { getPageContent } from "@/lib/page-content";
 
 // Unlisted: see UNLISTED in lib/navigation.ts for why this page is not
 // in the menus. `noindex` keeps it out of search results too, so nobody
@@ -23,74 +24,76 @@ export const metadata = unlistedMetadata({
 });
 
 
-const PACKAGES = [
-  {
-    name: "Job Board",
-    price: "$350 / posting",
-    duration: "60 days",
-    highlighted: false,
-    features: [
-      "One role on the member job board",
-      "Included in the monthly opportunities email",
-      "Applicant referrals from our team",
-      "Basic performance report",
-    ],
-  },
-  {
-    name: "Recruiting Partner",
-    price: "$4,500 / year",
-    duration: "Annual",
-    highlighted: true,
-    features: [
-      "Unlimited job board postings",
-      "A table in the conference career lounge",
-      "Two recruiter office-hours sessions",
-      "Featured employer profile",
-      "Quarterly pipeline reporting",
-      "Priority access to graduating cohorts",
-    ],
-  },
-  {
-    name: "Pipeline Partner",
-    price: "Custom",
-    duration: "Multi-year",
-    highlighted: false,
-    features: [
-      "Everything in Recruiting Partner",
-      "Named student scholarship",
-      "Campus event sponsorship",
-      "Clinical rotation placement program",
-      "Co-designed retention programming",
-    ],
-  },
-];
+export default async function RecruitWithUsPage() {
+  const c = await getPageContent("/support/recruit", "Recruit With Us");
 
-const WHY = [
-  {
-    icon: <Target className="w-6 h-6 text-primary" />,
-    title: "A Focused Audience",
-    desc: "Thousands of licensed PTs, OTs, and SLPs plus students across accredited programs nationwide.",
-  },
-  {
-    icon: <BadgeCheck className="w-6 h-6 text-primary" />,
-    title: "Credibility You Cannot Buy",
-    desc: "Members trust roles that come through us because they know we do not list employers we would not work for.",
-  },
-  {
-    icon: <TrendingUp className="w-6 h-6 text-primary" />,
-    title: "Retention, Not Just Hiring",
-    desc: "Pipeline partners get support on the harder half of the problem: keeping the clinicians they hire.",
-  },
-];
+  const PACKAGES = [
+    {
+      name: c.text("packages.1.name", "Job Board"),
+      price: c.text("packages.1.price", "$350 / posting"),
+      duration: c.text("packages.1.duration", "60 days"),
+      highlighted: false,
+      features: [
+        c.text("packages.1.feature1", "One role on the member job board"),
+        c.text("packages.1.feature2", "Included in the monthly opportunities email"),
+        c.text("packages.1.feature3", "Applicant referrals from our team"),
+        c.text("packages.1.feature4", "Basic performance report"),
+      ].filter(Boolean),
+    },
+    {
+      name: c.text("packages.2.name", "Recruiting Partner"),
+      price: c.text("packages.2.price", "$4,500 / year"),
+      duration: c.text("packages.2.duration", "Annual"),
+      highlighted: true,
+      features: [
+        c.text("packages.2.feature1", "Unlimited job board postings"),
+        c.text("packages.2.feature2", "A table in the conference career lounge"),
+        c.text("packages.2.feature3", "Two recruiter office-hours sessions"),
+        c.text("packages.2.feature4", "Featured employer profile"),
+        c.text("packages.2.feature5", "Quarterly pipeline reporting"),
+        c.text("packages.2.feature6", "Priority access to graduating cohorts"),
+      ].filter(Boolean),
+    },
+    {
+      name: c.text("packages.3.name", "Pipeline Partner"),
+      price: c.text("packages.3.price", "Custom"),
+      duration: c.text("packages.3.duration", "Multi-year"),
+      highlighted: false,
+      features: [
+        c.text("packages.3.feature1", "Everything in Recruiting Partner"),
+        c.text("packages.3.feature2", "Named student scholarship"),
+        c.text("packages.3.feature3", "Campus event sponsorship"),
+        c.text("packages.3.feature4", "Clinical rotation placement program"),
+        c.text("packages.3.feature5", "Co-designed retention programming"),
+      ].filter(Boolean),
+    },
+  ].filter((pkg) => pkg.name);
 
-const EXPECTATIONS = [
-  "Post salary ranges on every listing",
-  "Respond to applicants within two weeks",
-  "Name a real contact, not a generic inbox",
-  "Report back on outcomes so we can improve the match",
-];
+  const WHY = [
+    {
+      icon: <Target className="w-6 h-6 text-primary" />,
+      title: c.text("why.1.title", "A Focused Audience"),
+      desc: c.text("why.1.text", "Thousands of licensed PTs, OTs, and SLPs plus students across accredited programs nationwide."),
+    },
+    {
+      icon: <BadgeCheck className="w-6 h-6 text-primary" />,
+      title: c.text("why.2.title", "Credibility You Cannot Buy"),
+      desc: c.text("why.2.text", "Members trust roles that come through us because they know we do not list employers we would not work for."),
+    },
+    {
+      icon: <TrendingUp className="w-6 h-6 text-primary" />,
+      title: c.text("why.3.title", "Retention, Not Just Hiring"),
+      desc: c.text("why.3.text", "Pipeline partners get support on the harder half of the problem: keeping the clinicians they hire."),
+    },
+  ].filter((item) => item.title);
 
-export default function RecruitWithUsPage() {
+  const EXPECTATIONS = [
+    c.text("expectations.1.item", "Post salary ranges on every listing"),
+    c.text("expectations.2.item", "Respond to applicants within two weeks"),
+    c.text("expectations.3.item", "Name a real contact, not a generic inbox"),
+    c.text("expectations.4.item", "Report back on outcomes so we can improve the match"),
+  ].filter(Boolean);
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -111,8 +114,8 @@ export default function RecruitWithUsPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="Why Recruit Here"
-            title="Three Reasons Employers Come Back"
+            eyebrow={c.text("why.eyebrow", "Why Recruit Here")}
+            title={c.text("why.heading", "Three Reasons Employers Come Back")}
             align="center"
             className="mb-16"
           />
@@ -137,8 +140,8 @@ export default function RecruitWithUsPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="Options"
-            title="Three Ways to Work With Us"
+            eyebrow={c.text("packages.eyebrow", "Options")}
+            title={c.text("packages.heading", "Three Ways to Work With Us")}
             align="center"
             className="mb-16"
           />
@@ -154,7 +157,7 @@ export default function RecruitWithUsPage() {
               >
                 {pkg.highlighted && (
                   <span className="text-xs font-bold uppercase tracking-widest text-primary mb-4">
-                    Most Popular
+                    {c.text("packages.popularLabel", "Most Popular")}
                   </span>
                 )}
                 <h3
@@ -186,14 +189,14 @@ export default function RecruitWithUsPage() {
                   ))}
                 </ul>
                 <Link
-                  href="/contact"
+                  href={c.text("packages.buttonLink", "/contact")}
                   className={`inline-flex items-center justify-center gap-2 font-bold py-3.5 px-6 rounded-full transition-colors ${
                     pkg.highlighted
                       ? "bg-primary hover:bg-primary-hover text-on-primary"
                       : "border border-border hover:border-primary text-foreground"
                   }`}
                 >
-                  Get started <ArrowRight className="w-4 h-4" />
+                  {c.text("packages.button", "Get started")} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             ))}
@@ -207,9 +210,9 @@ export default function RecruitWithUsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <SectionHeading
-                eyebrow="What We Ask of Employers"
-                title="A Short List We Do Not Waive"
-                description="Our members trust this board because we hold employers to a standard. These are the conditions of listing with us."
+                eyebrow={c.text("expectations.eyebrow", "What We Ask of Employers")}
+                title={c.text("expectations.heading", "A Short List We Do Not Waive")}
+                description={c.text("expectations.description", "Our members trust this board because we hold employers to a standard. These are the conditions of listing with us.")}
               />
               <div className="space-y-3 mt-8">
                 {EXPECTATIONS.map((item) => (
@@ -224,7 +227,7 @@ export default function RecruitWithUsPage() {
               </div>
             </div>
             <FillerImage
-              src={PHOTOS.impactPediatric}
+              src={c.image("expectations.photo", PHOTOS.impactPediatric)}
               alt="Rehabilitation department"
               wrapperClassName="aspect-4/3 rounded-3xl group"
               zoomOnHover
@@ -238,10 +241,10 @@ export default function RecruitWithUsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { icon: <Briefcase className="w-8 h-8 text-primary mb-5" />, title: "Career Lounge", desc: "Where candidates and employers meet.", href: "/support/career-lounge" },
-              { icon: <Users className="w-8 h-8 text-primary mb-5" />, title: "Healthcare Systems", desc: "Department-level partnership options.", href: "/support/healthcare-systems" },
-              { icon: <BadgeCheck className="w-8 h-8 text-primary mb-5" />, title: "Universities", desc: "Build the pipeline earlier.", href: "/support/universities" },
-            ].map((item) => (
+              { icon: <Briefcase className="w-8 h-8 text-primary mb-5" />, title: c.text("links.1.title", "Career Lounge"), desc: c.text("links.1.text", "Where candidates and employers meet."), href: c.text("links.1.link", "/support/career-lounge") },
+              { icon: <Users className="w-8 h-8 text-primary mb-5" />, title: c.text("links.2.title", "Healthcare Systems"), desc: c.text("links.2.text", "Department-level partnership options."), href: c.text("links.2.link", "/support/healthcare-systems") },
+              { icon: <BadgeCheck className="w-8 h-8 text-primary mb-5" />, title: c.text("links.3.title", "Universities"), desc: c.text("links.3.text", "Build the pipeline earlier."), href: c.text("links.3.link", "/support/universities") },
+            ].filter((item) => item.title).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -253,7 +256,7 @@ export default function RecruitWithUsPage() {
                 </h3>
                 <p className="text-muted text-sm leading-relaxed flex-1 mb-5">{item.desc}</p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  Learn more <ArrowRight className="w-4 h-4" />
+                  {c.text("links.learnMore", "Learn more")} <ArrowRight className="w-4 h-4" />
                 </span>
               </Link>
             ))}
@@ -262,10 +265,10 @@ export default function RecruitWithUsPage() {
       </section>
 
       <CTABand
-        title="Hire From a Community That Trusts You"
-        description="Tell us what you are hiring for and we will recommend the option that fits your timeline and budget."
-        cta={{ label: "TALK TO OUR TEAM", href: "/contact" }}
-        secondaryCta={{ label: "See Sponsorship Tiers", href: "/support/sponsors" }}
+        title={c.text("cta.heading", "Hire From a Community That Trusts You")}
+        description={c.text("cta.description", "Tell us what you are hiring for and we will recommend the option that fits your timeline and budget.")}
+        cta={{ label: c.text("cta.button", "TALK TO OUR TEAM"), href: c.text("cta.buttonLink", "/contact") }}
+        secondaryCta={{ label: c.text("cta.secondaryButton", "See Sponsorship Tiers"), href: c.text("cta.secondaryButtonLink", "/support/sponsors") }}
       />
     </div>
   );

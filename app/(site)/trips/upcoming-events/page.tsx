@@ -7,6 +7,7 @@ import FillerImage from "@/components/ui/FillerImage";
 import { PHOTOS, photoPosition } from "@/lib/images";
 import { externalProps } from "@/lib/donate";
 import { getEvents } from "@/lib/cms";
+import { getPageContent } from "@/lib/page-content";
 import {
   eventCategory,
   eventFormat,
@@ -76,14 +77,40 @@ export const metadata = {
 /**
  * The calendar, read from the Events collection (dashboard → Content → Events).
  * Published, not yet finished, the pinned or earliest event first.
+ *
+ * EDITABLE: the banner is Page Banners → /trips/upcoming-events; the section
+ * headings, empty-calendar note, link labels and the closing band are rows in
+ * dashboard → Page Text & Photos → Upcoming Events. The event cards come from
+ * the events themselves.
  */
 export default async function UpcomingEventsPage() {
-  const [featured, ...rest] = (await getEvents()).map((event) => ({
+  const [events, c] = await Promise.all([
+    getEvents(),
+    getPageContent("/trips/upcoming-events", "Upcoming Events"),
+  ]);
+  const toBeAnnounced = c.text("events.timeTba", "To be announced");
+  const viewDetails = c.text("featured.viewDetails", "View event details");
+  const emptyText = c.rich(
+    "empty.text",
+    "New dates are added regularly. [Contact our events team](/contact) to be told first.",
+    { linkClassName: "text-primary font-semibold" },
+  );
+  const closingEyebrow = c.text("closing.eyebrow", "Stay in the Loop");
+  const closingText = c.text(
+    "closing.text",
+    "Members hear about new events, early-bird pricing, and travel deposits before anyone else.",
+  );
+  const closingButton = c.text("closing.button", "JOIN THE MOVEMENT");
+  const closingButtonLink = c.text("closing.buttonLink", "/get-involved");
+  const closingSecondary = c.text("closing.secondaryButton", "Contact Our Events Team");
+  const closingSecondaryLink = c.text("closing.secondaryButtonLink", "/contact");
+
+  const [featured, ...rest] = events.map((event) => ({
     id: event.id,
     title: event.title,
     category: eventCategory(event),
     date: formatEventDate(event),
-    time: event.timeNote?.trim() || "To be announced",
+    time: event.timeNote?.trim() || toBeAnnounced,
     location: event.location,
     format: eventFormat(event),
     image: eventImage(event),
@@ -109,10 +136,12 @@ export default async function UpcomingEventsPage() {
       {!featured && (
         <section className="section bg-background">
           <div className="container mx-auto px-4 md:px-6 text-center">
-            <SectionHeading eyebrow="Next Up" title="No Events on the Calendar Yet" className="mb-6" />
-            <p className="text-muted">
-              New dates are added regularly. <Link href="/contact" className="text-primary font-semibold">Contact our events team</Link> to be told first.
-            </p>
+            <SectionHeading
+              eyebrow={c.text("empty.eyebrow", "Next Up")}
+              title={c.text("empty.heading", "No Events on the Calendar Yet")}
+              className="mb-6"
+            />
+            {emptyText && <p className="text-muted">{emptyText}</p>}
           </div>
         </section>
       )}
@@ -121,7 +150,11 @@ export default async function UpcomingEventsPage() {
       {featured && (
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
-          <SectionHeading eyebrow="Next Up" title="First on the Calendar" className="mb-12" />
+          <SectionHeading
+            eyebrow={c.text("featured.eyebrow", "Next Up")}
+            title={c.text("featured.heading", "First on the Calendar")}
+            className="mb-12"
+          />
           {/* An event with no page of its own renders as a plain container.
               A card that looks clickable and goes nowhere is the worse of the
               two failures, so both branches share `FeaturedBody` below. */}
@@ -156,9 +189,9 @@ export default async function UpcomingEventsPage() {
                   <MapPin className="w-4 h-4 text-primary" /> {featured.location}
                 </span>
               </div>
-              {featured.href && (
+              {featured.href && viewDetails && (
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  View event details <ArrowRight className="w-4 h-4" />
+                  {viewDetails} <ArrowRight className="w-4 h-4" />
                 </span>
               )}
             </div>
@@ -172,8 +205,8 @@ export default async function UpcomingEventsPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <SectionHeading
-            eyebrow="The Calendar"
-            title="Everything Else on the Books"
+            eyebrow={c.text("calendar.eyebrow", "The Calendar")}
+            title={c.text("calendar.heading", "Everything Else on the Books")}
             className="mb-16"
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -228,19 +261,25 @@ export default async function UpcomingEventsPage() {
       </section>
       )}
 
-      <PhotoSplitBand image={PHOTOS.retreatGroupOutdoors} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Stay in the Loop</p>
-        <h2 className="display-2 text-white">Never Miss a Date</h2>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Members hear about new events, early-bird pricing, and travel deposits before anyone else.
-        </p>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.retreatGroupOutdoors)} imageSide="left">
+        {closingEyebrow && <p className="eyebrow eyebrow-on-dark mb-5">{closingEyebrow}</p>}
+        <h2 className="display-2 text-white">{c.text("closing.heading", "Never Miss a Date")}</h2>
+        {closingText && (
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
+            {closingText}
+          </p>
+        )}
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Link href="/get-involved" className="btn btn-primary btn-lg group">
-            JOIN THE MOVEMENT <ArrowRight className="btn-arrow h-5 w-5" />
-          </Link>
-          <Link href="/contact" className="btn btn-on-dark btn-lg">
-            Contact Our Events Team
-          </Link>
+          {closingButton && (
+            <Link href={closingButtonLink} {...externalProps(closingButtonLink)} className="btn btn-primary btn-lg group">
+              {closingButton} <ArrowRight className="btn-arrow h-5 w-5" />
+            </Link>
+          )}
+          {closingSecondary && (
+            <Link href={closingSecondaryLink} {...externalProps(closingSecondaryLink)} className="btn btn-on-dark btn-lg">
+              {closingSecondary}
+            </Link>
+          )}
         </div>
       </PhotoSplitBand>
     </div>

@@ -23,6 +23,9 @@ import Reveal from "@/components/motion/Reveal";
 import ParallaxImage from "@/components/motion/ParallaxImage";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import TripGallery from "@/components/trips/TripGallery";
+import EventDescription from "@/components/events/EventDescription";
+import type { Event, Hero } from "@/payload-types";
+import { imageUrl } from "@/lib/cms";
 
 /**
  * The long-form page for a single trip.
@@ -104,6 +107,11 @@ export type TripDetailData = {
     /** Set in italic serif, in brand gold. */
     accent: string;
     paragraphs: string[];
+    /**
+     * The event's Description from the dashboard. When filled in it replaces
+     * `paragraphs`, so the client's own copy is what the page shows.
+     */
+    description?: NonNullable<Event["description"]> | null;
     /** The one line set in full weight at the end of the section. */
     closing?: string;
     /**
@@ -134,6 +142,8 @@ export type TripDetailData = {
       dates: string;
       location: string;
       summary: string;
+      /** The event's Description from the dashboard, shown under the summary. */
+      description?: NonNullable<Event["description"]> | null;
       /** Optional photo across the top of the card. */
       image?: string;
     }[];
@@ -226,6 +236,8 @@ export type TripDetailData = {
    * `lib/pay-later.ts`. Shown beside the price and the booking steps.
    */
   payLater?: string;
+  /** The Travel Now, Pay Later link's wording (default: "Explore Travel Now, Pay Later Options"). */
+  payLaterLabel?: string;
 
   info?: {
     heading: string;
@@ -287,7 +299,86 @@ function Ornament() {
   );
 }
 
-export default function TripDetail({ trip }: { trip: TripDetailData }) {
+/**
+ * Applies the page's Page Banner (dashboard → Page Banners) over the banner
+ * the page ships with. Empty banner fields keep the page's own values.
+ */
+function withBanner(hero: TripDetailData["hero"], banner?: Hero | null): TripDetailData["hero"] {
+  if (!banner) return hero;
+  return {
+    ...hero,
+    title: banner.heading
+      ? [banner.heading, banner.highlight].filter(Boolean).join(" ")
+      : hero.title,
+    tagline: banner.description || hero.tagline,
+    image: imageUrl(banner.image, hero.image),
+    cta:
+      banner.ctaLabel && banner.ctaHref
+        ? { label: banner.ctaLabel, href: banner.ctaHref }
+        : hero.cta,
+  };
+}
+
+/**
+ * Drops list entries the editor hid in Page Text & Photos. A hidden piece of
+ * text comes through as "", so an item whose main text is empty goes, and so
+ * does an empty paragraph, bullet or photo.
+ */
+function withoutHidden(trip: TripDetailData): TripDetailData {
+  const keep = (value: string | undefined | null) => Boolean(value && value.trim());
+  return {
+    ...trip,
+    intro: { ...trip.intro, paragraphs: trip.intro.paragraphs.filter(keep) },
+    gatherings: trip.gatherings && {
+      ...trip.gatherings,
+      items: trip.gatherings.items.filter((item) => keep(item.title)),
+    },
+    itinerary: trip.itinerary && {
+      ...trip.itinerary,
+      moreImages: trip.itinerary.moreImages?.filter(keep),
+      days: trip.itinerary.days.filter((day) => keep(day.title)),
+    },
+    highlights: trip.highlights && {
+      ...trip.highlights,
+      items: trip.highlights.items.filter((item) => keep(item.title)),
+      panel: trip.highlights.panel && {
+        ...trip.highlights.panel,
+        perks: trip.highlights.panel.perks.filter(keep),
+      },
+    },
+    gallery: trip.gallery?.filter(keep),
+    includes: trip.includes && { ...trip.includes, items: trip.includes.items.filter(keep) },
+    pricing: trip.pricing && {
+      ...trip.pricing,
+      options: trip.pricing.options.filter((option) => keep(option.label)),
+    },
+    steps: trip.steps && {
+      ...trip.steps,
+      items: trip.steps.items.filter((item) => keep(item.title)),
+    },
+    info: trip.info && {
+      ...trip.info,
+      blocks: trip.info.blocks
+        .filter((block) => keep(block.title))
+        .map((block) => ({
+          ...block,
+          body: block.body?.filter(keep),
+          bullets: block.bullets?.filter(keep),
+        })),
+    },
+  };
+}
+
+export default function TripDetail({
+  trip: shipped,
+  banner,
+}: {
+  trip: TripDetailData;
+  /** The page's Page Banner, from `getHero("/trips/…")`. */
+  banner?: Hero | null;
+}) {
+  const visible = withoutHidden(shipped);
+  const trip = { ...visible, hero: withBanner(visible.hero, banner) };
   const {
     hero,
     intro,
@@ -404,13 +495,17 @@ export default function TripDetail({ trip }: { trip: TripDetailData }) {
               <Reveal>
                 <p className="eyebrow mb-5">{hero.title}</p>
                 <ScriptHeading heading={intro.heading} accent={intro.accent} />
-                <div className="mt-8 space-y-5">
-                  {intro.paragraphs.map((paragraph) => (
-                    <p key={paragraph} className="text-lg leading-relaxed text-muted">
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
+                {intro.description ? (
+                  <EventDescription data={intro.description} className="mt-8 text-lg" />
+                ) : (
+                  <div className="mt-8 space-y-5">
+                    {intro.paragraphs.map((paragraph) => (
+                      <p key={paragraph} className="text-lg leading-relaxed text-muted">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                )}
                 {intro.closing && (
                   <p className="mt-8 border-l-2 border-primary pl-5 text-lg font-bold leading-relaxed text-foreground">
                     {intro.closing}
@@ -422,13 +517,17 @@ export default function TripDetail({ trip }: { trip: TripDetailData }) {
             <Reveal className="mx-auto max-w-3xl text-center">
               <ScriptHeading heading={intro.heading} accent={intro.accent} />
 
-              <div className="mt-9 space-y-5">
-                {intro.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="text-lg leading-relaxed text-muted">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
+              {intro.description ? (
+                <EventDescription data={intro.description} className="mt-9 text-lg" />
+              ) : (
+                <div className="mt-9 space-y-5">
+                  {intro.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className="text-lg leading-relaxed text-muted">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
 
               {intro.closing && (
                 <p className="mt-8 text-lg font-bold leading-relaxed text-foreground">
@@ -489,6 +588,9 @@ export default function TripDetail({ trip }: { trip: TripDetailData }) {
                         {item.location}
                       </p>
                       <p className="mt-5 leading-relaxed text-muted">{item.summary}</p>
+                      {item.description && (
+                        <EventDescription data={item.description} className="mt-5" />
+                      )}
                     </div>
                   </div>
                 </StaggerItem>
@@ -803,7 +905,7 @@ export default function TripDetail({ trip }: { trip: TripDetailData }) {
 
               {payLater && (
                 <Link href={payLater} className="link-arrow mt-6">
-                  {PAY_LATER_LABEL} <ArrowRight className="btn-arrow h-4 w-4" />
+                  {trip.payLaterLabel || PAY_LATER_LABEL} <ArrowRight className="btn-arrow h-4 w-4" />
                 </Link>
               )}
 
@@ -853,7 +955,7 @@ export default function TripDetail({ trip }: { trip: TripDetailData }) {
               <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-muted">
                 Want to spread the cost?{" "}
                 <Link href={payLater} className="link-arrow">
-                  {PAY_LATER_LABEL} <ArrowRight className="btn-arrow h-4 w-4" />
+                  {trip.payLaterLabel || PAY_LATER_LABEL} <ArrowRight className="btn-arrow h-4 w-4" />
                 </Link>
               </p>
             )}

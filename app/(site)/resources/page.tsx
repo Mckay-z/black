@@ -7,49 +7,7 @@ import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { PHOTOS } from "@/lib/images";
-
-/**
- * What the Resources section actually holds today: the library (Nancy's
- * clinical guides and Dr. Altidor's parent resources) and the free student
- * sessions. Cards rather than the generic section hub, so each gets a photo.
- */
-const PICKS = [
-  {
-    icon: Library,
-    title: "Resource Library",
-    body: "Practical guides for Black rehabilitation professionals and students, collected in one place.",
-    href: "/resources/library",
-    cta: "Browse the library",
-    image: PHOTOS.conferencePresentation,
-  },
-  {
-    icon: BookOpen,
-    title: "Clinical Guides",
-    body: "Practical guides from Nancy Yamoah, published through LovelyyOT, her own store.",
-    href: "/resources/library#clinical-guides",
-    cta: "See the guides",
-    image: PHOTOS.speakingNancyWagmc,
-    imagePosition: "center 25%",
-  },
-  {
-    icon: Heart,
-    title: "For Parents & Families",
-    body: "Dr. Chauntel Altidor's support for parents of neurodivergent children, through OT with Faith.",
-    href: "/resources/library#parents",
-    cta: "See parent resources",
-    image: PHOTOS.teamChauntel,
-    imagePosition: "center 25%",
-  },
-  {
-    icon: GraduationCap,
-    title: "Black in Rehab University",
-    body: "Free monthly virtual sessions for OT, PT, and SLP students.",
-    href: "/community/students",
-    cta: "Explore BIR University",
-    image: PHOTOS.studentsAwards,
-    imagePosition: "center 30%",
-  },
-];
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata = {
   title: "Resources & Tools | Black In Rehab Foundation",
@@ -57,7 +15,52 @@ export const metadata = {
     "Curated content to help Black rehabilitation professionals and students grow, lead with purpose and serve their communities.",
 };
 
-export default function ResourcesPage() {
+/**
+ * What the Resources section actually holds today: the library (Nancy's
+ * clinical guides and Dr. Altidor's parent resources) and the free student
+ * sessions. Cards rather than the generic section hub, so each gets a photo.
+ */
+export default async function ResourcesPage() {
+  const c = await getPageContent("/resources", "Resources");
+
+  const PICKS = [
+    {
+      icon: Library,
+      title: c.text("picks.1.title", "Resource Library"),
+      body: c.text("picks.1.text", "Practical guides for Black rehabilitation professionals and students, collected in one place."),
+      href: c.text("picks.1.link", "/resources/library"),
+      cta: c.text("picks.1.button", "Browse the library"),
+      image: c.image("picks.1.photo", PHOTOS.conferencePresentation),
+    },
+    {
+      icon: BookOpen,
+      title: c.text("picks.2.title", "Clinical Guides"),
+      body: c.text("picks.2.text", "Practical guides from Nancy Yamoah, published through LovelyyOT, her own store."),
+      href: c.text("picks.2.link", "/resources/library#clinical-guides"),
+      cta: c.text("picks.2.button", "See the guides"),
+      image: c.image("picks.2.photo", PHOTOS.speakingNancyWagmc),
+      imagePosition: "center 25%",
+    },
+    {
+      icon: Heart,
+      title: c.text("picks.3.title", "For Parents & Families"),
+      body: c.text("picks.3.text", "Dr. Chauntel Altidor's support for parents of neurodivergent children, through OT with Faith."),
+      href: c.text("picks.3.link", "/resources/library#parents"),
+      cta: c.text("picks.3.button", "See parent resources"),
+      image: c.image("picks.3.photo", PHOTOS.teamChauntel),
+      imagePosition: "center 25%",
+    },
+    {
+      icon: GraduationCap,
+      title: c.text("picks.4.title", "Black in Rehab University"),
+      body: c.text("picks.4.text", "Free monthly virtual sessions for OT, PT, and SLP students."),
+      href: c.text("picks.4.link", "/community/students"),
+      cta: c.text("picks.4.button", "Explore BIR University"),
+      image: c.image("picks.4.photo", PHOTOS.studentsAwards),
+      imagePosition: "center 30%",
+    },
+  ].filter((pick) => pick.title);
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -74,11 +77,13 @@ export default function ResourcesPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mb-12 max-w-2xl">
-            <p className="eyebrow mb-5">In This Section</p>
-            <h2 className="display-2 text-foreground">Learn, Grow &amp; Lead</h2>
+            <p className="eyebrow mb-5">{c.text("intro.eyebrow", "In This Section")}</p>
+            <h2 className="display-2 text-foreground">{c.text("intro.heading", "Learn, Grow & Lead")}</h2>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              Guides from our founders and free sessions for students — here is
-              what is available so far.
+              {c.text(
+                "intro.text",
+                "Guides from our founders and free sessions for students — here is what is available so far.",
+              )}
             </p>
           </Reveal>
 
@@ -102,14 +107,17 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.retreatGroupOutdoors} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Get Involved</p>
-        <h2 className="display-2 text-white">Stay Connected</h2>
+      <PhotoSplitBand image={c.image("connected.photo", PHOTOS.retreatGroupOutdoors)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("connected.eyebrow", "Get Involved")}</p>
+        <h2 className="display-2 text-white">{c.text("connected.heading", "Stay Connected")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          New guides and resources are added as they are ready. Find a way to take part in the community.
+          {c.text(
+            "connected.text",
+            "New guides and resources are added as they are ready. Find a way to take part in the community.",
+          )}
         </p>
-        <Link href="/get-involved" className="btn btn-primary btn-lg group mt-9">
-          GET INVOLVED <ArrowRight className="btn-arrow h-5 w-5" />
+        <Link href={c.text("connected.buttonLink", "/get-involved")} className="btn btn-primary btn-lg group mt-9">
+          {c.text("connected.button", "GET INVOLVED")} <ArrowRight className="btn-arrow h-5 w-5" />
         </Link>
       </PhotoSplitBand>
     </div>

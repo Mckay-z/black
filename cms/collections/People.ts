@@ -45,11 +45,11 @@ export const People: CollectionConfig = {
         { label: "Founder", value: "founder" },
         { label: "Leadership Team", value: "leadership" },
         { label: "Speaker", value: "speaker" },
-        { label: "Ambassador", value: "ambassador" },
+        { label: "Ambassador (not shown — see note)", value: "ambassador" },
       ],
       admin: {
         description:
-          "Which pages this person appears on. A person can be in several.",
+          "Which pages this person appears on. A person can be in several. Founder → Founders page; Leadership Team → Leadership page and homepage; Speaker → Speakers page and their own speaker page (photo, biography, links, speaking topics). The Ambassadors page shows the ambassadors' card graphics, edited under Page Text & Photos → About / Ambassadors, not this tag.",
       },
     },
     { name: "photo", type: "upload", relationTo: "media" },

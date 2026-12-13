@@ -20,6 +20,7 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { DONATE_URL } from "@/lib/donate";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Global Partnerships & Service | Black in Rehab Foundation",
@@ -41,29 +42,7 @@ export const metadata: Metadata = {
  * The URL stays `/impact/mission-projects` so existing links keep working.
  */
 
-const WISHLIST_URL = "https://www.amazon.com/hz/wishlist/ls/92BW299GGA5Z/ref=hz_ls_biz_ex";
 const GHANA_URL = "/trips/ghana#sankofa-return";
-
-const APPROACH = [
-  {
-    icon: Ear,
-    title: "Start With Our Partners",
-    image: PHOTOS.pressWagmcStage,
-    desc: "We listen to local organizations to understand their goals, existing strengths, and areas where our support can be useful.",
-  },
-  {
-    icon: Repeat,
-    title: "Learn While We Serve",
-    image: PHOTOS.impactPediatric,
-    desc: "Clinical exchange goes both ways. Our therapists bring experience while learning from Ghanaian practitioners, staff, and communities.",
-  },
-  {
-    icon: Stethoscope,
-    title: "Build Beyond the Visit",
-    image: PHOTOS.ghanaCertificates,
-    desc: "We support practical training, tools, and systems that local teams can continue using after a session or visit ends.",
-  },
-];
 
 type Initiative = {
   title: string;
@@ -74,65 +53,6 @@ type Initiative = {
   logo?: { src: string; alt: string };
   action: { label: string; href: string; external?: boolean };
 };
-
-const INITIATIVES: Initiative[] = [
-  {
-    title: "Nature Sprouts Academy Partnership",
-    where: "Accra, Ghana",
-    image: PHOTOS.impactChildren,
-    status: "Current Partnership",
-    body: [
-      "Through our partnership with Nature Sprouts Academy, we support staff training and the development of practical clinical systems—from individualized planning and functional goals to documentation and progress review. The focus is helping staff strengthen their skills and support children’s participation in everyday life.",
-    ],
-    logo: { src: "/logos/nature-sprouts-academy.png", alt: "Nature Sprouts Academy" },
-    action: { label: "Support Our Ghana Initiatives", href: DONATE_URL, external: true },
-  },
-  {
-    title: "Sensory Room Development",
-    where: "Nature Sprouts Academy",
-    image: PHOTOS.impactNeurodiversity,
-    status: "In Development",
-    body: [
-      "We are supporting the planning and development of NSA’s sensory room, including recommendations for resources, organization, safety, and meaningful use. Sponsors and resource partners can help support this initiative as needs are identified and confirmed.",
-    ],
-    action: { label: "Support NSA’s Sensory Room", href: WISHLIST_URL, external: true },
-  },
-  {
-    title: "SANKOFA Clinical & Cultural Experience",
-    where: "Ghana",
-    image: PHOTOS.ghanaAirport,
-    status: "March 10–22, 2027",
-    body: [
-      "Our upcoming experience brings Black OT, PT, and SLP professionals to Ghana for cultural exploration, clinical exchange, and service. Participants will share their expertise and learn alongside staff at Nature Sprouts Academy, connecting professional purpose with a deeper experience of Ghana.",
-      "Application and approval required.",
-    ],
-    action: { label: "Explore SANKOFA", href: GHANA_URL },
-  },
-];
-
-const WAYS_TO_HELP = [
-  {
-    icon: HeartHandshake,
-    title: "Become a Sponsor",
-    image: PHOTOS.conferenceGroupBranded,
-    desc: "Help support the resources and coordination needed to bring these initiatives to life.",
-    action: { label: "Become a Sponsor", href: "/support/sponsors" },
-  },
-  {
-    icon: Stethoscope,
-    title: "Share Your Expertise",
-    image: PHOTOS.impactVolunteerChildren,
-    desc: "Express interest in contributing your rehabilitation skills to future training and service opportunities.",
-    action: { label: "Express Interest in Serving", href: "/contact" },
-  },
-  {
-    icon: Gift,
-    title: "Give What’s Needed",
-    image: PHOTOS.impactBackpacks,
-    desc: "Connect with us before donating supplies or equipment so your contribution aligns with confirmed partner needs.",
-    action: { label: "Discuss a Resource Donation", href: "/contact" },
-  },
-];
 
 function ActionLink({
   action,
@@ -153,7 +73,157 @@ function ActionLink({
   );
 }
 
-export default function GlobalPartnershipsPage() {
+export default async function GlobalPartnershipsPage() {
+  const c = await getPageContent("/impact/mission-projects", "Global Partnerships & Service");
+
+  const APPROACH = [
+    {
+      icon: Ear,
+      title: c.text("approach.1.title", "Start With Our Partners"),
+      image: c.image("approach.1.photo", PHOTOS.pressWagmcStage),
+      desc: c.text(
+        "approach.1.text",
+        "We listen to local organizations to understand their goals, existing strengths, and areas where our support can be useful.",
+      ),
+    },
+    {
+      icon: Repeat,
+      title: c.text("approach.2.title", "Learn While We Serve"),
+      image: c.image("approach.2.photo", PHOTOS.impactPediatric),
+      desc: c.text(
+        "approach.2.text",
+        "Clinical exchange goes both ways. Our therapists bring experience while learning from Ghanaian practitioners, staff, and communities.",
+      ),
+    },
+    {
+      icon: Stethoscope,
+      title: c.text("approach.3.title", "Build Beyond the Visit"),
+      image: c.image("approach.3.photo", PHOTOS.ghanaCertificates),
+      desc: c.text(
+        "approach.3.text",
+        "We support practical training, tools, and systems that local teams can continue using after a session or visit ends.",
+      ),
+    },
+  ].filter((item) => item.title);
+
+  /** An action is external when its link leaves the site (as the shipped ones did). */
+  const action = (label: string, href: string) => ({
+    label,
+    href,
+    external: /^https?:\/\//.test(href),
+  });
+
+  const INITIATIVES: Initiative[] = [
+    {
+      title: c.text("initiatives.1.title", "Nature Sprouts Academy Partnership"),
+      where: c.text("initiatives.1.where", "Accra, Ghana"),
+      image: c.image("initiatives.1.photo", PHOTOS.impactChildren),
+      status: c.text("initiatives.1.status", "Current Partnership"),
+      body: [
+        c.text(
+          "initiatives.1.paragraph1",
+          "Through our partnership with Nature Sprouts Academy, we support staff training and the development of practical clinical systems—from individualized planning and functional goals to documentation and progress review. The focus is helping staff strengthen their skills and support children’s participation in everyday life.",
+        ),
+      ].filter(Boolean),
+      logo: { src: "/logos/nature-sprouts-academy.png", alt: "Nature Sprouts Academy" },
+      action: action(
+        c.text("initiatives.1.button", "Support Our Ghana Initiatives"),
+        c.text("initiatives.1.buttonLink", "https://www.zeffy.com/en-US/donation-form/donate-to-change-lives-20883"),
+      ),
+    },
+    {
+      title: c.text("initiatives.2.title", "Sensory Room Development"),
+      where: c.text("initiatives.2.where", "Nature Sprouts Academy"),
+      image: c.image("initiatives.2.photo", PHOTOS.impactNeurodiversity),
+      status: c.text("initiatives.2.status", "In Development"),
+      body: [
+        c.text(
+          "initiatives.2.paragraph1",
+          "We are supporting the planning and development of NSA’s sensory room, including recommendations for resources, organization, safety, and meaningful use. Sponsors and resource partners can help support this initiative as needs are identified and confirmed.",
+        ),
+      ].filter(Boolean),
+      action: action(
+        c.text("initiatives.2.button", "Support NSA’s Sensory Room"),
+        c.text("initiatives.2.buttonLink", "https://www.amazon.com/hz/wishlist/ls/92BW299GGA5Z/ref=hz_ls_biz_ex"),
+      ),
+    },
+    {
+      title: c.text("initiatives.3.title", "SANKOFA Clinical & Cultural Experience"),
+      where: c.text("initiatives.3.where", "Ghana"),
+      image: c.image("initiatives.3.photo", PHOTOS.ghanaAirport),
+      status: c.text("initiatives.3.status", "March 10–22, 2027"),
+      body: [
+        c.text(
+          "initiatives.3.paragraph1",
+          "Our upcoming experience brings Black OT, PT, and SLP professionals to Ghana for cultural exploration, clinical exchange, and service. Participants will share their expertise and learn alongside staff at Nature Sprouts Academy, connecting professional purpose with a deeper experience of Ghana.",
+        ),
+        c.text("initiatives.3.paragraph2", "Application and approval required."),
+      ].filter(Boolean),
+      action: action(
+        c.text("initiatives.3.button", "Explore SANKOFA"),
+        c.text("initiatives.3.buttonLink", "/trips/ghana#sankofa-return"),
+      ),
+    },
+  ].filter((item) => item.title);
+
+  const WAYS_TO_HELP = [
+    {
+      icon: HeartHandshake,
+      title: c.text("help.1.title", "Become a Sponsor"),
+      image: c.image("help.1.photo", PHOTOS.conferenceGroupBranded),
+      desc: c.text(
+        "help.1.text",
+        "Help support the resources and coordination needed to bring these initiatives to life.",
+      ),
+      action: {
+        label: c.text("help.1.button", "Become a Sponsor"),
+        href: c.text("help.1.buttonLink", "/support/sponsors"),
+      },
+    },
+    {
+      icon: Stethoscope,
+      title: c.text("help.2.title", "Share Your Expertise"),
+      image: c.image("help.2.photo", PHOTOS.impactVolunteerChildren),
+      desc: c.text(
+        "help.2.text",
+        "Express interest in contributing your rehabilitation skills to future training and service opportunities.",
+      ),
+      action: {
+        label: c.text("help.2.button", "Express Interest in Serving"),
+        href: c.text("help.2.buttonLink", "/contact"),
+      },
+    },
+    {
+      icon: Gift,
+      title: c.text("help.3.title", "Give What’s Needed"),
+      image: c.image("help.3.photo", PHOTOS.impactBackpacks),
+      desc: c.text(
+        "help.3.text",
+        "Connect with us before donating supplies or equipment so your contribution aligns with confirmed partner needs.",
+      ),
+      action: {
+        label: c.text("help.3.button", "Discuss a Resource Donation"),
+        href: c.text("help.3.buttonLink", "/contact"),
+      },
+    },
+  ].filter((item) => item.title);
+
+  const exchangesParagraph1 = c.text(
+    "exchanges.paragraph1",
+    "Black in Rehab connects rehabilitation professionals with opportunities to learn, share their expertise, and serve alongside local partners.",
+  );
+  const exchangesParagraph2 = c.text(
+    "exchanges.paragraph2",
+    "Our current work in Ghana focuses on staff training, rehabilitation program development, and supporting resources that reflect our partners’ priorities.",
+  );
+  const exchangesButton = c.text("exchanges.button", "SUPPORT OUR GHANA INITIATIVES");
+  const exchangesSecondaryButton = c.text("exchanges.secondaryButton", "EXPLORE THE GHANA EXPERIENCE");
+  const partnerText = c.text(
+    "partner.text",
+    "Are you a Ghanaian organization seeking rehabilitation training or program development support? We welcome conversations about your needs, goals, and opportunities for collaboration.",
+  );
+  const partnerButton = c.text("partner.button", "CONNECT WITH OUR TEAM");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -177,38 +247,44 @@ export default function GlobalPartnershipsPage() {
           <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
             <div>
               <SectionHeading
-                eyebrow="Global Partnerships & Service"
-                title="Clinical & Cultural Exchanges"
+                eyebrow={c.text("exchanges.eyebrow", "Global Partnerships & Service")}
+                title={c.text("exchanges.heading", "Clinical & Cultural Exchanges")}
               />
-              <p className="mt-6 text-lg leading-relaxed text-muted">
-                Black in Rehab connects rehabilitation professionals with
-                opportunities to learn, share their expertise, and serve alongside
-                local partners.
-              </p>
-              <p className="mt-4 text-lg leading-relaxed text-muted">
-                Our current work in Ghana focuses on staff training, rehabilitation
-                program development, and supporting resources that reflect our
-                partners’ priorities.
-              </p>
+              {exchangesParagraph1 && (
+                <p className="mt-6 text-lg leading-relaxed text-muted">{exchangesParagraph1}</p>
+              )}
+              {exchangesParagraph2 && (
+                <p className="mt-4 text-lg leading-relaxed text-muted">{exchangesParagraph2}</p>
+              )}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href={DONATE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary group"
-                >
-                  SUPPORT OUR GHANA INITIATIVES
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link href={GHANA_URL} className="btn btn-outline group">
-                  EXPLORE THE GHANA EXPERIENCE
-                  <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
-                </Link>
+                {exchangesButton && (
+                  <Link
+                    href={c.text(
+                      "exchanges.buttonLink",
+                      "https://www.zeffy.com/en-US/donation-form/donate-to-change-lives-20883",
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary group"
+                  >
+                    {exchangesButton}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+                {exchangesSecondaryButton && (
+                  <Link
+                    href={c.text("exchanges.secondaryButtonLink", "/trips/ghana#sankofa-return")}
+                    className="btn btn-outline group"
+                  >
+                    {exchangesSecondaryButton}
+                    <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
             <Reveal direction="left">
               <FillerImage
-                src={PHOTOS.impactTherapy}
+                src={c.image("exchanges.photo", PHOTOS.impactTherapy)}
                 alt="A therapy session"
                 wrapperClassName="aspect-4/5 sm:aspect-4/3 lg:aspect-4/5 rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/30 group"
                 zoomOnHover
@@ -222,7 +298,11 @@ export default function GlobalPartnershipsPage() {
       <section className="section bg-surface border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
-            <SectionHeading eyebrow="Our Approach" title="How We Approach the Work" className="mb-12" />
+            <SectionHeading
+              eyebrow={c.text("approach.eyebrow", "Our Approach")}
+              title={c.text("approach.heading", "How We Approach the Work")}
+              className="mb-12"
+            />
           </Reveal>
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {APPROACH.map(({ icon, title, desc, image }) => (
@@ -240,7 +320,11 @@ export default function GlobalPartnershipsPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
-            <SectionHeading eyebrow="In Ghana" title="Our Current Ghana Initiatives" className="mb-12" />
+            <SectionHeading
+              eyebrow={c.text("initiatives.eyebrow", "In Ghana")}
+              title={c.text("initiatives.heading", "Our Current Ghana Initiatives")}
+              className="mb-12"
+            />
           </Reveal>
           <div className="space-y-6">
             {INITIATIVES.map((initiative) => (
@@ -285,7 +369,9 @@ export default function GlobalPartnershipsPage() {
                       {paragraph}
                     </p>
                   ))}
-                  <ActionLink action={initiative.action} className="link-arrow mt-2" />
+                  {initiative.action.label && (
+                    <ActionLink action={initiative.action} className="link-arrow mt-2" />
+                  )}
                 </div>
               </article>
             ))}
@@ -298,9 +384,12 @@ export default function GlobalPartnershipsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="BIR CARES"
-              title="Help Move the Work Forward"
-              description="Through BIR CARES, sponsors, volunteers, and community partners can support therapist participation, training initiatives, sensory room resources, and professional service."
+              eyebrow={c.text("help.eyebrow", "BIR CARES")}
+              title={c.text("help.heading", "Help Move the Work Forward")}
+              description={c.text(
+                "help.description",
+                "Through BIR CARES, sponsors, volunteers, and community partners can support therapist participation, training initiatives, sensory room resources, and professional service.",
+              )}
               className="mb-12"
             />
           </Reveal>
@@ -317,18 +406,20 @@ export default function GlobalPartnershipsPage() {
       </section>
 
       {/* Partner With Black in Rehab */}
-      <PhotoSplitBand image={PHOTOS.ghanaKente} imageSide="right" imagePosition="center 30%">
-        <p className="eyebrow eyebrow-on-dark mb-5">For Ghanaian Organizations</p>
-        <h2 className="display-2 text-white">Partner With Black in Rehab</h2>
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Are you a Ghanaian organization seeking rehabilitation training or
-          program development support? We welcome conversations about your needs,
-          goals, and opportunities for collaboration.
-        </p>
-        <Link href="/contact" className="btn btn-primary btn-lg group mt-9">
-          CONNECT WITH OUR TEAM
-          <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
-        </Link>
+      <PhotoSplitBand
+        image={c.image("partner.photo", PHOTOS.ghanaKente)}
+        imageSide="right"
+        imagePosition="center 30%"
+      >
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("partner.eyebrow", "For Ghanaian Organizations")}</p>
+        <h2 className="display-2 text-white">{c.text("partner.heading", "Partner With Black in Rehab")}</h2>
+        {partnerText && <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">{partnerText}</p>}
+        {partnerButton && (
+          <Link href={c.text("partner.buttonLink", "/contact")} className="btn btn-primary btn-lg group mt-9">
+            {partnerButton}
+            <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
+          </Link>
+        )}
       </PhotoSplitBand>
     </div>
   );

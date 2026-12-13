@@ -5,6 +5,7 @@ import ImpactGallery, { type GalleryItem } from "@/components/impact/ImpactGalle
 import { getImpactStories, imageUrl } from "@/lib/cms";
 import { FALLBACK_IMPACT_STORIES } from "@/lib/fallback-content";
 import Reveal from "@/components/motion/Reveal";
+import { getPageContent } from "@/lib/page-content";
 
 /**
  * The Impact section, as pictures rather than prose.
@@ -17,10 +18,13 @@ import Reveal from "@/components/motion/Reveal";
  *
  * Content comes from the `impact-stories` collection and falls back to the
  * photographs already in `public/photos/`, so the section is never empty.
+ *
+ * The default eyebrow and heading are one shared record: Page Text & Photos →
+ * "Shared: Impact gallery". Props passed by a page still win.
  */
 export default async function ImpactGallerySection({
-  eyebrow = "Our Impact",
-  heading = "Real People. Real Change.",
+  eyebrow: eyebrowProp,
+  heading: headingProp,
   description,
   featuredOnly = false,
   limit,
@@ -41,6 +45,10 @@ export default async function ImpactGallerySection({
   className?: string;
 }) {
   const stories = await getImpactStories({ featuredOnly, limit });
+  // Props passed by a page win; anything left out uses the shared copy.
+  const c = await getPageContent("/shared/impact-gallery", "Shared: Impact gallery");
+  const eyebrow = eyebrowProp ?? c.text("impactGallery.eyebrow", "Our Impact");
+  const heading = headingProp ?? c.text("impactGallery.heading", "Real People. Real Change.");
 
   const items: GalleryItem[] = stories.length
     ? stories.map((story) => ({
@@ -64,11 +72,11 @@ export default async function ImpactGallerySection({
         {layout === "mosaic" ? (
           <Reveal className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow mb-5">{eyebrow}</p>
+              {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
               <h2 className="display-2 text-foreground">{heading}</h2>
               {description && <p className="mt-4 text-lg text-muted">{description}</p>}
             </div>
-            {cta && (
+            {cta?.label && (
               <Link href={cta.href} className="link-arrow group shrink-0">
                 {cta.label}
                 <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
@@ -77,7 +85,7 @@ export default async function ImpactGallerySection({
           </Reveal>
         ) : (
           <Reveal className="mx-auto mb-12 max-w-3xl text-center">
-            <p className="eyebrow mb-5">{eyebrow}</p>
+            {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
             <h2 className="display-2 text-foreground">{heading}</h2>
             {description && (
               <p className="mt-5 text-lg leading-relaxed text-muted">{description}</p>
@@ -87,7 +95,7 @@ export default async function ImpactGallerySection({
 
         <ImpactGallery items={items} layout={layout} aside={aside} />
 
-        {layout !== "mosaic" && cta && (
+        {layout !== "mosaic" && cta?.label && (
           <div className="mt-14 text-center">
             <Link href={cta.href} className="btn btn-outline btn-lg group">
               {cta.label}

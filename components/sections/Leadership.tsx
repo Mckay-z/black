@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { getPeople, imageUrl } from "@/lib/cms";
 import { FALLBACK_LEADERSHIP } from "@/lib/fallback-content";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerLink } from "@/components/motion/Stagger";
 
@@ -23,9 +24,21 @@ const ZOOMED = /taylor/i;
  *
  * The copy is team-wide rather than founder-specific — the client asked for
  * this section to be reworded once the wider team was supplied.
+ *
+ * The section copy is editable in Page Text & Photos → Homepage (the
+ * leadership.* rows); the people themselves are Content → People.
  */
 export default async function Leadership() {
   const people = await getPeople("leadership");
+  const c = await getPageContent("/", "Homepage");
+  const eyebrow = c.text("leadership.eyebrow", "Our Leadership");
+  const intro = c.text(
+    "leadership.intro",
+    "The people guiding our mission, our programs, and our global community — clinicians, strategists, and ambassadors who believe rehabilitation professionals can be leaders, mentors, and global citizens.",
+  );
+  const profileLink = c.text("leadership.profileLink", "/about/leadership");
+  const button = c.text("leadership.button", "MEET THE FULL TEAM");
+  const viewProfile = c.text("leadership.viewProfile", "View Profile");
 
   const team = (
     people.length
@@ -50,26 +63,29 @@ export default async function Leadership() {
       <div className="container mx-auto px-4 md:px-6">
         <Reveal className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-5">Our Leadership</p>
-            <h2 className="display-2 text-foreground">Meet the Team</h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted">
-              The people guiding our mission, our programs, and our global community —
-              clinicians, strategists, and ambassadors who believe rehabilitation
-              professionals can be leaders, mentors, and global citizens.
-            </p>
+            {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
+            <h2 className="display-2 text-foreground">
+              {c.text("leadership.heading", "Meet the Team")}
+            </h2>
+            {intro && <p className="mt-5 text-lg leading-relaxed text-muted">{intro}</p>}
           </div>
 
-          <Link href="/about/leadership" className="link-arrow group shrink-0">
-            MEET THE FULL TEAM
-            <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
-          </Link>
+          {button && (
+            <Link
+              href={c.text("leadership.buttonLink", "/about/leadership")}
+              className="link-arrow group shrink-0"
+            >
+              {button}
+              <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {team.map((leader) => (
             <StaggerLink
               key={leader.id}
-              href="/about/leadership"
+              href={profileLink}
               className="card card-hover group flex flex-col overflow-hidden sm:flex-row"
             >
               {/* Square on mobile rather than a fixed h-64. A fixed height
@@ -98,10 +114,12 @@ export default async function Leadership() {
                   </p>
                 )}
 
-                <span className="link-arrow mt-auto text-foreground group-hover:text-primary">
-                  View Profile
-                  <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
-                </span>
+                {viewProfile && (
+                  <span className="link-arrow mt-auto text-foreground group-hover:text-primary">
+                    {viewProfile}
+                    <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
+                  </span>
+                )}
               </div>
             </StaggerLink>
           ))}

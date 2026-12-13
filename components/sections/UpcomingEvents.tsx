@@ -3,6 +3,7 @@ import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import { photoPosition } from "@/lib/images";
 import { getEvents } from "@/lib/cms";
 import { eventHref, eventImage, formatEventDate } from "@/lib/events";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerLink } from "@/components/motion/Stagger";
 
@@ -11,6 +12,9 @@ import { Stagger, StaggerLink } from "@/components/motion/Stagger";
  * dashboard (Content → Events), soonest first. If none is featured it shows
  * the next three upcoming events instead, so the section is never left out
  * because a box was not ticked.
+ *
+ * The section heading and link are editable in Page Text & Photos → Homepage
+ * (the upcomingEvents.* rows).
  */
 export default async function UpcomingEvents() {
   const featured = await getEvents({ featuredOnly: true, limit: 3 });
@@ -18,19 +22,31 @@ export default async function UpcomingEvents() {
 
   if (!events.length) return null;
 
+  const c = await getPageContent("/", "Homepage");
+  const eyebrow = c.text("upcomingEvents.eyebrow", "Join Us");
+  const button = c.text("upcomingEvents.button", "VIEW ALL EVENTS");
+  const cardFallbackLink = c.text("upcomingEvents.cardFallbackLink", "/trips/upcoming-events");
+
   return (
     <section className="section bg-background">
       <div className="container mx-auto px-4 md:px-6">
         <Reveal className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow mb-5">Join Us</p>
-            <h2 className="display-2 text-foreground">Upcoming Events</h2>
+            {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
+            <h2 className="display-2 text-foreground">
+              {c.text("upcomingEvents.heading", "Upcoming Events")}
+            </h2>
           </div>
 
-          <Link href="/trips" className="link-arrow group shrink-0">
-            VIEW ALL EVENTS
-            <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
-          </Link>
+          {button && (
+            <Link
+              href={c.text("upcomingEvents.buttonLink", "/trips")}
+              className="link-arrow group shrink-0"
+            >
+              {button}
+              <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
         </Reveal>
 
         <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -53,7 +69,7 @@ export default async function UpcomingEvents() {
             */
             <StaggerLink
               key={event.id}
-              href={eventHref(event) ?? "/trips/upcoming-events"}
+              href={eventHref(event) ?? cardFallbackLink}
               className="card card-hover section-dark group relative isolate flex h-75 flex-col justify-end overflow-hidden p-6"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

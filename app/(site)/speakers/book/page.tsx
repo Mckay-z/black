@@ -7,6 +7,7 @@ import PageHero from "@/components/ui/PageHero";
 import PhotoCard from "@/components/ui/PhotoCard";
 import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Book a Speaker | Black in Rehab Foundation",
@@ -14,13 +15,36 @@ export const metadata: Metadata = {
     "Request a Black in Rehab speaker for your keynote, panel, workshop, campus lecture or podcast — in person or virtual.",
 };
 
-const WHAT_TO_EXPECT = [
-  { title: "We reply within 48 hours", desc: "A real person reviews every request and comes back with availability." },
-  { title: "A proposed session", desc: "We suggest a topic and format shaped around your audience, not a stock talk." },
-  { title: "Clear pricing", desc: "Honoraria and travel are quoted up front. Student and nonprofit rates are available." },
-];
+/**
+ * EDITABLE: the headings, sidebar and closing band are rows in dashboard →
+ * Page Text & Photos → Speakers / Book. The form itself (labels, options,
+ * success message) stays in code, like the site's other forms.
+ */
+export default async function BookSpeakerPage() {
+  const c = await getPageContent("/speakers/book", "Speakers / Book");
 
-export default function BookSpeakerPage() {
+  const WHAT_TO_EXPECT = [
+    {
+      title: c.text("next.1.title", "We reply within 48 hours"),
+      desc: c.text("next.1.text", "A real person reviews every request and comes back with availability."),
+    },
+    {
+      title: c.text("next.2.title", "A proposed session"),
+      desc: c.text("next.2.text", "We suggest a topic and format shaped around your audience, not a stock talk."),
+    },
+    {
+      title: c.text("next.3.title", "Clear pricing"),
+      desc: c.text(
+        "next.3.text",
+        "Honoraria and travel are quoted up front. Student and nonprofit rates are available.",
+      ),
+    },
+    { title: c.text("next.4.title", ""), desc: c.text("next.4.text", "") },
+  ].filter((item) => item.title);
+  const emailText = c.text("email.text", "Send your event details directly and we will pick it up from there.");
+  const emailLabel = c.text("email.label", "info@blackinrehab.com");
+  const bureauButton = c.text("bureau.button", "VISIT THE SPEAKERS BUREAU");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -43,8 +67,8 @@ export default function BookSpeakerPage() {
             {/* Form */}
             <div className="lg:col-span-2">
               <div className="mb-10">
-                <p className="eyebrow mb-5">Speaker Request</p>
-                <h2 className="display-2 text-foreground">Tell Us About Your Event</h2>
+                <p className="eyebrow mb-5">{c.text("form.eyebrow", "Speaker Request")}</p>
+                <h2 className="display-2 text-foreground">{c.text("form.heading", "Tell Us About Your Event")}</h2>
               </div>
               <SiteForm
                 formType="speaker-booking"
@@ -243,7 +267,9 @@ export default function BookSpeakerPage() {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
                   <Clock className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-lg font-bold text-foreground mb-5">What Happens Next</h2>
+                <h2 className="text-lg font-bold text-foreground mb-5">
+                  {c.text("next.heading", "What Happens Next")}
+                </h2>
                 <div className="space-y-5">
                   {WHAT_TO_EXPECT.map((item) => (
                     <div key={item.title} className="flex items-start gap-3">
@@ -260,46 +286,55 @@ export default function BookSpeakerPage() {
               </div>
 
               <PhotoCard
-                image={PHOTOS.speakingAfricaSummit}
+                image={c.image("speakers.photo", PHOTOS.speakingAfricaSummit)}
                 imageAlt="The Black in Rehab founders on stage at the Africa Business Investment Summit"
                 imagePosition="center 30%"
                 icon={Mic}
-                title="Our Speakers"
-                href="/speakers"
-                cta="Speakers Bureau"
+                title={c.text("speakers.title", "Our Speakers")}
+                href={c.text("speakers.href", "/speakers")}
+                cta={c.text("speakers.cta", "Speakers Bureau")}
               >
-                Meet the clinicians and leaders available for your event.
+                {c.text("speakers.text", "Meet the clinicians and leaders available for your event.")}
               </PhotoCard>
 
               <div className="card p-8">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
                   <Mail className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-lg font-bold text-foreground mb-3">Prefer Email?</h2>
-                <p className="text-muted text-sm leading-relaxed mb-5">
-                  Send your event details directly and we will pick it up from there.
-                </p>
-                <a
-                  href="mailto:info@blackinrehab.com"
-                  className="link-arrow break-all"
-                >
-                  info@blackinrehab.com
-                </a>
+                <h2 className="text-lg font-bold text-foreground mb-3">
+                  {c.text("email.heading", "Prefer Email?")}
+                </h2>
+                {emailText && (
+                  <p className="text-muted text-sm leading-relaxed mb-5">{emailText}</p>
+                )}
+                {emailLabel && (
+                  <a
+                    href={c.text("email.href", "mailto:info@blackinrehab.com")}
+                    className="link-arrow break-all"
+                  >
+                    {emailLabel}
+                  </a>
+                )}
               </div>
             </aside>
           </div>
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.conferenceGroupBranded} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Before You Book</p>
-        <h2 className="display-2 text-white">Meet the Speakers</h2>
+      <PhotoSplitBand image={c.image("bureau.photo", PHOTOS.conferenceGroupBranded)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("bureau.eyebrow", "Before You Book")}</p>
+        <h2 className="display-2 text-white">{c.text("bureau.heading", "Meet the Speakers")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Each speaker&apos;s page lists their topics, formats, and the stages they have spoken on.
+          {c.text(
+            "bureau.text",
+            "Each speaker's page lists their topics, formats, and the stages they have spoken on.",
+          )}
         </p>
-        <Link href="/speakers" className="btn btn-primary btn-lg group mt-9">
-          VISIT THE SPEAKERS BUREAU <ArrowRight className="btn-arrow h-5 w-5" />
-        </Link>
+        {bureauButton && (
+          <Link href={c.text("bureau.buttonHref", "/speakers")} className="btn btn-primary btn-lg group mt-9">
+            {bureauButton} <ArrowRight className="btn-arrow h-5 w-5" />
+          </Link>
+        )}
       </PhotoSplitBand>
     </div>
   );

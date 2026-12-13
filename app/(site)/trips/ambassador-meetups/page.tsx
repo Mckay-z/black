@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import TripDetail, { type TripDetailData } from "@/components/trips/TripDetail";
-import { FALLBACK_AMBASSADORS } from "@/lib/fallback-content";
+import { getAmbassadors, type Ambassador } from "@/components/about/ambassador-roster";
 import { PHOTOS } from "@/lib/images";
 
-import { getEvent } from "@/lib/cms";
+import { getEvent, getHero } from "@/lib/cms";
+import { getPageContent, type PageContent } from "@/lib/page-content";
 import type { Event } from "@/payload-types";
+import { eventDescription } from "@/lib/events";
 
 const SLUG = "ambassador-meetups";
 
@@ -34,12 +36,19 @@ export async function generateMetadata(): Promise<Metadata> {
  * `closing` here.
  *
  * Where We Gather is built from the ambassador roster in
- * `FALLBACK_AMBASSADORS`, the same list the ambassadors page renders, so a
+ * `getAmbassadors()` — the same editable list the ambassadors page renders
+ * (Page Text & Photos → About / Ambassadors) — so a
  * city appears here exactly when it has an ambassador and the two pages
  * cannot drift apart. Two ambassadors in one city share a card.
+ *
+ * EDITABLE: the headings, paragraphs, panel, button and photos are rows in
+ * dashboard → Page Text & Photos → Ambassador Meetups; the banner is Page
+ * Banners → /trips/ambassador-meetups. The city cards stay generated from the
+ * roster (edit it on the About / Ambassadors record), apart from the
+ * "Ambassador:" / "Ambassadors:" prefix.
  */
-const CITIES = Array.from(
-  FALLBACK_AMBASSADORS.reduce((byCity, ambassador) => {
+const citiesOf = (roster: Ambassador[]) => Array.from(
+  roster.reduce((byCity, ambassador) => {
     const names = byCity.get(ambassador.city) ?? [];
     names.push(ambassador.name);
     return byCity.set(ambassador.city, names);
@@ -47,59 +56,88 @@ const CITIES = Array.from(
 );
 
 /** The page's name comes from the event in the dashboard (Content → Events); the rest is written here. */
-function buildMeetups(event: Event): TripDetailData {
+function buildMeetups(event: Event, c: PageContent, roster: Ambassador[]): TripDetailData {
   return {
   hero: {
     title: event.title,
-    dates: "Year-round",
-    tagline: "Connect, Prioritize Wellness & Give Back",
-    detail: "Cities across the U.S. and Ghana",
+    dates: c.text("hero.dates", "Year-round"),
+    tagline: c.text("hero.tagline", "Connect, Prioritize Wellness & Give Back"),
+    detail: c.text("hero.detail", "Cities across the U.S. and Ghana") || undefined,
     image: PHOTOS.retreatDinner,
-    cta: { label: "MEET OUR AMBASSADORS", href: "/about/ambassadors" },
+    cta: {
+      label: c.text("hero.button", "MEET OUR AMBASSADORS"),
+      href: c.text("hero.buttonLink", "/about/ambassadors"),
+    },
   },
 
   intro: {
-    heading: "Black in Rehab,",
-    accent: "Close to Home",
+    heading: c.text("intro.heading", "Black in Rehab,"),
+    accent: c.text("intro.accent", "Close to Home"),
     paragraphs: [
-      "Our ambassadors bring Black in Rehab into their local communities—creating opportunities for rehabilitation professionals, students, and allies to connect, prioritize wellness, and give back.",
-      "Through local meetups, wellness experiences, school outreach, donation drives, and community service, our city chapters help build relationships and respond to needs close to home.",
-      "Whether you’re meeting fellow therapists, introducing students to rehabilitation careers, or supporting a local drive, there’s a place for you to get involved. Activities vary by city and reflect the interests and needs of each community.",
+      c.text(
+        "intro.paragraph1",
+        "Our ambassadors bring Black in Rehab into their local communities—creating opportunities for rehabilitation professionals, students, and allies to connect, prioritize wellness, and give back.",
+      ),
+      c.text(
+        "intro.paragraph2",
+        "Through local meetups, wellness experiences, school outreach, donation drives, and community service, our city chapters help build relationships and respond to needs close to home.",
+      ),
+      c.text(
+        "intro.paragraph3",
+        "Whether you’re meeting fellow therapists, introducing students to rehabilitation careers, or supporting a local drive, there’s a place for you to get involved. Activities vary by city and reflect the interests and needs of each community.",
+      ),
     ],
-    image: PHOTOS.conferenceTableTalk,
+    description: eventDescription(event),
+    image: c.image("intro.photo", PHOTOS.conferenceTableTalk),
     imageAlt: "Black in Rehab members in conversation around a table",
   },
 
   highlights: {
-    heading: "Where We",
-    accent: "Gather",
-    items: CITIES.map(([city, names]) => ({
+    heading: c.text("cities.heading", "Where We"),
+    accent: c.text("cities.accent", "Gather"),
+    items: citiesOf(roster).map(([city, names]) => ({
       title: city,
-      description: `Ambassador${names.length > 1 ? "s" : ""}: ${names.join(" & ")}`,
+      description:
+        names.length > 1
+          ? c.text("cities.ambassadorsLabel", "Ambassadors: {names}", { names: names.join(" & ") })
+          : c.text("cities.ambassadorLabel", "Ambassador: {names}", { names: names.join(" & ") }),
       icon: city.endsWith("Ghana") ? "globe" : "pin",
     })),
     panel: {
-      image: PHOTOS.conferenceNetworking,
-      heading: "We Are Recruiting",
-      accent: "Ambassadors",
-      description:
+      image: c.image("recruiting.photo", PHOTOS.conferenceNetworking),
+      heading: c.text("recruiting.heading", "We Are Recruiting"),
+      accent: c.text("recruiting.accent", "Ambassadors"),
+      description: c.text(
+        "recruiting.description",
         "Ambassadors are the reason this organization exists in more than one place. They host the meetups, welcome new members, and represent Black in Rehab in their local professional community. It is a volunteer role with real support behind it.",
-      perks: ["National network", "Access to leadership"],
+      ),
+      perks: [
+        c.text("recruiting.perks.1", "National network"),
+        c.text("recruiting.perks.2", "Access to leadership"),
+        // Spare slot: empty until the editor fills it in, so it does not show.
+        c.text("recruiting.perks.3", ""),
+      ],
     },
   },
 
   // Community moments — meetups, service and time together.
   gallery: [
-    PHOTOS.conferenceGroupBranded,
-    PHOTOS.retreatGroupOutdoors,
-    PHOTOS.impactVolunteersKids,
-    PHOTOS.conferenceCelebration,
-    PHOTOS.retreatGroupBlazers,
-    PHOTOS.conferenceHug,
+    c.image("gallery.1", PHOTOS.conferenceGroupBranded),
+    c.image("gallery.2", PHOTOS.retreatGroupOutdoors),
+    c.image("gallery.3", PHOTOS.impactVolunteersKids),
+    c.image("gallery.4", PHOTOS.conferenceCelebration),
+    c.image("gallery.5", PHOTOS.retreatGroupBlazers),
+    c.image("gallery.6", PHOTOS.conferenceHug),
   ],
   };
 }
 
 export default async function AmbassadorMeetupsPage() {
-  return <TripDetail trip={buildMeetups(await getEvent(SLUG))} />;
+  const [event, c, banner, roster] = await Promise.all([
+    getEvent(SLUG),
+    getPageContent("/trips/ambassador-meetups", "Ambassador Meetups"),
+    getHero("/trips/ambassador-meetups"),
+    getAmbassadors(),
+  ]);
+  return <TripDetail trip={buildMeetups(event, c, roster)} banner={banner} />;
 }

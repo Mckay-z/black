@@ -7,6 +7,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata = {
   title: "Resource Library | Black In Rehab Foundation",
@@ -14,7 +15,9 @@ export const metadata = {
     "Practical guides for Black rehabilitation professionals and students.",
 };
 
-export default function ResourceLibraryPage() {
+export default async function ResourceLibraryPage() {
+  const c = await getPageContent("/resources/library", "Resource Library");
+
   return (
     <div className="bg-background min-h-screen">
       <PageHero
@@ -48,18 +51,19 @@ export default function ResourceLibraryPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="mb-10 grid grid-cols-1 items-center gap-10 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="max-w-2xl">
-              <p className="eyebrow mb-5">From Our Founder</p>
-              <h2 className="display-2 text-foreground">Clinical Guides</h2>
+              <p className="eyebrow mb-5">{c.text("guides.eyebrow", "From Our Founder")}</p>
+              <h2 className="display-2 text-foreground">{c.text("guides.heading", "Clinical Guides")}</h2>
               <p className="mt-5 text-lg leading-relaxed text-muted">
-                Nancy Yamoah publishes practical guides for rehabilitation
-                professionals through LovelyyOT, her own store. Purchases are handled
-                by Payhip and are separate from donations to the Foundation.
+                {c.text(
+                  "guides.text",
+                  "Nancy Yamoah publishes practical guides for rehabilitation professionals through LovelyyOT, her own store. Purchases are handled by Payhip and are separate from donations to the Foundation.",
+                )}
               </p>
             </div>
             <div className="img-filler hidden aspect-4/5 overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/30 md:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PHOTOS.founderNancy}
+                src={c.image("guides.photo", PHOTOS.founderNancy)}
                 alt="Nancy Yamoah"
                 loading="lazy"
                 className="photo h-full w-full object-cover"
@@ -71,7 +75,7 @@ export default function ResourceLibraryPage() {
               this renders from our own assets, so the section still has a
               product in it if Payhip's script is blocked or slow. It is also
               the only route through in that case. */}
-          <BookCallout {...NANCY_BOOK} eyebrow="Available Now" className="max-w-2xl" />
+          <BookCallout {...NANCY_BOOK} eyebrow={c.text("guides.bookEyebrow", "Available Now")} className="max-w-2xl" />
 
           <div className="payhip-embed-page mt-10" data-key="vSa6y" />
           <Script
@@ -92,19 +96,20 @@ export default function ResourceLibraryPage() {
             <div className="img-filler hidden aspect-4/5 overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/30 md:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PHOTOS.teamChauntel}
+                src={c.image("parents.photo", PHOTOS.teamChauntel)}
                 alt="Dr. Chauntel Altidor"
                 loading="lazy"
                 className="photo h-full w-full object-cover object-top"
               />
             </div>
             <div className="max-w-2xl">
-              <p className="eyebrow mb-5">From Our Co-Founder</p>
-              <h2 className="display-2 text-foreground">For Parents & Families</h2>
+              <p className="eyebrow mb-5">{c.text("parents.eyebrow", "From Our Co-Founder")}</p>
+              <h2 className="display-2 text-foreground">{c.text("parents.heading", "For Parents & Families")}</h2>
               <p className="mt-5 text-lg leading-relaxed text-muted">
-                Dr. Chauntel Altidor supports parents of neurodivergent children
-                through OT with Faith, her own practice. Bookings and purchases are
-                handled there and are separate from donations to the Foundation.
+                {c.text(
+                  "parents.text",
+                  "Dr. Chauntel Altidor supports parents of neurodivergent children through OT with Faith, her own practice. Bookings and purchases are handled there and are separate from donations to the Foundation.",
+                )}
               </p>
             </div>
           </div>
@@ -123,14 +128,16 @@ export default function ResourceLibraryPage() {
               <FileText className="h-7 w-7" aria-hidden="true" />
             </span>
             <h2 className="font-serif text-2xl font-bold text-foreground">
-              More resources on the way
+              {c.text("comingSoon.heading", "More resources on the way")}
             </h2>
             <p className="mt-4 leading-relaxed text-muted">
-              Guides, templates, and recordings are being prepared. In the meantime,
-              everything published so far is available in the store above.
+              {c.text(
+                "comingSoon.text",
+                "Guides, templates, and recordings are being prepared. In the meantime, everything published so far is available in the store above.",
+              )}
             </p>
-            <Link href="/contact" className="link-arrow mt-8 justify-center">
-              Suggest a resource
+            <Link href={c.text("comingSoon.buttonLink", "/contact")} className="link-arrow mt-8 justify-center">
+              {c.text("comingSoon.button", "Suggest a resource")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -141,15 +148,17 @@ export default function ResourceLibraryPage() {
           all resources, webinars, and tools", which described a members' area
           that does not exist. This offers the thing we can actually deliver:
           telling people when something new lands. */}
-      <PhotoSplitBand image={PHOTOS.retreatGroupBlazers} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Stay in the Loop</p>
-        <h2 className="display-2 text-white">Be First to Know</h2>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.retreatGroupBlazers)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("closing.eyebrow", "Stay in the Loop")}</p>
+        <h2 className="display-2 text-white">{c.text("closing.heading", "Be First to Know")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          New guides, templates, and recordings are published as they are ready.
-          Get involved with the community to hear when they land.
+          {c.text(
+            "closing.text",
+            "New guides, templates, and recordings are published as they are ready. Get involved with the community to hear when they land.",
+          )}
         </p>
-        <Link href="/get-involved" className="btn btn-primary btn-lg group mt-9">
-          GET INVOLVED <ArrowRight className="btn-arrow h-5 w-5" />
+        <Link href={c.text("closing.buttonLink", "/get-involved")} className="btn btn-primary btn-lg group mt-9">
+          {c.text("closing.button", "GET INVOLVED")} <ArrowRight className="btn-arrow h-5 w-5" />
         </Link>
       </PhotoSplitBand>
     </div>

@@ -12,6 +12,7 @@ import Testimonials from "@/components/sections/Testimonials";
 import ResourcesSection from "@/components/sections/ResourcesSection";
 import FinalCTA from "@/components/sections/FinalCTA";
 import PartnersStrip from "@/components/sections/PartnersStrip";
+import { getPageContent } from "@/lib/page-content";
 
 // The layout's relative canonical ("./") resolves the homepage to "/index".
 // Name it explicitly.
@@ -22,7 +23,16 @@ export const metadata: Metadata = {
 /** The homepage events cards drop past events on their own; re-check hourly. */
 export const revalidate = 3600;
 
-export default function Home() {
+/**
+ * Every section's copy and photos are editable in dashboard → Page Text &
+ * Photos → Homepage; the hero's headline, lede, photo and buttons are Page
+ * Banners → "/".
+ */
+export default async function Home() {
+  const c = await getPageContent("/", "Homepage");
+  const impactCtaLabel = c.text("impactGallery.button", "SEE OUR FULL IMPACT");
+  const impactCtaHref = c.text("impactGallery.buttonLink", "/impact");
+
   return (
     <>
       <Hero />
@@ -35,10 +45,11 @@ export default function Home() {
       <Community />
       <UpcomingEvents />
       <ImpactGallerySection
-        heading="Real People. Real Change."
+        eyebrow={c.text("impactGallery.eyebrow", "Our Impact")}
+        heading={c.text("impactGallery.heading", "Real People. Real Change.")}
         featuredOnly
         limit={6}
-        cta={{ label: "SEE OUR FULL IMPACT", href: "/impact" }}
+        cta={impactCtaLabel ? { label: impactCtaLabel, href: impactCtaHref } : undefined}
       />
       <PartnersStrip />
       <Testimonials />

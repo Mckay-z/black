@@ -1,3 +1,4 @@
+import InstagramIcon from "@/components/ui/InstagramIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, ArrowRight } from "lucide-react";
@@ -5,6 +6,7 @@ import { Mail, ArrowRight } from "lucide-react";
 import { getPeople, imageUrl } from "@/lib/cms";
 import { FALLBACK_LEADERSHIP } from "@/lib/fallback-content";
 import { PHOTOS } from "@/lib/images";
+import { getPageContent } from "@/lib/page-content";
 import Reveal from "@/components/motion/Reveal";
 import PageHero from "@/components/ui/PageHero";
 import PhotoSplitBand from "@/components/ui/PhotoSplitBand";
@@ -31,6 +33,7 @@ type Member = {
   image: string;
   bio: string;
   linkedin: string;
+  instagram: string;
   email: string;
 };
 
@@ -43,7 +46,16 @@ type Member = {
  * a tall image and a long bio do not fight each other.
  */
 export default async function LeadershipPage() {
-  const people = await getPeople("leadership");
+  const [people, c] = await Promise.all([
+    getPeople("leadership"),
+    getPageContent("/about/leadership", "About / Leadership"),
+  ]);
+  // Shown for a People record that has no photo yet.
+  const placeholderPhoto = c.image("team.placeholderPhoto", PHOTOS.conferenceSpeakerMic);
+  const linkedinLabel = c.text("team.linkedinLabel", "LinkedIn");
+  const instagramLabel = c.text("team.instagramLabel", "Instagram");
+  const emailLabel = c.text("team.emailLabel", "Contact");
+  const ambassadorButton = c.text("ambassadors.button", "AMBASSADOR PROGRAM");
 
   const team: Member[] = people.length
     ? people.map((person) => ({
@@ -51,14 +63,16 @@ export default async function LeadershipPage() {
         name: person.name,
         role: person.role,
         credentials: "",
-        image: imageUrl(person.photo, PHOTOS.conferenceSpeakerMic),
+        image: imageUrl(person.photo, placeholderPhoto),
         bio: person.shortBio ?? "",
         linkedin: person.linkedin ?? "",
+        instagram: person.instagram ?? "",
         email: person.email ?? "",
       }))
     : FALLBACK_LEADERSHIP.map((member) => ({
         ...member,
         linkedin: "",
+        instagram: "",
         email: "",
       }));
 
@@ -83,8 +97,8 @@ export default async function LeadershipPage() {
       <section className="section bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <Reveal className="mb-14 max-w-2xl">
-            <p className="eyebrow mb-5">Meet the Team</p>
-            <h2 className="display-2 text-foreground">The People Behind the Work</h2>
+            <p className="eyebrow mb-5">{c.text("team.eyebrow", "Meet the Team")}</p>
+            <h2 className="display-2 text-foreground">{c.text("team.heading", "The People Behind the Work")}</h2>
           </Reveal>
           <div className="flex flex-col gap-16 md:gap-20">
             {team.map((member, index) => (
@@ -132,7 +146,7 @@ export default async function LeadershipPage() {
                   )}
 
                   {/* Each link appears only when it has a real destination. */}
-                  {(member.linkedin || member.email) && (
+                  {(member.linkedin || member.instagram || member.email) && (
                     <div className="mt-7 flex gap-5">
                       {member.linkedin && (
                         <a
@@ -141,7 +155,17 @@ export default async function LeadershipPage() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-primary"
                         >
-                          <LinkedInIcon className="h-4 w-4" /> LinkedIn
+                          <LinkedInIcon className="h-4 w-4" /> {linkedinLabel}
+                        </a>
+                      )}
+                      {member.instagram && (
+                        <a
+                          href={member.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-primary"
+                        >
+                          <InstagramIcon className="h-4 w-4" /> {instagramLabel}
                         </a>
                       )}
                       {member.email && (
@@ -149,7 +173,7 @@ export default async function LeadershipPage() {
                           href={`mailto:${member.email}`}
                           className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-primary"
                         >
-                          <Mail className="h-4 w-4" /> Contact
+                          <Mail className="h-4 w-4" /> {emailLabel}
                         </a>
                       )}
                     </div>
@@ -161,15 +185,23 @@ export default async function LeadershipPage() {
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.ghanaJerseysGroup} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Ambassadors</p>
-        <h2 className="display-2 text-white">Become a City Ambassador</h2>
+      <PhotoSplitBand image={c.image("ambassadors.photo", PHOTOS.ghanaJerseysGroup)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("ambassadors.eyebrow", "Ambassadors")}</p>
+        <h2 className="display-2 text-white">{c.text("ambassadors.heading", "Become a City Ambassador")}</h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
-          Lead the movement in your city. Our Ambassador program empowers local leaders to represent Black in Rehab in communities across the globe.
+          {c.text(
+            "ambassadors.text",
+            "Lead the movement in your city. Our Ambassador program empowers local leaders to represent Black in Rehab in communities across the globe.",
+          )}
         </p>
-        <Link href="/about/ambassadors" className="btn btn-primary btn-lg group mt-9">
-          AMBASSADOR PROGRAM <ArrowRight className="btn-arrow h-5 w-5" />
-        </Link>
+        {ambassadorButton && (
+          <Link
+            href={c.text("ambassadors.buttonHref", "/about/ambassadors")}
+            className="btn btn-primary btn-lg group mt-9"
+          >
+            {ambassadorButton} <ArrowRight className="btn-arrow h-5 w-5" />
+          </Link>
+        )}
       </PhotoSplitBand>
     </div>
   );

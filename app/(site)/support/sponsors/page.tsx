@@ -10,6 +10,7 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { PHOTOS } from "@/lib/images";
 import { PARTNERS } from "@/lib/partners";
+import { getPageContent } from "@/lib/page-content";
 
 export const metadata: Metadata = {
   title: "Become a Sponsor | Black In Rehab Foundation",
@@ -30,102 +31,112 @@ export const metadata: Metadata = {
  * it when there is a real file to point at.
  */
 
-/**
- * Sponsorship tiers.
- *
- * "School Event Sponsor" is the tier the client asked for in their revision
- * document — a partner underwriting a single campus visit rather than a
- * year-round relationship, so it leads the list as the smallest commitment.
- *
- * Its price is "Talk to us" rather than a figure: the document asked for the
- * tier and the button, not an amount, and a number invented here is one a
- * sponsor would hold us to. The three figures below it predate this file and
- * still need the client's sign-off.
- */
-const TIERS = [
-  {
-    name: "School Event Sponsor",
-    price: "Talk to us",
-    highlighted: false,
-    perks: [
-      "Underwrite one campus visit — panel, workshop, or career talk",
-      "Named as the sponsor of that event",
-      "Logo on the event's materials and sign-up page",
-      "Social media thank-you when the event runs",
-      "A short note back on who attended and what it covered",
-    ],
-  },
-  {
-    name: "Community Partner",
-    price: "$1,000",
-    highlighted: false,
-    perks: [
-      "Logo on website partner page",
-      "Social media mention",
-      "Email newsletter feature",
-      "2 complimentary event tickets",
-    ],
-  },
-  {
-    name: "Gold Sponsor",
-    price: "$5,000",
-    highlighted: true,
-    perks: [
-      "All Community Partner benefits",
-      "Logo on conference signage",
-      "Exhibit table at annual conference",
-      "Speaking slot at sponsored session",
-      "5 complimentary conference passes",
-      "Dedicated social media post",
-    ],
-  },
-  {
-    name: "Platinum Sponsor",
-    price: "$10,000+",
-    highlighted: false,
-    perks: [
-      "All Gold Sponsor benefits",
-      "Premier logo placement across all platforms",
-      "Keynote session naming rights",
-      "10 complimentary conference passes",
-      "Custom branded experience at conference",
-      "Year-round co-marketing opportunities",
-    ],
-  },
-];
+export default async function SponsorsPage() {
+  const c = await getPageContent("/support/sponsors", "Become a Sponsor");
 
-const PARTNER_TYPES = [
-  {
-    icon: Building2,
-    image: PHOTOS.conferenceGroupBranded,
-    title: "Corporate Partners",
-    description:
-      "Healthcare systems, rehabilitation companies, and healthcare technology brands who want to reach and support Black rehab professionals.",
-  },
-  {
-    icon: GraduationCap,
-    image: PHOTOS.studentsLectureHall,
-    title: "Academic Institutions",
-    description:
-      "Universities and PT/OT/SLP programmes looking to recruit, support, and champion Black students in their programmes.",
-  },
-  {
-    icon: Handshake,
-    image: PHOTOS.impactVolunteerChildren,
-    title: "Nonprofit Partners",
-    description:
-      "Organizations that share our mission around health equity, community service, and professional development.",
-  },
-  {
-    icon: Radio,
-    image: PHOTOS.pressStarrFm,
-    title: "Media & Brand Partners",
-    description:
-      "Publishers, media outlets, and lifestyle brands that want to authentically reach our engaged community.",
-  },
-];
+  /**
+   * Sponsorship tiers.
+   *
+   * "School Event Sponsor" is the tier the client asked for in their revision
+   * document — a partner underwriting a single campus visit rather than a
+   * year-round relationship, so it leads the list as the smallest commitment.
+   *
+   * Its price is "Talk to us" rather than a figure: the document asked for the
+   * tier and the button, not an amount, and a number invented here is one a
+   * sponsor would hold us to. The three figures below it predate this file and
+   * still need the client's sign-off.
+   */
+  const TIERS = [
+    {
+      name: c.text("tiers.1.name", "School Event Sponsor"),
+      price: c.text("tiers.1.price", "Talk to us"),
+      highlighted: false,
+      perks: [
+        c.text("tiers.1.perk1", "Underwrite one campus visit — panel, workshop, or career talk"),
+        c.text("tiers.1.perk2", "Named as the sponsor of that event"),
+        c.text("tiers.1.perk3", "Logo on the event's materials and sign-up page"),
+        c.text("tiers.1.perk4", "Social media thank-you when the event runs"),
+        c.text("tiers.1.perk5", "A short note back on who attended and what it covered"),
+      ].filter(Boolean),
+    },
+    {
+      name: c.text("tiers.2.name", "Community Partner"),
+      price: c.text("tiers.2.price", "$1,000"),
+      highlighted: false,
+      perks: [
+        c.text("tiers.2.perk1", "Logo on website partner page"),
+        c.text("tiers.2.perk2", "Social media mention"),
+        c.text("tiers.2.perk3", "Email newsletter feature"),
+        c.text("tiers.2.perk4", "2 complimentary event tickets"),
+      ].filter(Boolean),
+    },
+    {
+      name: c.text("tiers.3.name", "Gold Sponsor"),
+      price: c.text("tiers.3.price", "$5,000"),
+      highlighted: true,
+      perks: [
+        c.text("tiers.3.perk1", "All Community Partner benefits"),
+        c.text("tiers.3.perk2", "Logo on conference signage"),
+        c.text("tiers.3.perk3", "Exhibit table at annual conference"),
+        c.text("tiers.3.perk4", "Speaking slot at sponsored session"),
+        c.text("tiers.3.perk5", "5 complimentary conference passes"),
+        c.text("tiers.3.perk6", "Dedicated social media post"),
+      ].filter(Boolean),
+    },
+    {
+      name: c.text("tiers.4.name", "Platinum Sponsor"),
+      price: c.text("tiers.4.price", "$10,000+"),
+      highlighted: false,
+      perks: [
+        c.text("tiers.4.perk1", "All Gold Sponsor benefits"),
+        c.text("tiers.4.perk2", "Premier logo placement across all platforms"),
+        c.text("tiers.4.perk3", "Keynote session naming rights"),
+        c.text("tiers.4.perk4", "10 complimentary conference passes"),
+        c.text("tiers.4.perk5", "Custom branded experience at conference"),
+        c.text("tiers.4.perk6", "Year-round co-marketing opportunities"),
+      ].filter(Boolean),
+    },
+  ].filter((tier) => tier.name);
 
-export default function SponsorsPage() {
+  const PARTNER_TYPES = [
+    {
+      icon: Building2,
+      image: c.image("types.1.photo", PHOTOS.conferenceGroupBranded),
+      title: c.text("types.1.title", "Corporate Partners"),
+      description: c.text(
+        "types.1.text",
+        "Healthcare systems, rehabilitation companies, and healthcare technology brands who want to reach and support Black rehab professionals.",
+      ),
+    },
+    {
+      icon: GraduationCap,
+      image: c.image("types.2.photo", PHOTOS.studentsLectureHall),
+      title: c.text("types.2.title", "Academic Institutions"),
+      description: c.text(
+        "types.2.text",
+        "Universities and PT/OT/SLP programmes looking to recruit, support, and champion Black students in their programmes.",
+      ),
+    },
+    {
+      icon: Handshake,
+      image: c.image("types.3.photo", PHOTOS.impactVolunteerChildren),
+      title: c.text("types.3.title", "Nonprofit Partners"),
+      description: c.text(
+        "types.3.text",
+        "Organizations that share our mission around health equity, community service, and professional development.",
+      ),
+    },
+    {
+      icon: Radio,
+      image: c.image("types.4.photo", PHOTOS.pressStarrFm),
+      title: c.text("types.4.title", "Media & Brand Partners"),
+      description: c.text(
+        "types.4.text",
+        "Publishers, media outlets, and lifestyle brands that want to authentically reach our engaged community.",
+      ),
+    },
+  ].filter((item) => item.title);
+
   return (
     <div className="min-h-screen bg-background">
       <PageHero
@@ -150,7 +161,7 @@ export default function SponsorsPage() {
             <div className="img-filler relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-panel)] shadow-float ring-1 ring-primary/25">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PHOTOS.conferenceCelebration}
+                src={c.image("partners.photo", PHOTOS.conferenceCelebration)}
                 alt="Black in Rehab members celebrating together at the conference"
                 loading="lazy"
                 className="photo h-full w-full object-cover"
@@ -158,7 +169,7 @@ export default function SponsorsPage() {
             </div>
           </Reveal>
           <Reveal>
-            <SectionHeading eyebrow="Thank You" title="Our Partners" className="mb-8" />
+            <SectionHeading eyebrow={c.text("partners.eyebrow", "Thank You")} title={c.text("partners.heading", "Our Partners")} className="mb-8" />
             {/* The source logos are small, so they sit at a modest size on
                 white tiles rather than being stretched. */}
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -178,11 +189,11 @@ export default function SponsorsPage() {
               ))}
             </ul>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/contact" className="btn btn-primary btn-lg group">
-                BECOME A SPONSOR <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
+              <Link href={c.text("partners.buttonLink", "/contact")} className="btn btn-primary btn-lg group">
+                {c.text("partners.button", "BECOME A SPONSOR")} <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
               </Link>
-              <Link href="#tiers" className="btn btn-outline btn-lg">
-                See the Tiers
+              <Link href={c.text("partners.secondaryButtonLink", "#tiers")} className="btn btn-outline btn-lg">
+                {c.text("partners.secondaryButton", "See the Tiers")}
               </Link>
             </div>
           </Reveal>
@@ -194,9 +205,12 @@ export default function SponsorsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="Sponsorship Tiers"
-              title="Four Levels, Everything Listed"
-              description="Sponsor a single school event, or back the work year-round — each of the three larger tiers includes everything in the one below it. If none of these is the right shape for you, say so — most of our long-term partnerships started as a conversation rather than a tier."
+              eyebrow={c.text("tiers.eyebrow", "Sponsorship Tiers")}
+              title={c.text("tiers.heading", "Four Levels, Everything Listed")}
+              description={c.text(
+                "tiers.description",
+                "Sponsor a single school event, or back the work year-round — each of the three larger tiers includes everything in the one below it. If none of these is the right shape for you, say so — most of our long-term partnerships started as a conversation rather than a tier.",
+              )}
               className="mb-16"
             />
           </Reveal>
@@ -212,7 +226,7 @@ export default function SponsorsPage() {
                 }`}
               >
                 {tier.highlighted && (
-                  <span className="eyebrow mb-5 self-start">Most Chosen</span>
+                  <span className="eyebrow mb-5 self-start">{c.text("tiers.popularLabel", "Most Chosen")}</span>
                 )}
 
                 <h3 className="font-serif text-2xl font-bold text-foreground">
@@ -235,12 +249,12 @@ export default function SponsorsPage() {
                 </ul>
 
                 <Link
-                  href="/contact"
+                  href={c.text("tiers.buttonLink", "/contact")}
                   className={`btn mt-8 w-full group ${
                     tier.highlighted ? "btn-primary" : "btn-outline"
                   }`}
                 >
-                  ENQUIRE
+                  {c.text("tiers.button", "ENQUIRE")}
                   <ArrowRight className="btn-arrow h-4 w-4" aria-hidden="true" />
                 </Link>
               </StaggerItem>
@@ -254,8 +268,8 @@ export default function SponsorsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <Reveal>
             <SectionHeading
-              eyebrow="Who We Work With"
-              title="Four Kinds of Sponsor"
+              eyebrow={c.text("types.eyebrow", "Who We Work With")}
+              title={c.text("types.heading", "Four Kinds of Sponsor")}
               className="mb-12"
             />
           </Reveal>
@@ -272,18 +286,18 @@ export default function SponsorsPage() {
         </div>
       </section>
 
-      <PhotoSplitBand image={PHOTOS.retreatGroupBlazers} imageSide="left">
-        <p className="eyebrow eyebrow-on-dark mb-5">Sponsorship</p>
-        <h2 className="display-2 text-white">Let Us Build Something Real</h2>
+      <PhotoSplitBand image={c.image("closing.photo", PHOTOS.retreatGroupBlazers)} imageSide="left">
+        <p className="eyebrow eyebrow-on-dark mb-5">{c.text("closing.eyebrow", "Sponsorship")}</p>
+        <h2 className="display-2 text-white">{c.text("closing.heading", "Let Us Build Something Real")}</h2>
         <p className="mt-5 mb-9 max-w-lg text-lg leading-relaxed text-white/80">
-          Tell us what you are trying to achieve and we will come back with a proposal, not a brochure.
+          {c.text("closing.text", "Tell us what you are trying to achieve and we will come back with a proposal, not a brochure.")}
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/contact" className="btn btn-primary btn-lg group">
-            START A CONVERSATION <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
+          <Link href={c.text("closing.buttonLink", "/contact")} className="btn btn-primary btn-lg group">
+            {c.text("closing.button", "START A CONVERSATION")} <ArrowRight className="btn-arrow h-5 w-5" aria-hidden="true" />
           </Link>
-          <Link href="/support/corporate" className="btn btn-on-dark btn-lg">
-            Corporate Partnerships
+          <Link href={c.text("closing.secondaryButtonLink", "/support/corporate")} className="btn btn-on-dark btn-lg">
+            {c.text("closing.secondaryButton", "Corporate Partnerships")}
           </Link>
         </div>
       </PhotoSplitBand>

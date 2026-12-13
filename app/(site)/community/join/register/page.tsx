@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import SiteForm from "@/components/forms/SiteForm";
+import { getHero } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Membership Registration | Black in Rehab Foundation",
@@ -28,7 +29,14 @@ export default async function JoinRegisterPage({
 }: {
   searchParams: Promise<{ tier?: string }>;
 }) {
-  const { tier } = await searchParams;
+  const [{ tier }, banner] = await Promise.all([searchParams, getHero("/community/join/register")]);
+
+  // The heading and lede are a Page Banner (dashboard → Page Banners →
+  // /community/join/register). The form itself is not page copy.
+  const heading = banner?.heading
+    ? [banner.heading, banner.highlight].filter(Boolean).join(" ")
+    : "Membership Registration";
+  const lede = banner?.description || "Join thousands of rehabilitation professionals leading with purpose.";
   const defaultTier = tier && VALID_TIERS.includes(tier) ? tier : "";
 
   return (
@@ -41,11 +49,9 @@ export default async function JoinRegisterPage({
             <span className="text-foreground">Register</span>
           </div>
           <h1 className="display-2 text-foreground mb-4">
-            Membership Registration
+            {heading}
           </h1>
-          <p className="text-muted">
-            Join thousands of rehabilitation professionals leading with purpose.
-          </p>
+          {lede && <p className="text-muted">{lede}</p>}
         </div>
       </section>
 

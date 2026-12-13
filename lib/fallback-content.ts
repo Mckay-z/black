@@ -92,15 +92,6 @@ export const BLOG_CATEGORIES = [
   "Community",
 ];
 
-/** Homepage impact numbers. All five are unverified and need client sign-off. */
-export const FALLBACK_STATS = [
-  { value: "10K+", label: "Professionals Empowered", icon: "Users" },
-  { value: "3K+", label: "Students Inspired", icon: "BookOpen" },
-  { value: "12+", label: "Countries Impacted", icon: "Globe" },
-  { value: "50+", label: "Communities Served", icon: "HeartHandshake" },
-  { value: "Countless", label: "Lives Transformed", icon: "GraduationCap" },
-];
-
 /**
  * Nancy Yamoah's full biography, exactly as the client supplied it in their
  * revision document. Kept in one place because two pages need it — her
