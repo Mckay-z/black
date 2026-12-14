@@ -1,4 +1,4 @@
-import { GHANA_ACCRA_BOOKING_URL, GHANA_BOOKING_URL } from "@/lib/trips";
+import { GHANA_ACCRA_BOOKING_URL, GHANA_BOOKING_URL, NOLA_BOOKING_URL } from "@/lib/trips";
 
 /**
  * Content for the Travel Now, Pay Later page (`/travel-now-pay-later`).
@@ -104,8 +104,7 @@ export type TripPackage = {
 
 /**
  * Packages a traveller can return to. Only trips with booking open belong
- * here: the 6th Annual Conference & Retreat is not listed until its booking
- * link exists.
+ * here.
  */
 export const TRIP_PACKAGES: TripPackage[] = [
   {
@@ -121,6 +120,13 @@ export const TRIP_PACKAGES: TripPackage[] = [
     label: "Ghana: Sankofa Return — Accra Only Experience (March 13–22)",
     tripHref: "/trips/ghana",
     bookingUrl: GHANA_ACCRA_BOOKING_URL,
+  },
+  {
+    id: "conference-2027",
+    trip: "conference",
+    label: "6th Annual Juneteenth Conference & Retreat — New Orleans (June 18–21, 2027)",
+    tripHref: "/trips/conference",
+    bookingUrl: NOLA_BOOKING_URL,
   },
 ];
 

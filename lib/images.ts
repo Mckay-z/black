@@ -221,10 +221,15 @@ export const PHOTOS: typeof DEFAULT_PHOTOS = {
 
 /**
  * Photos whose subject sits at the top of the frame — flyers with their title
- * up top — so a cover crop keeps the top instead of the default centre.
- * Empty since the Breast Cancer Walk flyer came off the calendar.
+ * up top, standing portraits with the faces in the top quarter — so a cover
+ * crop keeps the top instead of the default centre.
  */
-const TOP_ANCHORED = new Set<string>([]);
+const TOP_ANCHORED = new Set<string>([
+  // Two people beside the retreat banner, standing: cropped from the centre
+  // into a wide slot (the conference page's Days Ahead column) it lost their
+  // heads.
+  PHOTOS.retreatBanner,
+]);
 
 /** Tailwind object-position class for a cropped photo. */
 export function photoPosition(src: string) {

@@ -41,6 +41,15 @@ export const GHANA_BOOKING_URL =
 export const GHANA_ACCRA_BOOKING_URL =
   "https://traveljoy.com/bookings/27fAoL8Ak4mXyCLFoKDLdLoj";
 
+/**
+ * The New Orleans 2027 conference & retreat's TravelJoy booking form ("NOLA
+ * 2027: Sales Page Updates" — the link for every registration button). The
+ * conference page uses the event's Registration URL from the dashboard when
+ * one is set, and this when it is not.
+ */
+export const NOLA_BOOKING_URL =
+  "https://traveljoy.com/bookings/V6ijRG1nfUUj8sh6zkGYC6jv";
+
 export type TripStatus = "Open" | "Year-Round" | "Coming Soon";
 
 export type Trip = {
@@ -60,20 +69,6 @@ export type Trip = {
 
 export const TRIPS: Trip[] = [
   {
-    // The ASHA dinner. The November 2026 evening was cancelled; it returns in
-    // 2027 with the date and location to be announced and registration
-    // closed until then. Kept off the homepage at the client's request.
-    slug: "asha-dinner",
-    title: "The Connection Table™",
-    dates: "2027 — Date TBA",
-    location: "Location to be announced",
-    image: PHOTOS.connectionTableFriends,
-    href: "/connection-table/indianapolis",
-    status: "Coming Soon",
-    blurb:
-      "An elevated dinner experience for Black SLPs and SLP students attending the ASHA Convention.",
-  },
-  {
     slug: "ghana",
     title: "Ghana: Sankofa Return",
     dates: "March 10–22, 2027",
@@ -89,26 +84,14 @@ export const TRIPS: Trip[] = [
   },
   {
     slug: "conference",
-    title: "6th Annual Conference & Retreat",
-    dates: "June 17–20, 2027",
+    title: "6th Annual Black in Rehab Juneteenth Conference & Retreat",
+    dates: "June 18–21, 2027",
     location: "New Orleans, Louisiana",
     image: PHOTOS.conferenceAudience,
     href: "/trips/conference",
     status: "Open",
     blurb:
-      "A welcome reception, a full conference day, and a wellness day — with Black rehabilitation professionals and students in New Orleans.",
-  },
-  {
-    slug: "ghana-retreat-2",
-    title: "Ghana Retreat 2.0",
-    // Date and details are unconfirmed — the client asked for "Details
-    // Coming Soon" until they are.
-    dates: "Details Coming Soon",
-    location: "Ghana",
-    image: PHOTOS.ghanaBeach,
-    href: "/trips/ghana#ghana-retreat-2",
-    status: "Coming Soon",
-    blurb: "A second Ghana gathering. Details coming soon — stay tuned.",
+      "Four days to elevate your career, expand your circle, restore your energy and celebrate Black excellence in rehabilitation.",
   },
   {
     slug: "ambassador-meetups",

@@ -333,9 +333,8 @@ export const UNLISTED: { href: string; reason: string }[] = [
   // future use.
   { href: "/community/join", reason: "Hidden at the client's request (Become a Member)." },
   { href: "/community/join/register", reason: "Parent page is hidden." },
-  // The 6th Annual Conference & Retreat's booking is "coming soon" — the
-  // register page now says so and takes no registrations.
-  { href: "/trips/conference/register", reason: "Booking not open yet." },
+  // Redirects to the conference's TravelJoy booking form — not a page of ours.
+  { href: "/trips/conference/register", reason: "Redirects to TravelJoy booking." },
   {
     href: "/trips/ghana/register",
     reason: "Redirects to the Cognito application form — not a page of ours.",

@@ -85,9 +85,9 @@ const EXTRA_PAGES: SearchEntry[] = [
   {
     title: "Register for the Retreat",
     href: "/trips/conference/register",
-    description: "Registration for the 6th Annual Retreat in New Orleans.",
+    description: "Reserve your place at the 6th Annual Juneteenth Conference & Retreat in New Orleans, June 18–21, 2027.",
     section: "Upcoming Events & Trips",
-    keywords: ["register", "sign up", "conference", "new orleans", "annual"],
+    keywords: ["register", "sign up", "conference", "new orleans", "annual", "juneteenth", "reserve", "deposit"],
   },
   {
     // `/trips/ghana/register` now redirects to the Cognito application, so

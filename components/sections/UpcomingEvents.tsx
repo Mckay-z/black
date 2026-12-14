@@ -8,17 +8,21 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerLink } from "@/components/motion/Stagger";
 
 /**
- * The homepage cards: up to three upcoming events ticked "Featured" in the
- * dashboard (Content → Events), soonest first. If none is featured it shows
- * the next three upcoming events instead, so the section is never left out
- * because a box was not ticked.
+ * The homepage cards: three upcoming events, those ticked "Featured" in the
+ * dashboard (Content → Events) first, soonest first. When fewer than three are
+ * featured the row is topped up with the next upcoming events, so it is never
+ * left half empty or out because a box was not ticked.
  *
  * The section heading and link are editable in Page Text & Photos → Homepage
  * (the upcomingEvents.* rows).
  */
 export default async function UpcomingEvents() {
   const featured = await getEvents({ featuredOnly: true, limit: 3 });
-  const events = featured.length ? featured : await getEvents({ limit: 3 });
+  const others =
+    featured.length < 3
+      ? (await getEvents()).filter((event) => !featured.some((f) => f.id === event.id))
+      : [];
+  const events = [...featured, ...others].slice(0, 3);
 
   if (!events.length) return null;
 

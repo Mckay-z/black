@@ -1,11 +1,15 @@
 import type { Event } from "@/payload-types";
 import { PHOTOS } from "@/lib/images";
+import { NOLA_BOOKING_URL } from "@/lib/trips";
 
 /**
  * The events the site shipped with, shown only while the Events collection has
  * no upcoming event of its own (an empty or not-yet-seeded dashboard), so the
  * public pages are never blank. As soon as the dashboard has an upcoming
  * event, this list is ignored. Keep it in step with `cms/seed-events.ts`.
+ *
+ * An entry with status "draft" never appears in a listing; it is here only so
+ * `getEvent` can still give that event's own page its headline.
  */
 const base = {
   updatedAt: "",
@@ -29,6 +33,9 @@ export const FALLBACK_EVENTS: Event[] = [
     location: "Location to be announced",
     timeNote: "To be announced",
     pageLink: "/connection-table/indianapolis",
+    // Off the event listings at the client's request (NOLA 2027 document);
+    // kept so its own page still has a headline.
+    status: "draft",
     image: photo(PHOTOS.connectionTableFriends),
     summary:
       "An elevated dinner experience for Black SLPs and SLP students attending the ASHA Convention. Registration opens once the date and location are confirmed.",
@@ -57,17 +64,18 @@ export const FALLBACK_EVENTS: Event[] = [
   {
     ...base,
     id: -3,
-    title: "6th Annual Conference & Retreat",
+    title: "6th Annual Black in Rehab Juneteenth Conference & Retreat",
     slug: "6th-annual-conference-and-retreat-2027",
     type: "conference",
-    startDate: "2027-06-17T12:00:00.000Z",
-    endDate: "2027-06-20T12:00:00.000Z",
+    startDate: "2027-06-18T12:00:00.000Z",
+    endDate: "2027-06-21T12:00:00.000Z",
     location: "New Orleans, Louisiana",
     timeNote: "Full program",
     pageLink: "/trips/conference",
     image: photo(PHOTOS.conferenceAudience),
+    registrationUrl: NOLA_BOOKING_URL,
     summary:
-      "A welcome reception, a full conference day, and a wellness day — with Black rehabilitation professionals and students in New Orleans.",
+      "Four days to elevate your career, expand your circle, restore your energy and celebrate Black excellence in rehabilitation.",
     featured: true,
     order: 2,
   },
@@ -80,6 +88,9 @@ export const FALLBACK_EVENTS: Event[] = [
     location: "Ghana",
     timeNote: "Stay tuned",
     pageLink: "/trips/ghana#ghana-retreat-2",
+    // Off the event listings at the client's request (NOLA 2027 document);
+    // kept so the Ghana page still has its headline.
+    status: "draft",
     image: photo(PHOTOS.ghanaBeach),
     summary: "A second Ghana gathering. Details coming soon — stay tuned.",
     featured: true,

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   Anchor,
   ArrowRight,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Compass,
   Globe2,
@@ -23,9 +25,11 @@ import Reveal from "@/components/motion/Reveal";
 import ParallaxImage from "@/components/motion/ParallaxImage";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import TripGallery from "@/components/trips/TripGallery";
+import ArchPhoto from "@/components/about/ArchPhoto";
 import EventDescription from "@/components/events/EventDescription";
 import type { Event, Hero } from "@/payload-types";
 import { imageUrl } from "@/lib/cms";
+import { photoPosition } from "@/lib/images";
 
 /**
  * The long-form page for a single trip.
@@ -98,8 +102,21 @@ export type TripDetailData = {
     tagline: string;
     /** Optional third line, e.g. "8 days · Accra & Cape Coast". */
     detail?: string;
+    /** Optional small print under `detail`, e.g. an optional early-arrival day. */
+    note?: string;
     image: string;
+    /**
+     * "photo" (default): copy over a full-strength photograph. "arch": copy
+     * on the left of a dark grid and the photo in an arch on the right — the
+     * Travel Now, Pay Later banner. The arch wants a portrait photo.
+     */
+    style?: "photo" | "arch";
+    imageAlt?: string;
+    /** Where the arch crops the photo, as CSS object-position. */
+    imagePosition?: string;
     cta: { label: string; href: string };
+    /** A second, quieter button beside `cta` (arch banner only). */
+    secondaryCta?: Cta;
   };
 
   intro: {
@@ -159,7 +176,8 @@ export type TripDetailData = {
     moreImages?: string[];
     heading: string;
     accent: string;
-    description: string;
+    /** Optional line under the heading; empty renders nothing. */
+    description?: string;
     cardTitle: string;
     cardSubtitle: string;
     days: { day: string; title: string; note?: string; icon: DayIcon }[];
@@ -189,7 +207,29 @@ export type TripDetailData = {
     };
   };
 
+  /**
+   * A grid of short titled blurbs — the topics of a summit day, say. Shown
+   * straight after the day by day.
+   */
+  topics?: {
+    eyebrow?: string;
+    heading: string;
+    accent: string;
+    description?: string;
+    items: { title: string; description: string }[];
+    /** A line set in full weight under the grid. */
+    closing?: string;
+    cta?: Cta;
+  };
+
   gallery?: string[];
+
+  /** Heading and line above the photographs. Without it the gallery stands alone. */
+  galleryIntro?: {
+    heading: string;
+    accent: string;
+    description?: string;
+  };
 
   includes?: {
     heading: string;
@@ -201,12 +241,21 @@ export type TripDetailData = {
   pricing?: {
     heading: string;
     accent: string;
-    subtitle: string;
+    subtitle?: string;
     /** e.g. "Shared double occupancy". */
-    roomLabel: string;
+    roomLabel?: string;
     options: { label: string; price: string; unit: string }[];
+    /** Paragraphs under the price cards: payment terms, what is included. */
+    paragraphs?: string[];
     cta: { label: string; href: string };
     note?: string;
+  };
+
+  /** Questions and answers, each opening on a click. Shown before `info`. */
+  faqs?: {
+    heading: string;
+    accent: string;
+    items: { question: string; answer: ReactNode }[];
   };
 
   /**
@@ -247,6 +296,8 @@ export type TripDetailData = {
       tone: "primary" | "dark";
       body?: string[];
       bullets?: string[];
+      /** A button at the foot of the block. */
+      cta?: Cta;
     }[];
   };
 
@@ -259,8 +310,12 @@ export type TripDetailData = {
     description: string;
     image?: string;
     eyebrow?: string;
+    /** Further lines under the description. */
+    more?: string[];
     cta: { label: string; href: string };
     secondaryCta?: { label: string; href: string };
+    /** A short motto set in gold under the buttons. */
+    signoff?: string;
   };
 };
 
@@ -346,11 +401,21 @@ function withoutHidden(trip: TripDetailData): TripDetailData {
         perks: trip.highlights.panel.perks.filter(keep),
       },
     },
+    topics: trip.topics && {
+      ...trip.topics,
+      items: trip.topics.items.filter((item) => keep(item.title)),
+    },
     gallery: trip.gallery?.filter(keep),
+    galleryIntro: trip.galleryIntro && keep(trip.galleryIntro.heading) ? trip.galleryIntro : undefined,
     includes: trip.includes && { ...trip.includes, items: trip.includes.items.filter(keep) },
     pricing: trip.pricing && {
       ...trip.pricing,
       options: trip.pricing.options.filter((option) => keep(option.label)),
+      paragraphs: trip.pricing.paragraphs?.filter(keep),
+    },
+    faqs: trip.faqs && {
+      ...trip.faqs,
+      items: trip.faqs.items.filter((item) => keep(item.question)),
     },
     steps: trip.steps && {
       ...trip.steps,
@@ -364,8 +429,10 @@ function withoutHidden(trip: TripDetailData): TripDetailData {
           ...block,
           body: block.body?.filter(keep),
           bullets: block.bullets?.filter(keep),
+          cta: block.cta && keep(block.cta.label) ? block.cta : undefined,
         })),
     },
+    closing: trip.closing && { ...trip.closing, more: trip.closing.more?.filter(keep) },
   };
 }
 
@@ -384,10 +451,13 @@ export default function TripDetail({
     intro,
     gatherings,
     itinerary,
+    topics,
     highlights,
     gallery,
+    galleryIntro,
     includes,
     pricing,
+    faqs,
     steps,
     payLater,
     info,
@@ -395,6 +465,70 @@ export default function TripDetail({
 
   return (
     <div className="min-h-screen bg-background">
+      {hero.style === "arch" ? (
+        /* ---- Banner, arch style ------------------------------------------
+           The Travel Now, Pay Later banner: copy on the left over a dark grid
+           with a gold glow, the photo in an arch on the right. */
+        <section className="section-dark relative isolate overflow-hidden bg-black">
+          <div
+            aria-hidden="true"
+            className="absolute -right-40 top-0 -z-10 h-[36rem] w-[36rem] rounded-full bg-primary/15 blur-3xl"
+          />
+          <div aria-hidden="true" className="bg-grid absolute inset-0 -z-10 opacity-60" />
+
+          <div className="container relative mx-auto grid grid-cols-1 items-center gap-12 px-4 pb-20 pt-32 md:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-24 lg:pt-36">
+            <div>
+              <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-1 text-sm font-medium">
+                <Link href="/" className="rounded-md px-1 py-0.5 text-primary transition-colors hover:text-accent">
+                  Home
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-white/30" aria-hidden="true" />
+                <Link href="/trips" className="rounded-md px-1 py-0.5 text-primary transition-colors hover:text-accent">
+                  Upcoming Events &amp; Trips
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-white/30" aria-hidden="true" />
+                <span aria-current="page" className="px-1 py-0.5 text-white/60">
+                  {hero.title}
+                </span>
+              </nav>
+
+              <Reveal direction="left" distance={28}>
+                <p className="chip chip-dark mb-6 uppercase tracking-[0.14em]">
+                  <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {hero.dates}
+                </p>
+                <h1 className="display-1 text-white">{hero.title}</h1>
+                <p className="mt-6 font-serif text-xl italic text-gold-gradient md:text-2xl">
+                  {hero.tagline}
+                </p>
+                {hero.detail && (
+                  <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">{hero.detail}</p>
+                )}
+                {hero.note && (
+                  <p className="mt-4 max-w-xl border-l-2 border-primary pl-4 text-sm leading-relaxed text-white/65">
+                    {hero.note}
+                  </p>
+                )}
+                <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+                  <CtaLink cta={hero.cta} className="btn btn-primary btn-lg group" />
+                  {hero.secondaryCta && (
+                    <CtaLink cta={hero.secondaryCta} className="btn btn-on-dark btn-lg group" />
+                  )}
+                </div>
+              </Reveal>
+            </div>
+
+            <Reveal direction="right" className="mx-auto w-full max-w-xs sm:max-w-sm">
+              <ArchPhoto
+                src={hero.image}
+                alt={hero.imageAlt ?? ""}
+                position={hero.imagePosition ?? "center 30%"}
+              />
+            </Reveal>
+          </div>
+        </section>
+      ) : (
+        <>
       {/* ---- Banner -----------------------------------------------------
           Left-aligned over a full-strength photograph, dark on the left
           where the copy sits and clearing to the right — the same hero as
@@ -463,6 +597,11 @@ export default function TripDetail({
                   {hero.detail}
                 </p>
               )}
+              {hero.note && (
+                <p className="mt-4 border-l-2 border-primary pl-4 text-sm leading-relaxed text-white/65">
+                  {hero.note}
+                </p>
+              )}
             </Reveal>
 
             <Reveal direction="left" distance={16} delay={0.24}>
@@ -473,6 +612,8 @@ export default function TripDetail({
           </div>
         </div>
       </section>
+        </>
+      )}
 
       {/* ---- The framing ------------------------------------------------ */}
       <section className="section bg-background">
@@ -620,7 +761,7 @@ export default function TripDetail({
                       src={src}
                       alt=""
                       loading="lazy"
-                      className="photo absolute inset-0 h-full w-full object-cover"
+                      className={`photo absolute inset-0 h-full w-full object-cover ${photoPosition(src)}`}
                     />
                   </div>
                 ))}
@@ -632,7 +773,7 @@ export default function TripDetail({
                   src={itinerary.image}
                   alt=""
                   loading="lazy"
-                  className="photo absolute inset-0 h-full w-full object-cover"
+                  className={`photo absolute inset-0 h-full w-full object-cover ${photoPosition(itinerary.image)}`}
                 />
               </div>
             )}
@@ -644,9 +785,11 @@ export default function TripDetail({
                   accent={itinerary.accent}
                   onDark
                 />
-                <p className="mt-6 leading-relaxed text-white/75">
-                  {itinerary.description}
-                </p>
+                {itinerary.description && (
+                  <p className="mt-6 leading-relaxed text-white/75">
+                    {itinerary.description}
+                  </p>
+                )}
               </Reveal>
 
               {/* The itinerary card. In the reference it is a white panel with
@@ -713,6 +856,51 @@ export default function TripDetail({
                 </div>
               </Reveal>
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---- Topics ------------------------------------------------------- */}
+      {topics && topics.items.length > 0 && (
+        <section className="section bg-surface">
+          <div className="container mx-auto px-4 md:px-6">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              {topics.eyebrow && <p className="eyebrow mb-5">{topics.eyebrow}</p>}
+              <ScriptHeading heading={topics.heading} accent={topics.accent} />
+              {topics.description && (
+                <p className="mt-6 text-lg leading-relaxed text-muted">{topics.description}</p>
+              )}
+            </Reveal>
+
+            <Stagger
+              as="ul"
+              className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              gap={0.05}
+            >
+              {topics.items.map((item) => (
+                <StaggerItem
+                  as="li"
+                  key={item.title}
+                  className="card h-full border-t-2 border-t-primary p-6"
+                >
+                  <h3 className="font-serif text-lg font-bold text-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+
+            {(topics.closing || topics.cta) && (
+              <Reveal className="mx-auto mt-12 max-w-2xl text-center">
+                {topics.closing && (
+                  <p className="text-lg font-bold leading-relaxed text-foreground">{topics.closing}</p>
+                )}
+                {topics.cta && (
+                  <div className="mt-8">
+                    <CtaLink cta={topics.cta} className="btn btn-primary btn-lg group" />
+                  </div>
+                )}
+              </Reveal>
+            )}
           </div>
         </section>
       )}
@@ -815,6 +1003,14 @@ export default function TripDetail({
       {gallery && gallery.length > 0 && (
         <section className="section-sm border-y border-border bg-surface">
           <div className="container mx-auto px-4 md:px-6">
+            {galleryIntro && (
+              <Reveal className="mx-auto mb-12 max-w-3xl text-center">
+                <ScriptHeading heading={galleryIntro.heading} accent={galleryIntro.accent} />
+                {galleryIntro.description && (
+                  <p className="mt-6 text-lg leading-relaxed text-muted">{galleryIntro.description}</p>
+                )}
+              </Reveal>
+            )}
             <TripGallery images={gallery} alt={hero.title} />
           </div>
         </section>
@@ -870,12 +1066,16 @@ export default function TripDetail({
                 onDark
               />
 
-              <p className="mt-6 font-serif text-2xl text-white/90">
-                {pricing.subtitle}
-              </p>
-              <p className="mt-2 font-serif text-lg italic text-white/70">
-                {pricing.roomLabel}
-              </p>
+              {pricing.subtitle && (
+                <p className="mt-6 font-serif text-2xl text-white/90">
+                  {pricing.subtitle}
+                </p>
+              )}
+              {pricing.roomLabel && (
+                <p className="mt-2 font-serif text-lg italic text-white/70">
+                  {pricing.roomLabel}
+                </p>
+              )}
 
               <div className="mt-10 flex flex-wrap justify-center gap-4">
                 {pricing.options.map((option) => (
@@ -895,6 +1095,16 @@ export default function TripDetail({
                   </div>
                 ))}
               </div>
+
+              {pricing.paragraphs && pricing.paragraphs.length > 0 && (
+                <div className="mx-auto mt-10 max-w-2xl space-y-4 text-left sm:text-center">
+                  {pricing.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className="leading-relaxed text-white/80">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-10">
                 <CtaLink
@@ -963,6 +1173,35 @@ export default function TripDetail({
         </section>
       )}
 
+      {/* ---- Questions ---------------------------------------------------- */}
+      {faqs && faqs.items.length > 0 && (
+        <section className="section bg-surface">
+          <div className="container mx-auto px-4 md:px-6">
+            <Reveal className="text-center">
+              <ScriptHeading heading={faqs.heading} accent={faqs.accent} />
+            </Reveal>
+
+            <Reveal className="mx-auto mt-12 max-w-3xl space-y-3" delay={0.05}>
+              {faqs.items.map((item) => (
+                <details
+                  key={item.question}
+                  className="group rounded-2xl border border-border bg-background open:border-primary/40"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <ChevronDown
+                      className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="px-6 pb-6 leading-relaxed text-muted">{item.answer}</div>
+                </details>
+              ))}
+            </Reveal>
+          </div>
+        </section>
+      )}
+
       {/* ---- The small print ---------------------------------------------- */}
       {info && (
         <section className="section bg-background">
@@ -1012,6 +1251,17 @@ export default function TripDetail({
                         ))}
                       </ul>
                     )}
+
+                    {block.cta && (
+                      <div className="mt-6">
+                        <CtaLink
+                          cta={block.cta}
+                          className={`btn group ${
+                            block.tone === "primary" ? "btn-outline" : "btn-primary"
+                          }`}
+                        />
+                      </div>
+                    )}
                   </div>
                 </StaggerItem>
               ))}
@@ -1029,12 +1279,22 @@ export default function TripDetail({
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/80">
             {trip.closing.description}
           </p>
+          {trip.closing.more?.map((line) => (
+            <p key={line} className="mt-4 max-w-lg text-lg font-semibold leading-relaxed text-white">
+              {line}
+            </p>
+          ))}
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <CtaLink cta={trip.closing.cta} className="btn btn-primary btn-lg group" />
             {trip.closing.secondaryCta && (
               <CtaLink cta={trip.closing.secondaryCta} className="btn btn-on-dark btn-lg group" />
             )}
           </div>
+          {trip.closing.signoff && (
+            <p className="mt-8 font-serif text-xl italic text-gold-gradient">
+              {trip.closing.signoff}
+            </p>
+          )}
         </PhotoSplitBand>
       ) : (
         trip.closing && (

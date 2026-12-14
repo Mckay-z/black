@@ -16,6 +16,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/seed.ts",
     "seed:events": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/seed-events.ts",
+    "update:nola": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/update-nola-2027.ts",
     "migrate:trips": "cross-env NODE_OPTIONS=--no-deprecation tsx cms/rename-experiences-to-trips.ts"
   },
   "dependencies": {

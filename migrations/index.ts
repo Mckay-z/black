@@ -5,6 +5,7 @@ import * as migration_20261117_014612_add_site_images from './20261117_014612_ad
 import * as migration_20261210_215411_add_event_display_fields from './20261210_215411_add_event_display_fields';
 import * as migration_20261213_114719_add_page_content from './20261213_114719_add_page_content';
 import * as migration_20261213_125924_remove_stats from './20261213_125924_remove_stats';
+import * as migration_20261214_120000_nola_2027_launch from './20261214_120000_nola_2027_launch';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261213_125924_remove_stats.up,
     down: migration_20261213_125924_remove_stats.down,
-    name: '20261213_125924_remove_stats'
+    name: '20261213_125924_remove_stats',
+  },
+  {
+    up: migration_20261214_120000_nola_2027_launch.up,
+    down: migration_20261214_120000_nola_2027_launch.down,
+    name: '20261214_120000_nola_2027_launch',
   },
 ];

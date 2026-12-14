@@ -125,6 +125,7 @@ export async function getEvents({
     const source = docs.some(isUpcoming) ? docs : FALLBACK_EVENTS;
 
     return source
+      .filter((event) => event.status === "published")
       .filter((event) => (upcomingOnly ? isUpcoming(event) : true))
       .filter((event) => (type ? event.type === type : true))
       .filter((event) => (featuredOnly ? event.featured : true))
@@ -138,7 +139,7 @@ export async function getEvents({
         return (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title);
       })
       .slice(0, limit);
-  }, FALLBACK_EVENTS.filter((event) => (type ? event.type === type : true) && (featuredOnly ? event.featured : true)).slice(0, limit));
+  }, FALLBACK_EVENTS.filter((event) => event.status === "published" && (type ? event.type === type : true) && (featuredOnly ? event.featured : true)).slice(0, limit));
 }
 
 /**

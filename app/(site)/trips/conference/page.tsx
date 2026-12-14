@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import TripDetail, { type TripDetailData } from "@/components/trips/TripDetail";
 import { PHOTOS } from "@/lib/images";
 import { getEvent, getHero } from "@/lib/cms";
 import { getPageContent, type PageContent } from "@/lib/page-content";
-import { eventBookingUrl, eventDescription, eventImage, formatEventDate } from "@/lib/events";
+import { eventDescription, formatEventDate } from "@/lib/events";
+import { NOLA_BOOKING_URL } from "@/lib/trips";
 import type { Event } from "@/payload-types";
 
 const SLUG = "6th-annual-conference-and-retreat-2027";
@@ -12,266 +14,477 @@ const SLUG = "6th-annual-conference-and-retreat-2027";
 /** Past events fall off, and edits made outside the dashboard appear, within the hour. */
 export const revalidate = 3600;
 
+/**
+ * Where every registration button goes: the event's Registration URL in the
+ * dashboard (Content → Events) when one is set, otherwise the TravelJoy form
+ * from the client's NOLA 2027 document.
+ */
+function bookingUrlFor(event: Event): string {
+  return event.registrationUrl?.trim() || NOLA_BOOKING_URL;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const event = await getEvent(SLUG);
   const dates = formatEventDate(event);
-  const booking = eventBookingUrl(event);
   return {
     title: `${event.title} | Black In Rehab Foundation`,
-    description: `The ${event.title} in ${event.location} over Juneteenth weekend, ${dates}.${booking ? "" : " Booking coming soon."}`,
+    description: `The ${event.title} in ${event.location}, ${dates}. Four days to elevate your career, expand your circle, restore your energy and celebrate Black excellence in rehabilitation. Registration is open.`,
   };
 }
 
 /**
- * The 6th Annual Conference & Retreat, on the shared trip-detail layout.
+ * The 6th Annual Black in Rehab Juneteenth Conference & Retreat (New Orleans,
+ * June 18–21, 2027), on the shared trip-detail layout.
  *
- * Copy follows the client's "Website Updates" revision document (section 5):
- * the event is named the 6th Annual Conference & Retreat, the daily overview
- * is their three days verbatim, and "What Makes It Worth the Trip" is their
- * four items verbatim. The earlier claims — 1,000+ attendees, CEU credits and
- * annual awards — were removed at their request: CEUs are being explored but
- * are not official, and there are no annual awards.
+ * Copy is the client's "NOLA 2027: Sales Page Updates" document, section by
+ * section: banner, Our Flagship Gathering, The Days Ahead (Thursday is an
+ * optional early arrival, not a retreat day), the Black in Rehab LIVE summit
+ * grid, What Makes It Worth the Trip (the four photos kept, the text
+ * replaced), the gallery heading, Your Retreat Investment, the FAQs, Sponsor &
+ * Book and the closing band. Registration is open, so the "Booking Coming
+ * Soon" wording is gone and every registration button goes to TravelJoy
+ * (`bookingUrlFor`); the sponsorship inquiry stays as the secondary action.
  *
- * BOOKING is not open. Every action that used to say "Register Now" now points
- * at something real (a sponsorship inquiry, the events calendar) and the page
- * says plainly that booking is coming soon. When the client supplies a booking
- * link, put it in `hero.cta` and `closing.cta` and drop the "Booking Coming
- * Soon" wording from `info` and `closing`.
+ * The summit section in the document repeats its heading and gives the
+ * closing line twice, once with a New Orleans-inspired brunch and once
+ * without. The page uses the version without the brunch, which promises
+ * nothing the rest of the copy does not; the editor can change it.
  *
- * SPONSORSHIP has an inquiry action and nothing else. The tiers on
- * `/support/sponsors` are organisation-wide, not this event's, so the page
- * links to the contact form rather than to them — no tiers, prices or
- * benefits are stated here until the client provides them.
+ * The gallery shows past-event photos only. No testimonials or recap video
+ * are added: the document asks for approved quotes and real footage, and we
+ * have neither yet.
  *
- * There is still no `pricing` block: nobody has given us the figures.
+ * EDITABLE: every heading, paragraph, button, FAQ and photo below is a row in
+ * dashboard → Page Text & Photos → Conference (the c.text / c.rich / c.image
+ * calls); the banner is Page Banners → /trips/conference. The day-by-day,
+ * summit topics and FAQs each end with empty spare rows: fill one in to add
+ * an item.
  *
- * EDITABLE: every heading, paragraph, button and photo below is a row in
- * dashboard → Page Text & Photos → Conference (the c.text / c.image calls);
- * the banner is Page Banners → /trips/conference. The `days.4` slot ships
- * empty so the client can add a fourth day without a code change.
+ * BANNER uses the arch style of the Travel Now, Pay Later page. Its photo is
+ * the `hero.photo` row (a portrait suits the arch), not the event's photo,
+ * which is landscape and stays on the event cards.
  *
- * TITLE, DATES, LOCATION, PHOTO and BOOKING LINK come from the event in the
- * dashboard (Content → Events), so renaming or re-dating it there changes this
- * page too. The wording around them — the intro, the three days, the four
- * highlights — is written here. With a registration URL set and registration
- * left open, the "Booking Coming Soon" wording becomes a Register button.
- *
- * DATES: "June 17–20, 2027" is from the client's calendar (year ours — see
- * `lib/trips.ts`). The overview is three days inside a four-day window; worth
- * confirming whether the window or the overview is the one to adjust.
+ * TITLE, DATES, LOCATION and BOOKING LINK come from the event in the
+ * dashboard (Content → Events). The migration `20261214_120000_nola_2027_launch`
+ * moves the hosted event to the launch title, June 18–21 and the TravelJoy
+ * link; `npm run update:nola` does the same for the local database.
  */
 function buildConference(event: Event, c: PageContent): TripDetailData {
   const title = event.title;
   const dates = formatEventDate(event);
   const place = event.location;
   const vars = { title, place, dates };
-  const bookingUrl = eventBookingUrl(event);
-  const REGISTER = bookingUrl
-    ? { label: c.text("buttons.register", "REGISTER NOW"), href: bookingUrl }
-    : null;
+  const bookingUrl = bookingUrlFor(event);
+  const book = (label: string) => ({ label, href: bookingUrl });
   const SPONSOR_INQUIRY = {
     label: c.text("buttons.sponsor", "SPONSORSHIP INQUIRY"),
     href: c.text("buttons.sponsorLink", "/contact"),
   };
-  const UPCOMING = {
-    label: c.text("buttons.upcoming", "SEE UPCOMING EVENTS"),
-    href: c.text("buttons.upcomingLink", "/trips/upcoming-events"),
-  };
+  // The FAQ answer with the accommodations address carries a link.
+  const faqLink = "font-semibold text-primary underline-offset-4 hover:underline";
+
+  const faq = (question: string, answer: ReactNode) => ({ question, answer });
 
   return {
-  hero: {
-    title,
-    dates,
-    tagline: c.text("hero.tagline", "Juneteenth Weekend in New Orleans"),
-    detail: bookingUrl
-      ? c.text("hero.detailOpen", "Registration open")
-      : c.text("hero.detailSoon", "Booking coming soon"),
-    image: eventImage(event),
-    cta: REGISTER ?? SPONSOR_INQUIRY,
-  },
-
-  intro: {
-    heading: c.text("intro.heading", "Our Flagship"),
-    accent: c.text("intro.accent", "Gathering"),
-    paragraphs: [
-      c.text(
-        "intro.paragraph1",
-        "The {title} brings Black rehabilitation professionals and students together in {place} over Juneteenth weekend.",
-        vars,
+    hero: {
+      title,
+      dates: c.text("hero.dateLine", "{dates} | {place}", vars),
+      tagline: c.text(
+        "hero.subheadline",
+        "The experience your career needs. The community your soul deserves.",
       ),
-      c.text(
-        "intro.paragraph2",
-        "Days of connection, learning, culture, and rest — time with people who understand the work you do and the experiences you bring to it.",
+      detail: c.text(
+        "hero.lede",
+        "Four days to elevate your career, expand your circle, restore your energy and celebrate Black excellence in rehabilitation.",
       ),
-    ],
-    description: eventDescription(event),
-    closing: c.text("intro.closing", "Join us in New Orleans for an unforgettable experience."),
-    image: c.image("intro.photo", PHOTOS.conferencePodium),
-    imageAlt: "A speaker at the podium at a Black in Rehab conference",
-  },
+      note: c.text(
+        "hero.earlyArrival",
+        "Optional early arrival: Thursday, June 17, for Friday morning community service.",
+      ),
+      // The Travel Now, Pay Later banner: copy left, a portrait in an arch right.
+      style: "arch",
+      image: c.image("hero.photo", PHOTOS.conferenceGala),
+      imageAlt: "A speaker addressing guests at a Black in Rehab gathering",
+      imagePosition: "center 25%",
+      cta: book(c.text("hero.button", "RESERVE MY EXPERIENCE")),
+      secondaryCta: SPONSOR_INQUIRY,
+    },
 
-  itinerary: {
-    // Stand-in group photo until the client's Dropbox selection arrives.
-    image: c.image("days.photo", PHOTOS.conferenceCelebration),
-    heading: c.text("days.heading", "The Days"),
-    accent: c.text("days.accent", "Ahead"),
-    description: c.text(
-      "days.description",
-      "Three days that move from meeting each other, to learning together, to resting and celebrating together.",
-    ),
-    cardTitle: c.text("days.cardTitle", "Daily Overview"),
-    cardSubtitle: place,
-    days: [
-      {
-        day: c.text("days.1.day", "Day 1"),
-        title: c.text("days.1.title", "Welcome"),
-        note: c.text("days.1.note", "Welcome reception, registration, meet & greet, and night out"),
-        icon: "users",
-      },
-      {
-        day: c.text("days.2.day", "Day 2"),
-        title: c.text("days.2.title", "Conference"),
-        note: c.text("days.2.note", "") || undefined,
-        icon: "compass",
-      },
-      {
-        day: c.text("days.3.day", "Day 3"),
-        title: c.text("days.3.title", "Wellness & Farewell"),
-        note: c.text("days.3.note", "Wellness Day Workshop and farewell dinner celebration"),
-        icon: "heart",
-      },
-      {
-        day: c.text("days.4.day", "Day 4"),
-        // Spare slot: empty until the editor fills it in, so it does not show.
-        title: c.text("days.4.title", ""),
-        note: c.text("days.4.note", "") || undefined,
-        icon: "calendar",
-      },
-    ],
-    cta: UPCOMING,
-  },
+    intro: {
+      heading: c.text("flagship.heading", "More Than a Conference."),
+      accent: c.text("flagship.accent", "A Community That Moves With You."),
+      paragraphs: [
+        c.text(
+          "flagship.paragraph1",
+          "You spend your days helping others move forward. This Juneteenth weekend, invest in your own next chapter.",
+        ),
+        c.text(
+          "flagship.paragraph2",
+          "Join Black occupational therapists, physical therapists, speech-language pathologists, students and healthcare leaders for an experience where professional growth, genuine connection, cultural celebration and restoration meet.",
+        ),
+        c.text(
+          "flagship.paragraph3",
+          "From Miami to Atlanta, Houston, Washington, D.C., and Ghana, Black in Rehab has created spaces where our community can be seen, heard, empowered and transformed. New Orleans marks our sixth annual gathering — and there is a place for you in the room.",
+        ),
+        c.text(
+          "flagship.paragraph4",
+          "Whether you are finding your footing, navigating a career transition, building a business or seeking a community that understands you, come ready to grow and leave with new perspectives, meaningful connections and renewed purpose.",
+        ),
+        c.text("flagship.paragraph5", ""),
+      ],
+      description: eventDescription(event),
+      image: c.image("intro.photo", PHOTOS.conferencePodium),
+      imageAlt: "A speaker at the podium at a Black in Rehab conference",
+    },
 
-  highlights: {
-    heading: c.text("highlights.heading", "What Makes It"),
-    accent: c.text("highlights.accent", "Worth the Trip"),
-    items: [
-      {
-        title: c.text("highlights.1.title", "Community That Gets You"),
-        description: c.text(
-          "highlights.1.text",
-          "Meet Black rehabilitation professionals and students who understand your experiences. Build connections that go beyond exchanging social handles.",
-        ),
-        icon: "users",
-        image: c.image("highlights.1.photo", PHOTOS.conferenceTableTalk),
-      },
-      {
-        title: c.text("highlights.2.title", "Connection Across Professions"),
-        description: c.text(
-          "highlights.2.text",
-          "Bring OT, PT, and SLP perspectives into the same space. Share ideas, learn from each other, and expand your professional circle.",
-        ),
-        icon: "compass",
-        image: c.image("highlights.2.photo", PHOTOS.conferencePanel),
-      },
-      {
-        title: c.text("highlights.3.title", "Culture & Shared Experiences"),
-        description: c.text(
-          "highlights.3.text",
-          "Explore together, celebrate our culture, and make memories with people who share your passion for rehabilitation and community.",
-        ),
-        icon: "globe",
-        image: c.image("highlights.3.photo", PHOTOS.retreatGroupColorful),
-      },
-      {
-        title: c.text("highlights.4.title", "Time to Enjoy Yourself"),
-        description: c.text(
-          "highlights.4.text",
-          "Make room for rest, laughter, and life beyond your professional role. You spend so much time showing up for others—this is time for you.",
-        ),
-        icon: "heart",
-        image: c.image("highlights.4.photo", PHOTOS.retreatBeachYogaGroup),
-      },
-    ],
-  },
-
-  // Past conferences and retreats — what the weekend looks like.
-  gallery: [
-    c.image("gallery.1", PHOTOS.conferenceSession),
-    c.image("gallery.2", PHOTOS.conferenceNetworking),
-    c.image("gallery.3", PHOTOS.conferenceSpeakerMic),
-    c.image("gallery.4", PHOTOS.conferenceGroupBranded),
-    c.image("gallery.5", PHOTOS.conferenceGala),
-    c.image("gallery.6", PHOTOS.retreatDinner),
-    c.image("gallery.7", PHOTOS.conferencePresentation),
-  ],
-
-  info: {
-    heading: c.text("info.heading", "Sponsor &"),
-    accent: c.text("info.accent", "Book"),
-    blocks: [
-      {
-        title: c.text("info.sponsor.title", "Sponsorship Opportunities"),
-        tone: "primary",
-        body: [
-          c.text(
-            "info.sponsor.paragraph1",
-            "Interested in sponsoring the {title}? We would love to talk with your organization about being part of it.",
-            vars,
-          ),
-          c.text(
-            "info.sponsor.paragraph2",
-            "Send us a sponsorship inquiry — choose “Partnership / Sponsorship” as the subject — and our team will follow up with the details.",
-          ),
-        ],
-      },
-      bookingUrl
-        ? {
-            title: c.text("info.open.title", "Register Now"),
-            tone: "dark" as const,
-            body: [
-              c.text("info.open.paragraph1", "Registration for the {title} is open.", vars),
-              c.text("info.open.paragraph2", "Use the Register Now button to book your place."),
-            ],
-          }
-        : {
-            title: c.text("info.soon.title", "Booking Coming Soon"),
-            tone: "dark" as const,
-            body: [
-              c.text("info.soon.paragraph1", "Booking for the {title} is not open yet.", vars),
-              c.text(
-                "info.soon.paragraph2",
-                "Booking details will be shared here as soon as they are available. In the meantime, keep an eye on our upcoming events.",
-              ),
-            ],
-          },
-    ],
-  },
-
-  closing: {
-    title: bookingUrl
-      ? c.text("closing.titleOpen", "Registration Open")
-      : c.text("closing.titleSoon", "Booking Coming Soon"),
-    description: bookingUrl
-      ? c.text(
-          "closing.textOpen",
-          "Registration for the {title} is open. Interested in sponsoring? Send us an inquiry today.",
-          vars,
-        )
-      : c.text(
-          "closing.textSoon",
-          "Booking for the {title} will open soon. Interested in sponsoring? Send us an inquiry today.",
-          vars,
-        ),
-    cta: REGISTER ?? SPONSOR_INQUIRY,
-    secondaryCta: bookingUrl
-      ? SPONSOR_INQUIRY
-      : {
-          label: c.text("closing.upcoming", "See Upcoming Events"),
-          href: c.text("buttons.upcomingLink", "/trips/upcoming-events"),
+    itinerary: {
+      // Three sharp portrait photos, one for each part of the weekend —
+      // welcome, summit, wellness — stacked down the tall column. A single
+      // landscape photo stretched over five days of notes was enlarged to
+      // about twice its size and looked soft.
+      image: c.image("days.photo", PHOTOS.retreatBanner),
+      moreImages: [
+        c.image("days.photo2", PHOTOS.conferenceRoomWide),
+        c.image("days.photo3", PHOTOS.retreatMeditation),
+      ],
+      heading: c.text("days.heading", "The Days"),
+      accent: c.text("days.accent", "Ahead"),
+      description: c.text("overview.description", ""),
+      cardTitle: c.text("days.cardTitle", "Daily Overview"),
+      cardSubtitle: place,
+      days: [
+        {
+          day: c.text("overview.1.day", "Thursday, June 17"),
+          title: c.text("overview.1.title", "Optional Early Arrival"),
+          note:
+            c.text(
+              "overview.1.note",
+              "Arrive early if you plan to join our Friday morning community give-back experience.",
+            ) || undefined,
+          icon: "plane",
         },
-    image: c.image("closing.photo", PHOTOS.retreatGroupBlazers),
-    eyebrow: `${dates} · ${place}`,
-  },
+        {
+          day: c.text("overview.2.day", "Friday, June 18"),
+          title: c.text("overview.2.title", "Give Back & Get Connected"),
+          note:
+            c.text(
+              "overview.2.note",
+              "Begin the weekend with an optional morning service opportunity supporting the local community (partner organization to be announced). Then connect with fellow attendees through our welcome reception, registration, meet-and-greet and night out in New Orleans.",
+            ) || undefined,
+          icon: "users",
+        },
+        {
+          day: c.text("overview.3.day", "Saturday, June 19"),
+          title: c.text("overview.3.title", "Black in Rehab LIVE: The Summit"),
+          note:
+            c.text(
+              "overview.3.note",
+              "Spend Juneteenth investing in your professional and personal growth. Explore career advancement, leadership, entrepreneurship, clinical excellence, wellness, financial empowerment and more through a shared summit experience with fellow rehabilitation professionals.",
+            ) || undefined,
+          icon: "compass",
+        },
+        {
+          day: c.text("overview.4.day", "Sunday, June 20"),
+          title: c.text("overview.4.title", "Restore & Celebrate"),
+          note:
+            c.text(
+              "overview.4.note",
+              "Make space for yourself during our wellness workshop, then celebrate the relationships and memories made throughout the weekend at our farewell dinner cruise on the Mississippi River.",
+            ) || undefined,
+          icon: "ship",
+        },
+        {
+          day: c.text("overview.5.day", "Monday, June 21"),
+          title: c.text("overview.5.title", "Departure"),
+          note:
+            c.text(
+              "overview.5.note",
+              "Head home with a fresh perspective, renewed energy and a community that extends beyond New Orleans.",
+            ) || undefined,
+          icon: "heart",
+        },
+        {
+          // Spare slot: empty until the editor fills it in, so it does not show.
+          day: c.text("overview.6.day", ""),
+          title: c.text("overview.6.title", ""),
+          note: c.text("overview.6.note", "") || undefined,
+          icon: "calendar",
+        },
+      ],
+      cta: book(c.text("overview.button", "SECURE MY SPOT")),
+    },
+
+    topics: {
+      eyebrow: c.text("summit.eyebrow", "Black in Rehab LIVE: The Summit"),
+      heading: c.text("summit.heading", "Your Next Chapter"),
+      accent: c.text("summit.accent", "Starts Here"),
+      description: c.text(
+        "summit.description",
+        "One room. Multiple perspectives. A full day dedicated to the possibilities within and beyond rehabilitation.",
+      ),
+      items: [
+        {
+          title: c.text("summit.1.title", "Career Advancement"),
+          description: c.text(
+            "summit.1.text",
+            "Explore career transitions, executive pathways and professional positioning.",
+          ),
+        },
+        {
+          title: c.text("summit.2.title", "Leadership"),
+          description: c.text("summit.2.text", "Develop your voice, influence and confidence as a leader."),
+        },
+        {
+          title: c.text("summit.3.title", "Entrepreneurship & Innovation"),
+          description: c.text(
+            "summit.3.text",
+            "Explore business ownership, creative opportunities and new ways to use your expertise.",
+          ),
+        },
+        {
+          title: c.text("summit.4.title", "Clinical Excellence"),
+          description: c.text(
+            "summit.4.text",
+            "Exchange perspectives on advancing your practice across disciplines.",
+          ),
+        },
+        {
+          title: c.text("summit.5.title", "Wellness & Restoration"),
+          description: c.text(
+            "summit.5.text",
+            "Explore sustainable ways to care for yourself while caring for others.",
+          ),
+        },
+        {
+          title: c.text("summit.6.title", "Students & Emerging Leaders"),
+          description: c.text(
+            "summit.6.text",
+            "Gain insight into navigating the move from training to professional practice.",
+          ),
+        },
+        {
+          title: c.text("summit.7.title", "Legacy & Wealth"),
+          description: c.text(
+            "summit.7.text",
+            "Explore financial wellness, long-term planning and building a meaningful legacy.",
+          ),
+        },
+        {
+          title: c.text("summit.8.title", "Founder Perspectives"),
+          description: c.text(
+            "summit.8.text",
+            "Learn from the journey of building community, leading with purpose and creating impact.",
+          ),
+        },
+        // Spare slots.
+        { title: c.text("summit.9.title", ""), description: c.text("summit.9.text", "") },
+        { title: c.text("summit.10.title", ""), description: c.text("summit.10.text", "") },
+      ],
+      closing: c.text(
+        "summit.closing",
+        "Come with questions. Leave with ideas, connections and a clearer vision for your next chapter.",
+      ),
+      cta: book(c.text("summit.button", "JOIN US IN NEW ORLEANS")),
+    },
+
+    highlights: {
+      heading: c.text("highlights.heading", "What Makes It"),
+      accent: c.text("highlights.accent", "Worth the Trip"),
+      items: [
+        {
+          title: c.text("worthIt.1.title", "A Network That Goes Beyond the Weekend"),
+          description: c.text(
+            "worthIt.1.text",
+            "Connect with people who understand your experience as a Black rehabilitation professional. Make room for mentorship, collaboration and friendships that can continue long after the retreat.",
+          ),
+          icon: "users",
+          image: c.image("highlights.1.photo", PHOTOS.conferenceTableTalk),
+        },
+        {
+          title: c.text("worthIt.2.title", "Invest in Your Next Career Move"),
+          description: c.text(
+            "worthIt.2.text",
+            "Explore possibilities across OT, PT and SLP, from clinical practice to leadership, entrepreneurship and financial growth. Gain perspectives that help you think differently about your future.",
+          ),
+          icon: "compass",
+          image: c.image("highlights.2.photo", PHOTOS.conferencePanel),
+        },
+        {
+          title: c.text("worthIt.3.title", "Celebrate Juneteenth With Intention"),
+          description: c.text(
+            "worthIt.3.text",
+            "Experience New Orleans through culture, community, service and celebration. Honor our history while investing in the legacy we are building together.",
+          ),
+          icon: "globe",
+          image: c.image("highlights.3.photo", PHOTOS.retreatGroupColorful),
+        },
+        {
+          title: c.text("worthIt.4.title", "Restore the Person Behind the Profession"),
+          description: c.text(
+            "worthIt.4.text",
+            "Step away from the demands of healthcare and make time for wellness, laughter, reflection and connection. You deserve to be poured into, too.",
+          ),
+          icon: "heart",
+          image: c.image("highlights.4.photo", PHOTOS.retreatBeachYogaGroup),
+        },
+      ],
+    },
+
+    galleryIntro: {
+      heading: c.text("gallery.heading", "Five Destinations."),
+      accent: c.text("gallery.accent", "Six Years of Community."),
+      description: c.text(
+        "gallery.description",
+        "From our first gathering to our global experiences, every retreat has been an opportunity to build relationships, celebrate our profession and create memories together. New Orleans is our next chapter.",
+      ),
+    },
+
+    // Past conferences and retreats — what the weekend looks like.
+    gallery: [
+      c.image("gallery.1", PHOTOS.conferenceSession),
+      c.image("gallery.2", PHOTOS.conferenceNetworking),
+      c.image("gallery.3", PHOTOS.conferenceSpeakerMic),
+      c.image("gallery.4", PHOTOS.conferenceGroupBranded),
+      // The gala speaker is the banner's arch photo now, so not repeated here.
+      c.image("gallery.5", PHOTOS.conferenceHug),
+      c.image("gallery.6", PHOTOS.retreatDinner),
+      c.image("gallery.7", PHOTOS.conferencePresentation),
+    ],
+
+    pricing: {
+      heading: c.text("investment.heading", "Invest in an Experience"),
+      accent: c.text("investment.accent", "That Invests in You"),
+      options: [
+        {
+          label: c.text("investment.1.label", "Early-bird retreat ticket"),
+          price: c.text("investment.1.price", "$997"),
+          unit: c.text("investment.1.unit", "through December 25, 2026"),
+        },
+        {
+          label: c.text("investment.2.label", "Regular retreat ticket"),
+          price: c.text("investment.2.price", "$1,047"),
+          unit: c.text("investment.2.unit", "after the early-bird period"),
+        },
+        {
+          label: c.text("investment.3.label", "Deposit to reserve"),
+          price: c.text("investment.3.price", "$250"),
+          unit: c.text("investment.3.unit", "final payment due April 1, 2027"),
+        },
+      ],
+      paragraphs: [
+        c.text(
+          "investment.paragraph1",
+          "Secure your registration with a $250 deposit and pay the remaining balance through flexible, interest-free in-house installments. Final retreat payment is due April 1, 2027.",
+        ),
+        c.text(
+          "investment.paragraph2",
+          "Your weekend brings together our welcome experience, Black in Rehab LIVE summit, wellness programming, community service opportunity and farewell celebration. All event meals, transportation and activities included.",
+        ),
+        c.text(
+          "investment.paragraph3",
+          "Hotel accommodations and flights are separate from your retreat ticket. Registered attendees will receive the official host-hotel booking information from Vakae Luxe.",
+        ),
+      ],
+      cta: book(c.text("investment.button", "RESERVE MY EXPERIENCE — $250 DEPOSIT")),
+    },
+
+    faqs: {
+      heading: c.text("faqs.heading", "Frequently Asked"),
+      accent: c.text("faqs.accent", "Questions"),
+      items: [
+        faq(c.text("faqs.1.question", "Can I come alone?"), c.rich(
+          "faqs.1.answer",
+          "Absolutely. You do not need to know anyone beforehand. This experience is designed to help you meet and connect with fellow rehabilitation professionals.",
+        )),
+        faq(c.text("faqs.2.question", "Who should attend?"), c.rich(
+          "faqs.2.answer",
+          "OTs, PTs, SLPs, rehabilitation students, new graduates, clinicians, educators, entrepreneurs and healthcare leaders looking for growth and community.",
+        )),
+        faq(c.text("faqs.3.question", "When should I arrive?"), c.rich(
+          "faqs.3.answer",
+          "The official retreat is June 18–21. Arrive Thursday, June 17, if you wish to participate in Friday morning's optional give-back activity.",
+        )),
+        faq(c.text("faqs.4.question", "Can I pay over time?"), c.rich(
+          "faqs.4.answer",
+          "Yes. Reserve with a $250 deposit and make monthly payments toward your balance by April 1, 2027. In-house installments are interest-free. Third-party financing may be available subject to provider approval and terms.",
+        )),
+        faq(c.text("faqs.5.question", "Is my hotel included?"), c.rich(
+          "faqs.5.answer",
+          "No. Hotel reservations are separate. Vakae Luxe will provide the official booking information.",
+        )),
+        faq(c.text("faqs.6.question", "Can my employer help pay?"), c.rich(
+          "faqs.6.answer",
+          "An employer funding request letter, professional development justification and event overview are provided upon request.",
+        )),
+        faq(c.text("faqs.7.question", "Will I receive CE credits?"), c.rich(
+          "faqs.7.answer",
+          "Any approved continuing education credits and requirements will be announced separately. Do not assume credit is available until approval is published.",
+        )),
+        faq(c.text("faqs.8.question", "What is the cancellation policy?"), c.rich(
+          "faqs.8.answer",
+          "Review the full registration terms before paying. Attendee payments are generally nonrefundable and nontransferable, subject to the stated exceptions and applicable law.",
+        )),
+        faq(c.text("faqs.9.question", "How do I request accommodations?"), c.rich(
+          "faqs.9.answer",
+          "Contact [nicole@vakaeluxe.com](mailto:nicole@vakaeluxe.com) with accessibility or dietary requests.",
+          { linkClassName: faqLink },
+        )),
+        // Spare slots.
+        faq(c.text("faqs.10.question", ""), c.rich("faqs.10.answer", "")),
+        faq(c.text("faqs.11.question", ""), c.rich("faqs.11.answer", "")),
+      ],
+    },
+
+    info: {
+      heading: c.text("info.heading", "Sponsor &"),
+      accent: c.text("info.accent", "Book"),
+      blocks: [
+        {
+          title: c.text("info.sponsor.title", "Sponsorship Opportunities"),
+          tone: "primary",
+          body: [
+            c.text(
+              "info.sponsor.paragraph1",
+              "Interested in sponsoring the {title}? We would love to talk with your organization about being part of it.",
+              vars,
+            ),
+            c.text(
+              "info.sponsor.paragraph2",
+              "Send us a sponsorship inquiry — choose “Partnership / Sponsorship” as the subject — and our team will follow up with the details.",
+            ),
+          ],
+          cta: SPONSOR_INQUIRY,
+        },
+        {
+          title: c.text("info.registration.title", "Registration Is Open"),
+          tone: "dark",
+          body: [
+            c.text(
+              "info.registration.paragraph1",
+              "Your next chapter is waiting in New Orleans. Secure your retreat experience with a $250 deposit and take advantage of the $997 early-bird rate through December 25.",
+            ),
+          ],
+          cta: book(c.text("info.registration.button", "RESERVE MY EXPERIENCE")),
+        },
+      ],
+    },
+
+    closing: {
+      eyebrow: c.text("closing.eyebrow", "{dates} | New Orleans", vars),
+      title: c.text(
+        "closing.heading",
+        "You’ve spent your career showing up for everyone else. This weekend is for you.",
+      ),
+      description: c.text(
+        "closing.text",
+        "Come for the growth. Stay for the connections. Leave with renewed purpose and a community that understands you.",
+      ),
+      more: [c.text("closing.line", "Six years of Black excellence. One unforgettable Juneteenth weekend.")],
+      cta: book(c.text("closing.button", "SECURE MY SPOT")),
+      secondaryCta: SPONSOR_INQUIRY,
+      signoff: c.text("closing.signoff", "Seen. Heard. Empowered. Transformed."),
+      image: c.image("closing.photo", PHOTOS.retreatGroupBlazers),
+    },
   };
 }
 

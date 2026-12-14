@@ -3,6 +3,7 @@ import path from "path";
 import { getPayload } from "payload";
 import config from "../payload.config";
 import { DEFAULT_PHOTOS } from "../lib/images";
+import { NOLA_BOOKING_URL } from "../lib/trips";
 
 /**
  * Puts the events that are live on the public site into the Events collection,
@@ -18,6 +19,10 @@ import { DEFAULT_PHOTOS } from "../lib/images";
  * Safe to re-run: an event is created only if its slug is absent, so nothing
  * an editor has changed is ever overwritten. The 2025 entries from the first
  * seed are not touched.
+ *
+ * The Connection Table and Ghana Retreat 2.0 were taken off the event listings
+ * at the client's request (NOLA 2027 document) and are no longer seeded; their
+ * pages keep their headline from lib/fallback-events.ts.
  *
  * Dates are the next occurrence of each day in the client's revision document
  * (see lib/trips.ts history); confirm the years. They are stored at noon UTC,
@@ -39,30 +44,14 @@ type Seed = {
   summary: string;
   featured: boolean;
   pinFirst?: boolean;
+  /** Where the Register buttons go; blank uses the built-in form. */
+  registrationUrl?: string;
   /** Registration is closed until there is something to register for. */
   registrationOpen: boolean;
   order: number;
 };
 
 const EVENTS: Seed[] = [
-  {
-    title: "The Connection Table™",
-    slug: "the-connection-table",
-    type: "community",
-    dateLabel: "2027 — Date TBA",
-    location: "Location to be announced",
-    timeNote: "To be announced",
-    pageLink: "/connection-table/indianapolis",
-    photo: "connectionTableFriends",
-    imageAlt: "Four friends sharing dinner at a Connection Table gathering",
-    summary:
-      "An elevated dinner experience for Black SLPs and SLP students attending the ASHA Convention. Registration opens once the date and location are confirmed.",
-    // Kept off the homepage at the client's request.
-    featured: false,
-    pinFirst: true,
-    registrationOpen: false,
-    order: 0,
-  },
   {
     title: "Ghana: Sankofa Return",
     slug: "ghana-sankofa-return-2027",
@@ -81,36 +70,22 @@ const EVENTS: Seed[] = [
     order: 1,
   },
   {
-    title: "6th Annual Conference & Retreat",
+    title: "6th Annual Black in Rehab Juneteenth Conference & Retreat",
     slug: "6th-annual-conference-and-retreat-2027",
     type: "conference",
-    startDate: "2027-06-17T12:00:00.000Z",
-    endDate: "2027-06-20T12:00:00.000Z",
+    startDate: "2027-06-18T12:00:00.000Z",
+    endDate: "2027-06-21T12:00:00.000Z",
     location: "New Orleans, Louisiana",
     timeNote: "Full program",
     pageLink: "/trips/conference",
     photo: "conferenceAudience",
     imageAlt: "An audience of Black rehabilitation professionals at the annual conference",
     summary:
-      "A welcome reception, a full conference day, and a wellness day — with Black rehabilitation professionals and students in New Orleans.",
+      "Four days to elevate your career, expand your circle, restore your energy and celebrate Black excellence in rehabilitation.",
     featured: true,
+    registrationUrl: NOLA_BOOKING_URL,
     registrationOpen: true,
     order: 2,
-  },
-  {
-    title: "Ghana Retreat 2.0",
-    slug: "ghana-retreat-2",
-    type: "wellness-retreat",
-    // No date yet: the site shows "Details Coming Soon".
-    location: "Ghana",
-    timeNote: "Stay tuned",
-    pageLink: "/trips/ghana#ghana-retreat-2",
-    photo: "ghanaBeach",
-    imageAlt: "A beach in Ghana at sunset",
-    summary: "A second Ghana gathering. Details coming soon — stay tuned.",
-    featured: true,
-    registrationOpen: false,
-    order: 3,
   },
   {
     title: "Ambassador Meetups",

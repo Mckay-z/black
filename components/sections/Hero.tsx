@@ -15,10 +15,18 @@ import { getPageContent } from "@/lib/page-content";
  * without having to re-enter the copy. The trust strip under the buttons is
  * in Page Text & Photos → Homepage (the hero.* rows).
  *
- * The photograph carries two treatments that a single flat overlay cannot: a
- * vertical scrim that stays light across the band where the group's faces
- * fall, and a radial one that darkens the corners while leaving the centre
- * open — so the copy has contrast without the picture being dimmed flat.
+ * PHONES show the photograph whole, at its own shape, above the copy. As a
+ * full-height background on a portrait screen it was cropped to a narrow
+ * slice of the group and enlarged two to three times, which is what made it
+ * look oversized and soft.
+ *
+ * FROM TABLETS UP it fills the banner behind the copy, where it is shown at
+ * close to its real size. It carries two treatments that a single flat
+ * overlay cannot: a vertical scrim that stays light across the band where the
+ * group's faces fall, and a radial one that darkens the corners while leaving
+ * the centre open — so the copy has contrast without the picture being dimmed
+ * flat. The shipped photo is 1800 px wide; a photo of 2800 px or more chosen
+ * in Page Banners will look sharper on large high-resolution screens.
  */
 
 const DEFAULTS = {
@@ -46,34 +54,49 @@ export default async function Hero() {
   const secondaryHref = hero?.secondaryCtaHref || DEFAULTS.secondaryCta.href;
 
   return (
-    <section className="section-dark relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-secondary">
-      {/* The group's faces sit just above the middle of the photo, so the crop
-          is biased upward and the scrim is a gradient rather than a flat wash —
-          lighter across the band where the heads fall, darker behind the copy. */}
-      <div
-        className="absolute inset-0 -z-20 bg-black bg-cover"
-        style={{ backgroundImage: `url(${image})`, backgroundPosition: "center 25%" }}
+    <section className="section-dark relative isolate overflow-hidden bg-secondary md:flex md:min-h-svh md:items-center md:justify-center">
+      {/* Phones: the whole photograph, uncropped, under the fixed header. */}
+      <div className="relative bg-black pt-18 md:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt=""
+          fetchPriority="high"
+          className="block aspect-3/2 w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-secondary to-transparent"
+        />
+      </div>
+
+      {/* Tablets and up. The group's faces sit just above the middle of the
+          photo, so the crop is biased upward and the scrim is a gradient
+          rather than a flat wash — lighter across the band where the heads
+          fall, darker behind the copy. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image}
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 -z-20 hidden h-full w-full bg-black object-cover md:block"
+        style={{ objectPosition: "center 25%" }}
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-b from-black/55 via-black/60 to-black/85"
+        className="absolute inset-0 -z-10 hidden bg-linear-to-b from-black/40 via-black/50 to-black/80 md:block"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10"
+        className="absolute inset-0 -z-10 hidden md:block"
         style={{
           background:
-            "radial-gradient(ellipse 70% 60% at 50% 38%, transparent 0%, rgb(0 0 0 / 0.25) 55%, rgb(0 0 0 / 0.7) 100%)",
+            "radial-gradient(ellipse 70% 60% at 50% 38%, transparent 0%, rgb(0 0 0 / 0.2) 55%, rgb(0 0 0 / 0.6) 100%)",
         }}
       />
 
-      {/* Gold bloom behind the headline. */}
-      <div
-        aria-hidden="true"
-        className="absolute -z-10 left-1/2 top-[30%] h-136 w-208 max-w-[110vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/12 blur-3xl"
-      />
 
-      <div className="container relative mx-auto px-4 md:px-6 pt-28 pb-24 text-center">
+      <div className="container relative mx-auto px-4 pt-6 pb-16 text-center md:px-6 md:pt-28 md:pb-24">
         <h1 className="display-1 enter enter-1 mx-auto max-w-4xl text-white">
           {hero?.heading ? (
             <>
