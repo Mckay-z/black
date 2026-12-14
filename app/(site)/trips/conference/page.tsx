@@ -107,7 +107,6 @@ function buildConference(event: Event, c: PageContent): TripDetailData {
       imageAlt: "A speaker addressing guests at a Black in Rehab gathering",
       imagePosition: "center 25%",
       cta: book(c.text("hero.button", "RESERVE MY EXPERIENCE")),
-      secondaryCta: SPONSOR_INQUIRY,
     },
 
     intro: {
